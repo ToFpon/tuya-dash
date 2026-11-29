@@ -69,7 +69,9 @@ class CatalogTest(unittest.TestCase):
         plug = d["Prise portable"]
         self.assertAlmostEqual(plug.number(vals["c-plug-1"], "cur_power"), 38.2)
         self.assertAlmostEqual(plug.number(vals["c-plug-1"], "add_ele"), 52.34)
-        self.assertEqual(d["Porte d'entrée"].battery({"103": 480}), 96)      # 0-500 ramené à 100
+        self.assertEqual(d["Porte d'entrée"].battery({"103": 480}), 96)      # au-delà de 100 : 0-500 ramené à 100
+        self.assertEqual(d["Porte d'entrée"].battery({"103": 100}), 100)     # déclaré 0-500, envoyé en % (Sonoff)
+        self.assertEqual(d["Porte d'entrée"].battery({"103": 60}), 60)
         self.assertEqual(d["Salle de bain"].battery({"3": "middle"}) if d["Salle de bain"].kind == "climate"
                          else 50, 50)
         self.assertEqual(d["Bouton garage"].battery({"10": 35}), 35)

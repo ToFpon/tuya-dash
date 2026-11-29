@@ -199,8 +199,10 @@ class Device:
             real = d.real(state[d.id])
             if real is None:
                 return None
+            # Beaucoup d'appareils Zigbee déclarent un maximum de 500 mais envoient des POURCENTS (vu chez Tof :
+            # capteur Sonoff neuf = 100, affiché 20 %). Ramené à 100 seulement si la valeur dépasse 100.
             top = d.real(d.max) or 100
-            pct = real * 100 / top if top > 100 else real
+            pct = real * 100 / top if real > 100 and top > 100 else real
             return int(max(0, min(100, round(pct))))
         s = self.dp_of("battery_state")
         if s is not None and state.get(s.id) in ("low", "middle", "high"):
@@ -355,7 +357,7 @@ def version_number(text: str) -> float:
 def describe_dp_value(dp: Dp, raw: Any) -> str:
     """Texte brut d'une valeur (onglet « Autres », détails)."""
     if isinstance(raw, bool):
-        return "✓" if raw else "✗"
+        return "true" if raw else "false"         # brut : « ✗ » ressemblait à un bouton de fermeture
     real = dp.real(raw)
     if real is not None:
         text = f"{real:.{dp.scale}f}" if dp.scale else str(int(real))

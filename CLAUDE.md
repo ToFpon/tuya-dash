@@ -37,10 +37,11 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   version, `dps` = carte des DP). Onglets par CATÉGORIE Tuya (`TABS` : dj lumières, kg interrupteurs, cz prises,
   mcs / wsdcg capteurs, ywbj / sgbj / sos sécurité, wxkg / ykq boutons ; passerelle wfcon cachée), `kind` pour la
   présentation. Lecture d'après les CODES des DP (switch_led, bright_value, cur_power…), jamais leurs numéros.
-  Valeurs : `scale` (215, scale 1 = 21,5), batterie 0-500 ramenée à 100, `battery_state` low/middle/high,
+  Valeurs : `scale` (215, scale 1 = 21,5), batterie (voir plus bas), `battery_state` low/middle/high,
   « switch » d'un capteur d'ouverture = la porte (jamais un interrupteur), fumée « 1 » = alarme. Lumière en mode
   couleur : luminosité = « v » de colour_data_v2 (`brightness`). Vu chez Tof (0.1.0) : mcs faux = fermé ;
-  « battery » 0-500 des capteurs Sonoff : 500 = 100 % (valeurs grossières, Zigbee). Reste à voir : fumée scale 1.
+  « battery » déclaré 0-500 mais envoyé en POURCENTS (capteur Sonoff : 100 affiché 20 % en 0.1.0) → ramené à 100
+  seulement au-delà de 100. Reste à voir : fumée scale 1.
 - `backend/store.py` : copie PRIVÉE du devices.json (~/.config/euryclee, 0600, dossier 0700, écriture sûre),
   `snapshot.json` posé à côté = adresses des Wi-Fi, `addresses.json` (trouvées sur le réseau), `StateCache`
   (~/.cache/euryclee/state.json : dernier état connu — un capteur sur pile ne répond qu'à ses événements).
