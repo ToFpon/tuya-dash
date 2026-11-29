@@ -4,7 +4,7 @@ Tableau de bord LOCAL des appareils Tuya / Smart Life (passerelle Zigbee + enfan
 libadwaita, en Python, dans la famille d'Odysseus, Ithaca, Nausicaa, Calypso, Télémaque, Sirène, Argos, Éos et
 Phémios (même ossature : i18n, réglages, fonctionnalités, vrais dialogues, tests ; reprise d'Éos). Dépôt
 `ToFpon/tuya-dash`. Idée de Tof : il pilote déjà une prise Zigbee par tinytuya (seuils de charge du portable,
-service « Lola ») ; un vrai tableau de bord moderne, onglets par catégorie (pas de pièces pour l'instant).
+service « Lola », qui reste à part) ; un vrai tableau de bord moderne, onglets par catégorie (pas de pièces pour l'instant).
 Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qui en tient les clés.
 
 ## Règles
@@ -89,5 +89,7 @@ Pas de vrais appareils ici : les essais réels sont faits par Tof.
 
 1. FAIT (0.1.0, à essayer chez Tof) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
-2. Ensuite (choix de Tof) : « Seuils de charge du portable » (remplace le service « Lola » : prise coupée à 80 %,
-   rallumée à 40 %, par UPower), puis paquet / PPA / site.
+2. Ensuite : paquet / PPA / site (sur « on publie »).
+   ABANDONNÉ (choix de Tof) : les seuils de charge du portable dans Euryclée — son service « Lola » (systemd
+   utilisateur + tinytuya 1.17.6 installé par pip, à ne pas toucher) reste tel quel : Euryclée n'est pas ouverte en
+   permanence. Piles : pourcentages gardés (choix de Tof ; Smart Life ne montre qu'une icône pleine / vide).
