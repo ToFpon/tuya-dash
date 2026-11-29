@@ -13,7 +13,7 @@ import logging
 
 from gi.repository import Gio, GLib
 
-from . import APP_ID, APP_NAME
+from .. import APP_ID, APP_NAME
 
 log = logging.getLogger("euryclee.notify")
 

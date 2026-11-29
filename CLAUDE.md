@@ -39,8 +39,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   présentation. Lecture d'après les CODES des DP (switch_led, bright_value, cur_power…), jamais leurs numéros.
   Valeurs : `scale` (215, scale 1 = 21,5), batterie 0-500 ramenée à 100, `battery_state` low/middle/high,
   « switch » d'un capteur d'ouverture = la porte (jamais un interrupteur), fumée « 1 » = alarme. Lumière en mode
-  couleur : luminosité = « v » de colour_data_v2 (`brightness`). À VÉRIFIER chez Tof : sens d'ouverture des mcs
-  (vrai = ouvert ?), batteries « battery » 0-500 et fumée scale 1.
+  couleur : luminosité = « v » de colour_data_v2 (`brightness`). Vu chez Tof (0.1.0) : mcs faux = fermé ;
+  « battery » 0-500 des capteurs Sonoff : 500 = 100 % (valeurs grossières, Zigbee). Reste à voir : fumée scale 1.
 - `backend/store.py` : copie PRIVÉE du devices.json (~/.config/euryclee, 0600, dossier 0700, écriture sûre),
   `snapshot.json` posé à côté = adresses des Wi-Fi, `addresses.json` (trouvées sur le réseau), `StateCache`
   (~/.cache/euryclee/state.json : dernier état connu — un capteur sur pile ne répond qu'à ses événements).
@@ -61,7 +61,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   FlowBoxChild : clic = détails, interrupteur ou touches d'un interrupteur multiple), `ui/detail.py` (fenêtre par
   appareil : luminosité, blanc, couleur + pastilles, mesures, noms des touches, volume de la sirène, infos, DP
   bruts ; curseurs envoyés 250 ms après le dernier mouvement, jamais bousculés pendant qu'on les tient),
-  `ui/notify.py` (repris de Sirène : sans .desktop installé, org.freedesktop.Notifications).
+  `ui/notify.py` (repris de Sirène : sans .desktop installé, org.freedesktop.Notifications). ui_smoke n'intercepte
+  que `Notifier.send` : l'import de notify.py (`from .. import APP_ID`) plantait chez Tof à la 1re alerte de pile.
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

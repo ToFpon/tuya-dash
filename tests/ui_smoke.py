@@ -153,7 +153,10 @@ def evenements(win):
     GW.push("c-btn-1", {"1": "double_click"})
     yield Wait(4, until=lambda: uiw.tr("Double appui") in tile(win, "c-btn-1").state.get_label())
     check(uiw.tr("Double appui") in tile(win, "c-btn-1").state.get_label(), "bouton pressé : dernier appui")
-    win._notify = lambda nid, title, body, icon, urgent=False: notes.append((nid, title, urgent))
+    # le vrai chemin de win._notify (import de ui/notify.py compris : il plantait chez Tof), envoi intercepté
+    from euryclee.ui import notify as nt
+    nt.Notifier.send = lambda self, nid, title, body, icon, transient=False, urgent=False: notes.append(
+        (nid, title, urgent))
     GW.push("c-smoke", {"101": "1"})
     yield Wait(4, until=lambda: any(n[0].startswith("alert-") for n in notes))
     check(any(n[0].startswith("alert-") and n[2] for n in notes), "fumée : notification urgente")
