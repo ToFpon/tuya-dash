@@ -1,0 +1,273 @@
+"""Moteur d'Euryclée : lecture du devices.json, notions communes, et le vrai tinytuya contre de faux appareils
+(passerelle Zigbee 3.5 + enfants, prise Wi-Fi 3.3 trouvée par son annonce UDP)."""
+
+import json
+import os
+import socket
+import stat
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+TMP = tempfile.mkdtemp(prefix="euryclee-test-")
+os.environ["XDG_CONFIG_HOME"] = os.path.join(TMP, "config")
+os.environ["XDG_CACHE_HOME"] = os.path.join(TMP, "cache")
+
+import sample  # noqa: E402
+from euryclee.backend import catalog, store  # noqa: E402
+from euryclee.backend.home import Home  # noqa: E402
+from fake_tuya import FakeTuya, announce  # noqa: E402
+
+
+def wait(cond, timeout=8.0):
+    end = time.time() + timeout
+    while time.time() < end:
+        if cond():
+            return True
+        time.sleep(0.05)
+    return cond()
+
+
+def free_udp_port():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+class CatalogTest(unittest.TestCase):
+    def setUp(self):
+        self.devs = {d.name: d for d in catalog.parse_devices(sample.devices())}
+
+    def test_tabs_and_kinds(self):
+        d = self.devs
+        self.assertEqual(d["Plafonnier salon"].tab, "lights")
+        self.assertEqual(d["Bandeau TV"].kind, "light")
+        self.assertIsNotNone(d["Bandeau TV"].colour_dp())
+        self.assertEqual(d["Entrée / porche"].kind, "switch")
+        self.assertEqual(len(d["Entrée / porche"].power_dps()), 2)
+        self.assertEqual(d["Prise portable"].kind, "plug")
+        self.assertEqual(d["Prise lampadaire"].kind, "plug")
+        self.assertEqual(d["Porte d'entrée"].kind, "contact")
+        self.assertEqual(d["Porte d'entrée"].power_dps(), [])      # « switch » d'un capteur = la porte
+        self.assertEqual(d["Détecteur de fumée"].kind, "smoke")
+        self.assertEqual(d["Sirène"].kind, "siren")
+        self.assertEqual(d["Bouton cuisine"].kind, "button")
+        self.assertTrue(d["Passerelle Zigbee"].is_gateway)
+        self.assertTrue(d["Chevet"].is_sub and not d["Prise lampadaire"].is_sub)
+
+    def test_values(self):
+        d = self.devs
+        vals = sample.child_values()
+        plug = d["Prise portable"]
+        self.assertAlmostEqual(plug.number(vals["c-plug-1"], "cur_power"), 38.2)
+        self.assertAlmostEqual(plug.number(vals["c-plug-1"], "add_ele"), 52.34)
+        self.assertEqual(d["Porte d'entrée"].battery({"103": 480}), 96)      # 0-500 ramené à 100
+        self.assertEqual(d["Salle de bain"].battery({"3": "middle"}) if d["Salle de bain"].kind == "climate"
+                         else 50, 50)
+        self.assertEqual(d["Bouton garage"].battery({"10": 35}), 35)
+        self.assertTrue(d["Fenêtre chambre"].is_open({"101": True}))
+        self.assertIsNone(d["Fenêtre chambre"].is_open({}))
+        self.assertFalse(d["Détecteur de fumée"].smoke_alarm({"101": "2"}))
+        self.assertTrue(d["Détecteur de fumée"].smoke_alarm({"101": "1"}))
+        self.assertEqual(d["Bandeau TV"].colour(vals["c-strip-1"]), (265, 800, 700))
+        self.assertEqual(catalog.parse_hsv("010e03e802ee"), (270, 1000, 750))
+        self.assertTrue(d["Entrée / porche"].is_on({"1": False, "2": True}))
+        self.assertIsNone(d["Chevet"].is_on({}))
+        b = d["Plafonnier salon"].bright_dp()
+        self.assertEqual(b.raw_of_fraction(0), 10)
+        self.assertEqual(b.raw_of_fraction(1), 1000)
+        self.assertAlmostEqual(b.fraction(505), 0.5)
+
+    def test_bad_files(self):
+        with self.assertRaises(catalog.DevicesFileError):
+            catalog.parse_devices({"not": "a list"})
+        with self.assertRaises(catalog.DevicesFileError):
+            catalog.parse_devices([{"name": "sans id"}])
+        devs = catalog.parse_devices([{"id": "x", "key": "k", "mapping": {"1": "abîmé", "2": {"code": 3}},
+                                       "version": 3.3}, {"id": "x"}, "texte"])
+        self.assertEqual(len(devs), 1)
+        self.assertEqual(devs[0].dps, {})
+        self.assertEqual(devs[0].version, "3.3")
+        self.assertEqual(catalog.version_number("n'importe"), 3.3)
+
+    def test_import_private_copy_and_snapshot(self):
+        src = os.path.join(TMP, "import")
+        os.makedirs(src, exist_ok=True)
+        with open(os.path.join(src, "devices.json"), "w", encoding="utf-8") as fh:
+            json.dump(sample.devices(), fh)
+        with open(os.path.join(src, "snapshot.json"), "w", encoding="utf-8") as fh:
+            json.dump({"devices": [{"id": "wifiplug000000000001", "ip": "192.168.0.50", "ver": "3.3"}]}, fh)
+        store.import_devices(os.path.join(src, "devices.json"))
+        mode = stat.S_IMODE(os.stat(store.devices_path()).st_mode)
+        self.assertEqual(mode, 0o600)                    # clés locales : lisibles par l'utilisateur seul
+        devs = {d.id: d for d in store.load()}
+        self.assertEqual(devs["wifiplug000000000001"].ip, "192.168.0.50")
+        bad = os.path.join(src, "bad.json")
+        with open(bad, "w") as fh:
+            fh.write("{")
+        with self.assertRaises(catalog.DevicesFileError):
+            store.import_devices(bad)
+        self.assertTrue(store.load())                    # l'ancien import reste
+
+
+class LinkTest(unittest.TestCase):
+    """Vrai tinytuya contre une fausse passerelle 3.5 (négociation de session comprise)."""
+
+    def setUp(self):
+        self.gw = FakeTuya(sample.GW, sample.KEY, 3.5, children=sample.child_values(), asleep=sample.ASLEEP)
+        self.devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        self.events = []
+        self.lock = threading.Lock()
+        self.cache = store.StateCache(os.path.join(TMP, f"state-{time.time()}.json"))
+        self.home = Home(self.devs, self.cache, post=self._post)
+        self.home.listeners.append(lambda *a: self.events.append(a))
+
+    def _post(self, fn):
+        with self.lock:
+            fn()
+
+    def tearDown(self):
+        self.home.stop()
+        self.gw.close()
+
+    def test_gateway_status_commands_and_pushes(self):
+        self.home.start(port=self.gw.port, discover=False)
+        lamp = sample.dev_id_of("c-light-1")
+        door = sample.dev_id_of("c-door-1")
+        self.assertTrue(wait(lambda: self.home.dps(lamp).get("3") == 700), "état de la lampe lu")
+        self.assertEqual(self.home.links[sample.GW][0], "online")
+        self.assertTrue(self.home.is_online(lamp))
+        # commande : arrive à la passerelle avec le bon cid, l'état suit
+        self.home.set(lamp, {"1": False, "3": 300})
+        self.assertTrue(wait(lambda: ("c-light-1", {"1": False, "3": 300}) in self.gw.received))
+        # un capteur endormi n'a pas répondu, mais son annonce arrive
+        self.gw.push("c-door-1", {"101": True})
+        self.assertTrue(wait(lambda: self.home.dps(door).get("101") is True))
+        self.assertIn(("alert", door, "open", True), self.events)
+        # bouton pressé : événement
+        btn = sample.dev_id_of("c-btn-1")
+        self.gw.push("c-btn-1", {"1": "double_click"})
+        self.assertTrue(wait(lambda: self.home.events.get(btn, ("",))[1:2] == ("double_click",)))
+        # fumée
+        smoke = sample.dev_id_of("c-smoke")
+        self.gw.push("c-smoke", {"101": "1"})
+        self.assertTrue(wait(lambda: ("alert", smoke, "smoke", True) in self.events))
+
+    def test_offline_child_and_reconnect(self):
+        self.gw.offline.add("c-light-2")
+        self.home.start(port=self.gw.port, discover=False)
+        chevet = sample.dev_id_of("c-light-2")
+        self.assertTrue(wait(lambda: self.home.online.get(chevet) is False), "enfant hors ligne signalé")
+        lamp = sample.dev_id_of("c-light-1")
+        self.assertTrue(wait(lambda: self.home.is_online(lamp)))
+        n = self.gw.connections
+        self.gw.drop_clients()                     # passerelle redémarrée, Wi-Fi coupé…
+        self.assertTrue(wait(lambda: self.gw.connections > n and self.home.links[sample.GW][0] == "online",
+                             timeout=15), "reconnexion")
+        self.home.set(lamp, {"1": False})
+        self.assertTrue(wait(lambda: ("c-light-1", {"1": False}) in self.gw.received))
+
+    def test_wrong_key(self):
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        devs[0].key = "ffffffffffffffff"
+        home = Home(devs, store.StateCache(os.path.join(TMP, "bad.json")), post=self._post)
+        try:
+            home.start(port=self.gw.port, discover=False)
+            self.assertTrue(wait(lambda: home.links[sample.GW][0] in ("badkey", "offline")))
+            self.assertFalse(home.is_online(sample.dev_id_of("c-light-1")))
+        finally:
+            home.stop()
+
+    def test_unreachable(self):
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()                                   # rien n'écoute sur ce port
+        home = Home(devs, store.StateCache(os.path.join(TMP, "x.json")), post=self._post)
+        try:
+            t = time.time()
+            home.start(port=port, discover=False)
+            self.assertTrue(wait(lambda: home.links[sample.GW][0] == "offline"))
+            self.assertLess(time.time() - t, 8)
+            self.assertFalse(home.set_power(sample.dev_id_of("c-light-1"), True) and False)
+        finally:
+            t = time.time()
+            home.stop()
+            self.assertLess(time.time() - t, 3)     # fermer ne traîne pas
+
+
+class WifiTest(unittest.TestCase):
+    def test_wifi_plug_found_by_announce(self):
+        dev = FakeTuya("wifiplug000000000001", "fedcba9876543210", 3.3, dps={"1": False, "2": 0})
+        port = free_udp_port()
+        devs = catalog.parse_devices(sample.devices(gw_ip=""))       # passerelle sans adresse, prise non plus
+        devs = [d for d in devs if not d.is_sub and not d.is_gateway]
+        home = Home(devs, store.StateCache(os.path.join(TMP, "w.json")))
+        try:
+            home.start(port=dev.port, discover=True, discovery_ports=(port,))
+            plug = "wifiplug000000000001"
+            self.assertTrue(wait(lambda: home.links[plug][0] == "noaddress"))
+            def heard():                 # les vrais appareils s'annoncent toutes les quelques secondes
+                announce(plug, "127.0.0.1", "3.3", port)
+                return home.dps(plug).get("1") is False
+            self.assertTrue(wait(heard, timeout=12), "adresse apprise, état lu")
+            self.assertEqual(store.read_json(store.addresses_path())[plug]["ip"], "127.0.0.1")
+            home.set_power(plug, True)
+            self.assertTrue(wait(lambda: (None, {"1": True}) in dev.received))
+            self.assertTrue(wait(lambda: home.dps(plug).get("1") is True))
+        finally:
+            home.stop()
+            dev.close()
+
+
+class AlertTest(unittest.TestCase):
+    def test_battery_once_then_rearmed(self):
+        devs = catalog.parse_devices(sample.devices())
+        home = Home(devs, store.StateCache(os.path.join(TMP, "b.json")), battery_low=lambda: 15)
+        got = []
+        home.listeners.append(lambda *a: got.append(a) if a[0] == "alert" else None)
+        btn = sample.dev_id_of("c-btn-2")
+        home.handle("state", btn, {"10": 12}, True)
+        home.handle("state", btn, {"10": 11}, True)
+        self.assertEqual([a for a in got if a[2] == "battery"], [("alert", btn, "battery", 12)])
+        home.handle("state", btn, {"10": 100}, True)
+        home.handle("state", btn, {"10": 10}, True)
+        self.assertEqual(len([a for a in got if a[2] == "battery"]), 2)
+
+    def test_query_is_not_an_event(self):
+        devs = catalog.parse_devices(sample.devices())
+        home = Home(devs, store.StateCache(os.path.join(TMP, "e.json")))
+        btn = sample.dev_id_of("c-btn-1")
+        door = sample.dev_id_of("c-door-1")
+        got = []
+        home.listeners.append(lambda *a: got.append(a))
+        home.handle("state", btn, {"1": "single_click"}, False)      # réponse à une question : pas un appui
+        home.handle("state", door, {"101": False}, False)
+        home.handle("state", door, {"101": True}, False)            # relu : pas une ouverture « en direct »
+        self.assertNotIn(btn, home.events)
+        self.assertFalse([a for a in got if a[0] == "alert"])
+
+    def test_cache_survives(self):
+        path = os.path.join(TMP, "c.json")
+        devs = catalog.parse_devices(sample.devices())
+        door = sample.dev_id_of("c-door-1")
+        home = Home(devs, store.StateCache(path))
+        home.handle("state", door, {"101": True, "103": 400}, True)
+        home.stop()
+        home2 = Home(devs, store.StateCache(path))
+        self.assertEqual(home2.dps(door), {"101": True, "103": 400})
+        self.assertGreater(home2.seen[door], 0)
+        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,193 @@
+"""Ce que l'interface dit d'un appareil : onglets, icônes, état en clair."""
+
+from __future__ import annotations
+
+import time
+import unicodedata
+from typing import Optional
+
+from ..backend import catalog
+from ..i18n import decimal, ntr, tr
+from ..settings import settings
+
+TAB_INFO = {
+    "lights": (lambda: tr("Lumières"), "euryclee-light-symbolic"),
+    "switches": (lambda: tr("Interrupteurs"), "euryclee-switch-symbolic"),
+    "plugs": (lambda: tr("Prises"), "euryclee-plug-symbolic"),
+    "sensors": (lambda: tr("Capteurs"), "euryclee-sensor-symbolic"),
+    "security": (lambda: tr("Sécurité"), "security-high-symbolic"),
+    "buttons": (lambda: tr("Boutons"), "euryclee-button-symbolic"),
+    "other": (lambda: tr("Autres"), "euryclee-device-symbolic"),
+}
+TAB_ORDER = ["lights", "switches", "plugs", "sensors", "security", "buttons", "other"]
+
+KIND_ICONS = {
+    "light": "euryclee-light-symbolic", "switch": "euryclee-switch-symbolic", "plug": "euryclee-plug-symbolic",
+    "contact": "euryclee-sensor-symbolic", "climate": "euryclee-thermometer-symbolic",
+    "smoke": "euryclee-smoke-symbolic", "siren": "euryclee-siren-symbolic", "sos": "euryclee-remote-symbolic",
+    "button": "euryclee-button-symbolic", "motion": "euryclee-motion-symbolic", "other": "euryclee-device-symbolic",
+}
+
+EVENTS = {
+    "single_click": lambda: tr("Appui simple"), "click": lambda: tr("Appui simple"),
+    "double_click": lambda: tr("Double appui"), "long_press": lambda: tr("Appui long"),
+    "press": lambda: tr("Appui long"), "sos": lambda: tr("SOS"),
+}
+
+
+def fold(text: str) -> str:
+    """Minuscules sans accents (recherche)."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if unicodedata.category(c) != "Mn")
+
+
+def tab_title(tab: str) -> str:
+    return TAB_INFO.get(tab, TAB_INFO["other"])[0]()
+
+
+def tab_icon(tab: str) -> str:
+    return TAB_INFO.get(tab, TAB_INFO["other"])[1]
+
+
+def name_of(d: catalog.Device) -> str:
+    names = settings["names"]
+    n = names.get(d.id) if isinstance(names, dict) else None
+    return n if isinstance(n, str) and n.strip() else d.name
+
+
+def outlet_name(d: catalog.Device, index: int) -> str:
+    names = settings["outlet_names"]
+    lst = names.get(d.id) if isinstance(names, dict) else None
+    if isinstance(lst, list) and index < len(lst) and isinstance(lst[index], str) and lst[index].strip():
+        return lst[index]
+    return tr("Touche {n}").format(n=index + 1)
+
+
+def event_text(value: str) -> str:
+    fn = EVENTS.get(value)
+    if fn:
+        return fn()
+    if value.startswith("scene_"):
+        return tr("Scène {n}").format(n=value[6:])
+    return value
+
+
+def ago(t: float) -> str:
+    if not t:
+        return ""
+    s = time.time() - t
+    if s < 60:
+        return tr("à l'instant")
+    if s < 3600:
+        m = int(s // 60)
+        return ntr("il y a {n} minute", "il y a {n} minutes", m).format(n=m)
+    if s < 86400:
+        h = int(s // 3600)
+        return ntr("il y a {n} heure", "il y a {n} heures", h).format(n=h)
+    days = int(s // 86400)
+    return ntr("il y a {n} jour", "il y a {n} jours", days).format(n=days)
+
+
+def number(value: Optional[float], digits: int = 1) -> str:
+    if value is None:
+        return "—"
+    if abs(value - round(value)) < 1e-9 and digits <= 1 and abs(value) >= 100:
+        return str(int(round(value)))
+    return decimal(value, digits)
+
+
+def percent(dp: Optional[catalog.Dp], raw) -> Optional[int]:
+    if dp is None:
+        return None
+    f = dp.fraction(raw)
+    return None if f is None else int(round(f * 100))
+
+
+def status(d: catalog.Device, dps: dict, online: Optional[bool], last_event=None) -> tuple[str, str]:
+    """(texte d'état, humeur) ; humeur = on, off, alarm, warn, idle, offline, unknown."""
+    if online is False:
+        return tr("Hors ligne"), "offline"
+    kind = d.kind
+    if kind == "light":
+        on = d.is_on(dps)
+        if on is None:
+            return tr("Pas encore de nouvelles"), "unknown"
+        if not on:
+            return tr("Éteinte"), "off"
+        f = d.brightness(dps)
+        pct = int(round(f * 100)) if f is not None else None
+        return (tr("Allumée · {pct} %").format(pct=pct) if pct is not None else tr("Allumée")), "on"
+    if kind == "switch":
+        outs = d.power_dps()
+        vals = [dps.get(x.id) for x in outs]
+        if all(v is None for v in vals):
+            return tr("Pas encore de nouvelles"), "unknown"
+        n_on = sum(1 for v in vals if v is True)
+        if len(outs) > 1:
+            if n_on == 0:
+                return tr("Tout est éteint"), "off"
+            return ntr("{n} allumée sur {total}", "{n} allumées sur {total}", n_on).format(n=n_on, total=len(outs)), "on"
+        return (tr("Allumé"), "on") if n_on else (tr("Éteint"), "off")
+    if kind == "plug":
+        on = d.is_on(dps)
+        if on is None:
+            return tr("Pas encore de nouvelles"), "unknown"
+        watts = d.number(dps, "cur_power")
+        if not on:
+            return tr("Éteinte"), "off"
+        if watts is not None:
+            return tr("Allumée · {w} W").format(w=number(watts)), "on"
+        return tr("Allumée"), "on"
+    battery = d.battery(dps)
+    bat = tr(" · pile {pct} %").format(pct=battery) if battery is not None else ""
+    if kind == "contact":
+        opened = d.is_open(dps)
+        if opened is None:
+            return tr("Pas encore de nouvelles") + bat, "unknown"
+        return (tr("Ouverte") if opened else tr("Fermée")) + bat, "warn" if opened else "idle"
+    if kind == "climate":
+        temp = d.number(dps, "va_temperature", "temp_current")
+        hum = d.number(dps, "va_humidity", "humidity_value")
+        parts = []
+        if temp is not None:
+            parts.append(f"{number(temp)} °C")
+        if hum is not None:
+            parts.append(f"{number(hum, 0)} %")
+        if not parts:
+            return tr("Pas encore de nouvelles") + bat, "unknown"
+        return " · ".join(parts) + bat, "idle"
+    if kind == "smoke":
+        alarm = d.smoke_alarm(dps)
+        if alarm is None:
+            return tr("Pas encore de nouvelles") + bat, "unknown"
+        return (tr("Fumée détectée !"), "alarm") if alarm else (tr("Rien à signaler") + bat, "idle")
+    if kind == "siren":
+        sw = d.dp_of("alarm_switch")
+        if sw is not None and dps.get(sw.id) is True:
+            return tr("Sonne !"), "alarm"
+        return tr("Silencieuse") + bat, "idle"
+    if kind in ("button", "sos"):
+        if last_event:
+            code, value, t = last_event
+            return f"{event_text(value)} · {ago(t)}", "idle"
+        if battery is not None:
+            return tr("Pile {pct} %").format(pct=battery), "idle"
+        return tr("Aucun appui depuis l'ouverture"), "idle"
+    if kind == "motion":
+        d_pir = d.dp_of("pir")
+        if d_pir is not None and d_pir.id in dps:
+            moved = str(dps[d_pir.id]) in ("pir", "1", "True", "true")
+            return (tr("Mouvement") if moved else tr("Calme")) + bat, "warn" if moved else "idle"
+        return tr("Pas encore de nouvelles") + bat, "unknown"
+    on = d.is_on(dps)
+    if on is not None:
+        return (tr("Allumé"), "on") if on else (tr("Éteint"), "off")
+    if dps:
+        return ntr("{n} valeur", "{n} valeurs", len(dps)).format(n=len(dps)) + bat, "idle"
+    return tr("Pas encore de nouvelles"), "unknown"
+
+
+def link_text(status_: str) -> str:
+    return {
+        "online": tr("Connectée"), "connecting": tr("Connexion…"), "offline": tr("Injoignable"),
+        "noaddress": tr("Adresse inconnue"), "badkey": tr("Clé ou version refusée"),
+    }.get(status_, status_)

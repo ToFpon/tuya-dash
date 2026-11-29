@@ -1,0 +1,91 @@
+# Euryclée — notes de travail
+
+Tableau de bord LOCAL des appareils Tuya / Smart Life (passerelle Zigbee + enfants, appareils Wi-Fi), en GTK4 /
+libadwaita, en Python, dans la famille d'Odysseus, Ithaca, Nausicaa, Calypso, Télémaque, Sirène, Argos, Éos et
+Phémios (même ossature : i18n, réglages, fonctionnalités, vrais dialogues, tests ; reprise d'Éos). Dépôt
+`ToFpon/tuya-dash`. Idée de Tof : il pilote déjà une prise Zigbee par tinytuya (seuils de charge du portable,
+service « Lola ») ; un vrai tableau de bord moderne, onglets par catégorie (pas de pièces pour l'instant).
+Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qui en tient les clés.
+
+## Règles
+
+- Répondre à Tof en français, tutoiement, avis francs. Messages de commit en français.
+- Dossiers des dépôts chez Tof (la casse compte, dans les commandes à lui donner) : ~/argos, ~/Calypso, ~/Ithaca,
+  ~/Nausicaa, ~/Odysseus, ~/Sirene, ~/Telemaque, ~/Eos, ~/Phemios, ~/tuya-dash (cloné par `git clone
+  https://github.com/ToFpon/tuya-dash ~/tuya-dash`). Toujours donner les commandes complètes, `git pull` compris.
+- Cible : Zorin OS 18.1 (Ubuntu 24.04, GNOME 46, X11, GTK 4.14, libadwaita 1.5, Python 3.12). Pas d'API plus
+  récente (pas d'Adw.Dialog, Adw.AlertDialog, Adw.ButtonRow, Adw.Spinner…). Paquets apt seulement.
+- TOUT EN LOCAL (exigence de Tof) : jamais le cloud de Tuya. tinytuya est EMBARQUÉ (`euryclee/vendor/tinytuya`,
+  1.21.2, MIT, pas de paquet dans Ubuntu 24.04 ; retirés : Contrib, scanner, wizard, cli — colorama / requests) ;
+  seule dépendance : python3-cryptography. Ne pas le modifier (mise à jour = remplacer le dossier).
+- SECRETS : un devices.json contient les clés locales. Jamais dans le dépôt ni dans un test (sample.py = fausses
+  clés). Les fichiers de Tof (zip « Tuya_Batterie ») restent hors du dépôt.
+- Travail directement sur main. Publier seulement sur « on publie ».
+- Le `python3` du bac à sable n'a pas `gi` : utiliser `python3.12`.
+- Tout texte visible passe par `tr()` / `ntr()`. Après modification : `python3.12 tools/update-pot.py` (le dossier
+  vendor est exclu), compléter `data/locale/en.po` et `de.po`, puis `msgfmt -c --statistics` et `msgcmp`.
+- Dialogues : de vraies fenêtres (`common.AlertDialog`, `common.DialogWindow`, `Adw.PreferencesWindow`,
+  `Adw.AboutWindow`). Thème : `data/base.css` ne fait que de la mise en page, couleurs du thème (@accent_bg_color,
+  @error_bg_color, @warning_bg_color) ; seules exceptions : l'arc-en-ciel du curseur « Teinte » et le dégradé chaud
+  → froid du curseur « Blanc » (ils montrent la couleur de la lampe), et les pastilles de couleur.
+- Fonctionnalités dans `euryclee/features.py` (discovery, alerts, door_alerts — coupée —, battery_alerts).
+- Toute fonction passée à `idle_add` / `timeout_add` renvoie False (sauf répétition voulue).
+
+## Architecture
+
+- `backend/catalog.py` (pur) : devices.json de tinytuya → `Device` (id, key, category, node_id = cid, parent, ip,
+  version, `dps` = carte des DP). Onglets par CATÉGORIE Tuya (`TABS` : dj lumières, kg interrupteurs, cz prises,
+  mcs / wsdcg capteurs, ywbj / sgbj / sos sécurité, wxkg / ykq boutons ; passerelle wfcon cachée), `kind` pour la
+  présentation. Lecture d'après les CODES des DP (switch_led, bright_value, cur_power…), jamais leurs numéros.
+  Valeurs : `scale` (215, scale 1 = 21,5), batterie 0-500 ramenée à 100, `battery_state` low/middle/high,
+  « switch » d'un capteur d'ouverture = la porte (jamais un interrupteur), fumée « 1 » = alarme. Lumière en mode
+  couleur : luminosité = « v » de colour_data_v2 (`brightness`). À VÉRIFIER chez Tof : sens d'ouverture des mcs
+  (vrai = ouvert ?), batteries « battery » 0-500 et fumée scale 1.
+- `backend/store.py` : copie PRIVÉE du devices.json (~/.config/euryclee, 0600, dossier 0700, écriture sûre),
+  `snapshot.json` posé à côté = adresses des Wi-Fi, `addresses.json` (trouvées sur le réseau), `StateCache`
+  (~/.cache/euryclee/state.json : dernier état connu — un capteur sur pile ne répond qu'à ses événements).
+- `backend/hub.py` : une `Link` (fil) par racine : passerelle + enfants sur UNE connexion persistante (comme
+  l'appli), ou appareil Wi-Fi seul. tinytuya n'est touché que par le fil de sa Link. Départ : `subdev_query`
+  (en ligne / hors ligne), puis questions d'état envoyées SANS attendre (un capteur endormi bloquait tout :
+  20 capteurs = plus d'une minute sans commande possible), réponses par la boucle d'écoute ; commandes en file,
+  espacées de 80 ms (`COMMAND_GAP` : « Tout éteindre » en rafale), battement 10 s, relecture des prises à mesure
+  toutes les 60 s, reprise après 3 → 60 s. `pushed` = trame STATUS (annonce de l'appareil) ≠ réponse à une
+  question : seules les annonces comptent comme appuis de bouton / ouvertures. `Discovery` : annonces UDP 6666 /
+  6667 / 7000 (adresse IP et version des Wi-Fi). Erreurs tinytuya (Err 901, 905, 914…) → reconnexion / « badkey ».
+- `backend/home.py` (sans GTK, dans la boucle GLib par `post`) : états, en ligne, statut des liens, derniers
+  appuis, alertes (fumée, SOS, sirène, ouverture annoncée, pile faible une fois puis réarmée à +10 %). `set` affiche
+  tout de suite (l'appareil confirme ensuite), refusé si hors ligne.
+- Interface : `ui/window.py` (Adw.ViewStack + ViewSwitcher : étroit sous 1180 sp, barre du bas sous 700 sp ;
+  `TabPage` = résumé + « Tout allumer / éteindre » + sections pour Capteurs et Sécurité ; bouton des connexions à
+  gauche ; recherche sans accents ; accueil = choisir le devices.json ; glisser-déposer), `ui/tiles.py` (tuile
+  FlowBoxChild : clic = détails, interrupteur ou touches d'un interrupteur multiple), `ui/detail.py` (fenêtre par
+  appareil : luminosité, blanc, couleur + pastilles, mesures, noms des touches, volume de la sirène, infos, DP
+  bruts ; curseurs envoyés 250 ms après le dernier mouvement, jamais bousculés pendant qu'on les tient),
+  `ui/notify.py` (repris de Sirène : sans .desktop installé, org.freedesktop.Notifications).
+- PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
+  `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
+  une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
+
+## Tests
+
+```sh
+python3.12 -m unittest discover -s tests            # moteur : vrai tinytuya contre de faux appareils
+xvfb-run -a python3.12 tests/ui_smoke.py             # doit finir par « Aucune erreur. »
+LANGUAGE=en … ; LANGUAGE=de …
+python3 -m pyflakes euryclee/*.py euryclee/backend euryclee/ui tests tools
+```
+
+`tests/fake_tuya.py` : faux appareils Tuya qui parlent le VRAI protocole — passerelle 3.5 (négociation de la clé de
+session, GCM), Wi-Fi 3.3 (ECB), enfants par cid, enfants endormis / hors ligne, `push` (événement), `drop_clients`
+(coupure), annonce UDP. `tests/sample.py` : installation calquée sur celle de Tof (fausses clés). `tests/demo.py` :
+session jetable avec passerelle sur 127.0.0.1 et prise Wi-Fi sur 127.0.0.2 (même port : `EURYCLEE_PORT`).
+Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark]
+[--size=LxH] [--tab=…] [--detail=NOM] [--welcome] [--search=TEXTE] [--prefs=…] [--links]`.
+Pas de vrais appareils ici : les essais réels sont faits par Tof.
+
+## Feuille de route
+
+1. FAIT (0.1.0, à essayer chez Tof) : import du devices.json, connexions locales, six onglets, tuiles, détails,
+   alertes, préférences, traductions.
+2. Ensuite (choix de Tof) : « Seuils de charge du portable » (remplace le service « Lola » : prise coupée à 80 %,
+   rallumée à 40 %, par UPower), puis paquet / PPA / site.

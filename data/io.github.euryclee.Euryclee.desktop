@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=Euryclée
+GenericName=Smart Home Dashboard
+GenericName[fr]=Tableau de bord de la maison
+GenericName[de]=Smart-Home-Übersicht
+Comment=Control your Tuya and Smart Life devices locally
+Comment[fr]=Piloter vos appareils Tuya et Smart Life en local
+Comment[de]=Tuya- und Smart-Life-Geräte lokal steuern
+Exec=euryclee
+Icon=io.github.euryclee.Euryclee
+Terminal=false
+Type=Application
+Categories=Utility;GTK;
+Keywords=tuya;smart life;zigbee;lights;plug;sensor;home;domotique;lumière;prise;capteur;
+StartupNotify=true
+StartupWMClass=io.github.euryclee.Euryclee

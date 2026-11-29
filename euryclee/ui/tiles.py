@@ -1,0 +1,121 @@
+"""Une tuile par appareil, dans la grille de son onglet : icône, nom, état en clair et la commande principale
+(interrupteur, touches d'un interrupteur multiple). Un clic sur la tuile ouvre ses détails.
+
+Couleurs : celles du thème (classes `on`, `alarm`, `warn`, `offline` de base.css, teintes tirées de
+@accent_bg_color, @error_color, @warning_color)."""
+
+from __future__ import annotations
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk  # noqa: E402
+
+from ..backend import catalog  # noqa: E402
+from ..i18n import tr  # noqa: E402
+from . import texts  # noqa: E402
+from .common import shown  # noqa: E402
+
+MOODS = ("on", "off", "alarm", "warn", "idle", "offline", "unknown")
+
+
+class Tile(Gtk.FlowBoxChild):
+    def __init__(self, win, device: catalog.Device):
+        super().__init__()
+        self.win = win
+        self.device = device
+        self.add_css_class("eu-tile-slot")
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["card", "eu-tile"])
+        self.card = card
+        top = Gtk.Box(spacing=8)
+        bubble = Gtk.Box(css_classes=["eu-icon"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START,
+                         hexpand=False)
+        self.icon = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device-symbolic"),
+                              pixel_size=20, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, hexpand=True)
+        bubble.append(self.icon)
+        bubble.set_hexpand(False)            # l'icône centrée (hexpand) ne doit pas étirer la bulle
+        top.append(bubble)
+        top.append(Gtk.Box(hexpand=True))
+        self.big = Gtk.Label(css_classes=["eu-big"], valign=Gtk.Align.CENTER)
+        top.append(self.big)
+        self.switch = None
+        self.outlets: list[Gtk.ToggleButton] = []
+        outs = device.power_dps()
+        if len(outs) == 1:
+            self.switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            self.switch.set_tooltip_text(tr("Allumer ou éteindre"))
+            self.switch.connect("notify::active", self._switched)
+            top.append(self.switch)
+        card.append(top)
+        self.name = Gtk.Label(xalign=0, ellipsize=3, css_classes=["heading"], margin_top=6)
+        card.append(self.name)
+        self.state = Gtk.Label(xalign=0, ellipsize=3, css_classes=["dim-label", "caption"])
+        card.append(self.state)
+        if len(outs) > 1:
+            row = Gtk.Box(spacing=6, homogeneous=True, margin_top=6)
+            for i, dp in enumerate(outs):
+                b = Gtk.ToggleButton(css_classes=["eu-outlet"])
+                b._dp = dp.id
+                b._index = i
+                b.connect("toggled", self._outlet)
+                self.outlets.append(b)
+                row.append(b)
+            card.append(row)
+        self.set_child(card)
+        self._quiet = False
+        self.mood = ""
+        self.update()
+
+    # ------------------------------------------------ état
+    def update(self):
+        home = self.win.home
+        d = self.device
+        dps = home.dps(d.id)
+        online = home.is_online(d.id)
+        text, mood = texts.status(d, dps, online, home.events.get(d.id))
+        self.name.set_label(shown(texts.name_of(d)))
+        self.state.set_label(text)
+        self.set_tooltip_text(f"{shown(texts.name_of(d))}\n{text}")
+        if mood != self.mood:
+            for m in MOODS:
+                self.card.remove_css_class(m)
+            self.card.add_css_class(mood)
+            self.mood = mood
+        big = ""
+        if d.kind == "climate":
+            t = d.number(dps, "va_temperature", "temp_current")
+            big = f"{texts.number(t)}°" if t is not None else ""
+        elif d.kind == "plug" and d.is_on(dps):
+            w = d.number(dps, "cur_power")
+            big = f"{texts.number(w)} W" if w is not None and not self.switch else ""
+        self.big.set_label(big)
+        self.big.set_visible(bool(big))
+        if d.kind == "climate" and big and " · " in text:
+            self.state.set_label(text.split(" · ", 1)[1])        # la température est déjà en grand
+        self._quiet = True
+        if self.switch is not None:
+            on = d.is_on(dps)
+            self.switch.set_active(bool(on))
+            self.switch.set_sensitive(online is not False)
+        for b in self.outlets:
+            b.set_label(texts.outlet_name(d, b._index))
+            b.set_active(dps.get(b._dp) is True)
+            b.set_sensitive(online is not False)
+        self._quiet = False
+
+    def matches(self, words: list[str]) -> bool:
+        hay = texts.fold(texts.name_of(self.device) + " " + self.device.product)
+        return all(w in hay for w in words)
+
+    # ------------------------------------------------ commandes
+    def _switched(self, sw, *_):
+        if not self._quiet:
+            if not self.win.home.set_power(self.device.id, sw.get_active()):
+                self.win.offline_toast(self.device)
+                self.update()
+
+    def _outlet(self, b):
+        if not self._quiet:
+            if not self.win.home.set_power(self.device.id, b.get_active(), b._dp):
+                self.win.offline_toast(self.device)
+                self.update()

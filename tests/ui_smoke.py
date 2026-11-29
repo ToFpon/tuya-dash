@@ -1,0 +1,374 @@
+"""Interface d'Euryclée contre une fausse passerelle Zigbee 3.5 (tests/demo.py). Doit finir par « Aucune erreur. »
+
+    xvfb-run -a python3.12 tests/ui_smoke.py
+    LANGUAGE=en xvfb-run -a python3.12 tests/ui_smoke.py
+"""
+
+import os
+import shutil
+import sys
+import time
+import traceback
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import demo  # noqa: E402
+
+TMP, GW = demo.make()
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
+
+import sample  # noqa: E402
+from euryclee import features  # noqa: E402
+from euryclee.app import EurycleeApp  # noqa: E402
+from euryclee.backend import store  # noqa: E402
+from euryclee.settings import settings  # noqa: E402
+from euryclee.ui import common, texts  # noqa: E402
+from euryclee.ui import window as uiw  # noqa: E402
+
+errors: list = []
+app = EurycleeApp()
+steps = []
+CRITICALS: list = []
+notes: list = []          # notifications envoyées
+
+
+def step(fn):
+    steps.append(fn)
+    return fn
+
+
+class Wait:
+    def __init__(self, seconds, until=None):
+        self.seconds = seconds
+        self.until = until
+
+
+def check(cond, msg):
+    if cond:
+        print("✓", msg)
+    else:
+        errors.append("ÉCHEC : " + msg)
+        print("✗", msg)
+
+
+def _tee():
+    """Avertissements critiques de GTK / GLib : comptés comme des erreurs."""
+    import threading
+    r, w = os.pipe()
+    old = os.dup(2)
+    os.dup2(w, 2)
+
+    def pump():
+        with os.fdopen(r, "rb") as fh:
+            for line in fh:
+                os.write(old, line)
+                text = line.decode(errors="replace")
+                if "CRITICAL" in text or "Gtk-WARNING" in text and "accessibility bus" not in text:
+                    CRITICALS.append(text.strip())
+    threading.Thread(target=pump, daemon=True).start()
+
+
+_tee()
+toasts: list = []
+_orig_toast = common.toast
+
+
+def _spy_toast(widget, text, *a, **kw):
+    toasts.append(text)
+    return _orig_toast(widget, text, *a, **kw)
+
+
+for mod in (uiw, common):
+    mod.toast = _spy_toast
+
+
+def tile(win, cid):
+    dev_id = sample.dev_id_of(cid) if not cid.startswith("wifi") else cid
+    for page in win.pages.values():
+        if dev_id in page.tiles:
+            return page.tiles[dev_id]
+    return None
+
+
+def received(cid, dps):
+    return (cid, dps) in GW.received or (cid, dps) in getattr(GW.wifi, "received", []) and cid is None
+
+
+@step
+def demarrage(win):
+    yield Wait(8, until=lambda: win.home and win.home.links.get(sample.GW, ("",))[0] == "online")
+    check(win.home.links[sample.GW][0] == "online", "passerelle 3.5 connectée")
+    check(list(win.pages) == ["lights", "switches", "plugs", "sensors", "security", "buttons"],
+          f"onglets par catégorie : {list(win.pages)}")
+    yield Wait(5, until=lambda: tile(win, "c-light-1").switch.get_active())
+    check(tile(win, "c-light-1").switch.get_active(), "état lu sur le réseau (plafonnier allumé)")
+    yield Wait(3, until=lambda: win.pages["lights"].summary.get_label().startswith("3"))
+    check(win.pages["lights"].summary.get_label().startswith("3"),
+          f"résumé de l'onglet : {win.pages['lights'].summary.get_label()}")
+    yield Wait(8, until=lambda: win.home.links.get("wifiplug000000000001", ("",))[0] == "online")
+    check(win.home.dps("wifiplug000000000001").get("1") is True, "prise Wi-Fi 3.3 lue")
+    check(win.link_label.get_label() == texts.link_text("online") or win.link_label.get_label() in (
+        uiw.tr("Connecté"),), f"en-tête : {win.link_label.get_label()}")
+
+
+@step
+def commandes(win):
+    t = tile(win, "c-light-2")
+    t.switch.set_active(True)
+    yield Wait(4, until=lambda: received("c-light-2", {"1": True}))
+    check(received("c-light-2", {"1": True}), "interrupteur de la tuile → commande à la passerelle (bon cid)")
+    check("on" in t.card.get_css_classes(), "tuile allumée colorée")
+    sw = tile(win, "c-sw-1")
+    sw.outlets[1].set_active(True)
+    yield Wait(4, until=lambda: received("c-sw-1", {"2": True}))
+    check(received("c-sw-1", {"2": True}), "touche 2 d'un interrupteur double")
+    plug = tile(win, "wifiplug000000000001")
+    plug.switch.set_active(False)
+    yield Wait(4, until=lambda: (None, {"1": False}) in GW.wifi.received)
+    check((None, {"1": False}) in GW.wifi.received, "prise Wi-Fi éteinte")
+    # tout éteindre
+    win.tab_power("lights", False)
+    yield Wait(4, until=lambda: received("c-light-1", {"1": False}) and received("c-strip-1", {"1": False}))
+    check(received("c-light-1", {"1": False}) and received("c-strip-1", {"1": False}),
+          f"« Tout éteindre » : {[r for r in GW.received if r[0] in ('c-light-1', 'c-strip-1')]}")
+    yield Wait(1)
+    check(win.pages["lights"].summary.get_label().startswith("0"), "résumé : 0 allumée")
+
+
+@step
+def evenements(win):
+    GW.push("c-light-3", {"1": True, "3": 250})          # allumée à l'interrupteur mural
+    yield Wait(4, until=lambda: tile(win, "c-light-3").switch.get_active())
+    check("24 %" in tile(win, "c-light-3").state.get_label(),
+          f"annonce de la passerelle → tuile : {tile(win, 'c-light-3').state.get_label()}")
+    GW.push("c-door-1", {"101": True})
+    yield Wait(4, until=lambda: "warn" in tile(win, "c-door-1").card.get_css_classes())
+    check("warn" in tile(win, "c-door-1").card.get_css_classes(), "porte ouverte : tuile orangée")
+    GW.push("c-btn-1", {"1": "double_click"})
+    yield Wait(4, until=lambda: uiw.tr("Double appui") in tile(win, "c-btn-1").state.get_label())
+    check(uiw.tr("Double appui") in tile(win, "c-btn-1").state.get_label(), "bouton pressé : dernier appui")
+    win._notify = lambda nid, title, body, icon, urgent=False: notes.append((nid, title, urgent))
+    GW.push("c-smoke", {"101": "1"})
+    yield Wait(4, until=lambda: any(n[0].startswith("alert-") for n in notes))
+    check(any(n[0].startswith("alert-") and n[2] for n in notes), "fumée : notification urgente")
+    sp = win.views.get_page(win.pages["security"])
+    check(sp.get_needs_attention(), "onglet Sécurité signalé")
+    GW.push("c-smoke", {"101": "2"})
+    yield Wait(3, until=lambda: not sp.get_needs_attention())
+    check(not sp.get_needs_attention(), "fumée retombée : signal retiré")
+
+
+@step
+def details(win):
+    strip = win.home.by_id[sample.dev_id_of("c-strip-1")]
+    win.open_detail(strip)
+    yield Wait(0.5)
+    dw = win.details[strip.id]
+    check(dw.get_visible(), "fenêtre de détails")
+    sliders = [w for w in _walk(dw) if isinstance(w, Gtk.Scale)]
+    check(len(sliders) >= 3, f"curseurs luminosité / teinte / saturation ({len(sliders)})")
+    # mode couleur : teinte visible
+    GW.received.clear()
+    swatches = [w for w in _walk(dw) if isinstance(w, Gtk.Button) and "eu-swatch" in w.get_css_classes()]
+    check(len(swatches) == 8, "pastilles de couleur")
+    swatches[3].emit("clicked")
+    yield Wait(4, until=lambda: any(c == "c-strip-1" and "5" in d for c, d in GW.received))
+    sent = [d for c, d in GW.received if c == "c-strip-1" and "5" in d]
+    check(sent and '"h":120' in sent[-1]["5"] and sent[-1].get("2") == "colour", f"couleur envoyée : {sent[-1:]}")
+    bright = sliders[0]
+    bright.set_value(30)
+    yield Wait(4, until=lambda: any(c == "c-strip-1" and "5" in d and '"v":300' in d["5"] for c, d in GW.received))
+    check(any(c == "c-strip-1" and "5" in d and '"v":300' in d["5"] for c, d in GW.received),
+          "luminosité en mode couleur = valeur de la couleur (250 ms après)")
+    dw.close()
+    yield Wait(0.3)
+    lamp = win.home.by_id[sample.dev_id_of("c-light-1")]
+    win.open_detail(lamp)
+    yield Wait(0.4)
+    dw = win.details[lamp.id]
+    sc = [w for w in _walk(dw) if isinstance(w, Gtk.Scale)]
+    GW.received.clear()
+    sc[0].set_value(50)
+    yield Wait(4, until=lambda: any(c == "c-light-1" and "3" in d for c, d in GW.received))
+    val = [d["3"] for c, d in GW.received if c == "c-light-1" and "3" in d]
+    check(val and 495 <= val[-1] <= 515, f"luminosité d'une ampoule blanche (10-1000) : {val}")
+    entries = [w for w in _walk(dw) if isinstance(w, Adw.EntryRow)]
+    entries[0].set_text("Lustre")
+    entries[0].emit("apply")
+    yield Wait(0.4)
+    check(tile(win, "c-light-1").name.get_label() == "Lustre", "renommée dans Euryclée")
+    check(settings["names"].get(lamp.id) == "Lustre", "nom retenu")
+    dw.close()
+    sw = win.home.by_id[sample.dev_id_of("c-sw-1")]
+    win.open_detail(sw)
+    yield Wait(0.4)
+    dw = win.details[sw.id]
+    names = [w for w in _walk(dw) if isinstance(w, Adw.EntryRow) and w.get_title() == uiw.tr("Touche {n}").format(n=1)]
+    names[0].set_text("Plafonnier")
+    yield Wait(0.3)
+    check(tile(win, "c-sw-1").outlets[0].get_label() == "Plafonnier", "touche nommée")
+    dw.close()
+    plug = win.home.by_id[sample.dev_id_of("c-plug-1")]
+    win.open_detail(plug)
+    yield Wait(0.4)
+    dw = win.details[plug.id]
+    labels = [w.get_label() for w in _walk(dw) if isinstance(w, Gtk.Label)]
+    check(any("38,2 W" in x or "38.2 W" in x for x in labels) and any("kWh" in x for x in labels),
+          "prise : puissance et consommation")
+    dw.close()
+    yield Wait(0.3)
+
+
+def _walk(w):
+    yield w
+    c = w.get_first_child()
+    while c is not None:
+        yield from _walk(c)
+        c = c.get_next_sibling()
+
+
+@step
+def recherche_et_masquer(win):
+    win.views.set_visible_child_name("sensors")
+    win.search_button.set_active(True)
+    win.search.set_text("fenetre")
+    yield Wait(0.6)
+    page = win.pages["sensors"]
+    visible = [t for t in page.tiles.values() if t.get_child_visible() and t.get_mapped()]
+    check([texts.name_of(t.device) for t in visible] == ["Fenêtre chambre"]
+          or [t.device.name for t in visible] == ["Bedroom window"], "recherche sans accents")
+    win.search.set_text("")
+    win.search_button.set_active(False)
+    cellier = win.home.by_id[sample.dev_id_of("c-door-3")]
+    win.set_hidden(cellier, True)
+    yield Wait(0.4)
+    check(cellier.id not in win.pages["sensors"].tiles, "tuile masquée")
+    settings["show_hidden"] = True
+    yield Wait(0.3)
+    check(cellier.id in win.pages["sensors"].tiles, "tuiles masquées réaffichées")
+    settings["show_hidden"] = False
+    win.set_hidden(cellier, False)
+    yield Wait(0.3)
+    check(cellier.id in win.pages["sensors"].tiles, "tuile revenue")
+
+
+@step
+def coupure(win):
+    lamp = tile(win, "c-light-1")
+    GW.drop_clients()
+    yield Wait(6, until=lambda: win.home.links[sample.GW][0] == "online" and GW.connections > 1)
+    check(win.home.links[sample.GW][0] == "online", "reconnexion après coupure")
+    lamp.switch.set_active(True)
+    yield Wait(4, until=lambda: received("c-light-1", {"1": True}))
+    check(received("c-light-1", {"1": True}), "commande après reconnexion")
+
+
+@step
+def preferences_et_fenetres(win):
+    from euryclee.ui.preferences import PreferencesWindow
+    p = PreferencesWindow(win)
+    p.present()
+    yield Wait(0.4)
+    check(set(p.feature_rows) == {f.id for f in features.FEATURES}, "préférences : fonctionnalités")
+    p.close()
+    win.activate_action("win.show-help-overlay", None)
+    yield Wait(0.5)
+    shown_w = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Gtk.ShortcutsWindow) and w.get_visible()]
+    check(bool(shown_w), "F1 : raccourcis clavier")
+    for w in shown_w:
+        w.close()
+    app.activate_action("about", None)
+    yield Wait(0.5)
+    about = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.AboutWindow) and w.get_visible()]
+    check(bool(about), "À propos")
+    for w in about:
+        w.close()
+    yield Wait(0.2)
+
+
+@step
+def import_et_accueil(win):
+    store.forget_devices()
+    win.load()
+    yield Wait(0.4)
+    check(win.stack.get_visible_child_name() == "welcome", "sans fichier : page d'accueil")
+    bad = os.path.join(TMP, "bad.json")
+    with open(bad, "w") as fh:
+        fh.write('{"x": 1}')
+    win.import_file(bad)
+    yield Wait(0.5)
+    dlg = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.MessageDialog) and w.get_visible()]
+    check(bool(dlg), "fichier refusé : message")
+    for w in dlg:
+        w.close()
+    win.import_file(os.path.join(TMP, "import", "devices.json"))
+    yield Wait(8, until=lambda: win.home and win.home.links.get(sample.GW, ("",))[0] == "online")
+    check(win.stack.get_visible_child_name() == "dash" and win.home.links[sample.GW][0] == "online",
+          "import : tableau de bord et connexion")
+    check(os.stat(store.devices_path()).st_mode & 0o077 == 0, "copie privée (0600)")
+
+
+def run_all(win):
+    def driver():
+        for fn in steps:
+            gen = fn(win)
+            if gen is not None and hasattr(gen, "__next__"):
+                yield from gen
+            yield Wait(0.1)
+
+    it = driver()
+
+    def tick():
+        try:
+            w = next(it)
+        except StopIteration:
+            win.close()
+            app.quit()
+            return False
+        except Exception:
+            errors.append(traceback.format_exc())
+            app.quit()
+            return False
+        end = time.time() + w.seconds
+
+        def waiting():
+            if w.until is None and time.time() < end or w.until is not None and not w.until() \
+                    and time.time() < end:
+                return True
+            GLib.idle_add(tick)
+            return False
+        GLib.timeout_add(20, waiting)
+        return False
+
+    GLib.idle_add(tick)
+    return False
+
+
+started = []
+
+
+def on_window(_a, w):
+    if not started and isinstance(w, uiw.MainWindow):
+        started.append(w)
+        GLib.timeout_add(300, run_all, w)
+
+
+app.connect("window-added", on_window)
+app.run([sys.argv[0]])
+GW.close()
+GW.wifi.close()
+shutil.rmtree(TMP, ignore_errors=True)
+sys.stderr.flush()
+time.sleep(0.2)
+for line in CRITICALS:
+    errors.append("ÉCHEC : avertissement critique de GTK / GLib : " + line)
+if not started:
+    errors.append("ÉCHEC : la fenêtre ne s'est jamais ouverte (exception au démarrage ?)")
+print("\n".join(errors) if errors else "\nAucune erreur.")
+sys.exit(1 if errors else 0)

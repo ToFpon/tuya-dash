@@ -1,0 +1,109 @@
+/* Mise en page : les couleurs viennent du thème GTK du système (@accent_bg_color, @error_bg_color,
+   @warning_bg_color, currentColor). Seules exceptions, voulues : la bande arc-en-ciel du curseur « Teinte » et le
+   dégradé chaud → froid du curseur « Blanc », qui montrent la couleur que prendra la lampe. */
+
+flowboxchild.eu-tile-slot {
+  padding: 0;
+  border-radius: 12px;
+}
+
+.eu-tile {
+  padding: 14px 14px 12px 14px;
+  min-height: 92px;
+  min-width: 170px;
+  transition: background-color 200ms ease-out;
+}
+
+flowboxchild.eu-tile-slot:hover > .eu-tile {
+  background-image: linear-gradient(alpha(currentColor, 0.04), alpha(currentColor, 0.04));
+}
+
+.eu-icon {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.08);
+  transition: background-color 200ms ease-out;
+}
+
+.eu-icon-big {
+  min-width: 80px;
+  min-height: 80px;
+}
+
+.eu-tile.on {
+  background-color: alpha(@accent_bg_color, 0.16);
+}
+
+.on .eu-icon, .eu-icon.on {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+.eu-tile.alarm {
+  background-color: alpha(@error_bg_color, 0.2);
+}
+
+.alarm .eu-icon, .eu-icon.alarm {
+  background-color: @error_bg_color;
+  color: @error_fg_color;
+}
+
+.eu-tile.warn {
+  background-color: alpha(@warning_bg_color, 0.18);
+}
+
+.warn .eu-icon, .eu-icon.warn {
+  background-color: @warning_bg_color;
+  color: @warning_fg_color;
+}
+
+.eu-tile.offline, .eu-icon.offline {
+  opacity: 0.5;
+}
+
+.eu-big {
+  font-size: 1.45em;
+  font-weight: 800;
+  font-feature-settings: "tnum";
+}
+
+.eu-outlet {
+  padding: 4px 8px;
+  min-height: 0;
+  border-radius: 999px;
+}
+
+.eu-small-pill {
+  padding: 4px 14px;
+  min-height: 0;
+}
+
+.eu-hue-scale trough {
+  min-height: 10px;
+  background-image: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
+}
+
+.eu-temp-scale trough {
+  min-height: 10px;
+  background-image: linear-gradient(to right, #ffae54, #fff3e0, #d6e6ff);
+}
+
+.eu-hue-scale highlight, .eu-temp-scale highlight {
+  background: none;
+}
+
+button.eu-swatch {
+  padding: 0;
+  border: 2px solid alpha(currentColor, 0.15);
+}
+
+menubutton.eu-link > button {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+button.eu-outlet:checked {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}

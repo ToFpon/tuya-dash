@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Lanceur d'Euryclée depuis le dépôt, sans installation."""
+import os
+import sys
+
+here = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.dirname(here))
+
+from euryclee.app import main  # noqa: E402
+
+sys.exit(main())

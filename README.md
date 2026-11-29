@@ -1,2 +1,61 @@
-# tuya-dash
-Tuya Dash
+# Euryclée
+
+A modern dashboard for your Tuya and Smart Life devices, **100 % local**: lights, switches, plugs, sensors,
+alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4 / libadwaita, for GNOME.
+
+- **One tab per kind of device**: Lights, Switches, Plugs, Sensors, Security, Buttons.
+- **Zigbee gateways and Wi-Fi devices** (protocols 3.1 to 3.5): one connection per gateway, kept open; changes
+  made elsewhere (a wall switch, the Smart Life app, a door opened) show up at once.
+- **Lights**: brightness, warm ↔ cool white, colour (hue, saturation, presets) for RGB strips.
+- **Plugs**: live power, voltage, current, total consumption.
+- **Sensors**: doors and windows, temperature and humidity, smoke, siren, alarm remotes, buttons (last press).
+- **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
+- Rename devices and multi-gang switch buttons, hide tiles, search, light and dark themes.
+
+Website: soon.
+
+## Getting the devices file (once)
+
+Euryclée needs the `devices.json` made by [tinytuya](https://github.com/jasonacox/tinytuya): it holds the
+**local keys** of your devices.
+
+1. `pip install tinytuya` (or `pipx install tinytuya`)
+2. Create a project on [iot.tuya.com](https://iot.tuya.com) and link your Smart Life / Tuya account to it
+3. `python3 -m tinytuya wizard`, answer its questions: `devices.json` is written in the current folder
+4. In Euryclée, “Choose the devices.json file…” (a `snapshot.json` next to it fills in the Wi-Fi addresses)
+
+Euryclée keeps a private copy (readable by you only). After that, nothing goes through the Internet.
+**Never publish your devices.json**: anyone on your network could control your devices with it.
+
+## Run
+
+From the sources: `bin/euryclee` (needs python3-gi, python3-cryptography, GTK 4.14, libadwaita 1.5).
+
+## Credits
+
+The local Tuya protocol is [tinytuya](https://github.com/jasonacox/tinytuya) by Jason A. Cox (MIT), shipped
+in `euryclee/vendor/tinytuya` (no Ubuntu package).
+
+## License
+
+GPL-3.0-or-later.
+
+---
+
+# Euryclée (français)
+
+Un tableau de bord moderne pour vos appareils Tuya et Smart Life, **100 % local** : lumières, interrupteurs,
+prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud de Tuya.
+
+- **Un onglet par sorte d'appareil** : Lumières, Interrupteurs, Prises, Capteurs, Sécurité, Boutons.
+- **Passerelles Zigbee et appareils Wi-Fi** (protocoles 3.1 à 3.5) : une connexion par passerelle, gardée
+  ouverte ; un changement fait ailleurs (interrupteur mural, appli Smart Life, porte ouverte) s'affiche aussitôt.
+- **Lumières** : luminosité, blanc chaud ↔ froid, couleur (teinte, saturation, couleurs toutes prêtes).
+- **Prises** : puissance en direct, tension, courant, consommation totale.
+- **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
+- **Alertes** : fumée, SOS, sirène, piles faibles, et (en option) chaque ouverture.
+
+Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
+iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.
+
+Depuis les sources : `bin/euryclee`.
