@@ -1,0 +1,26 @@
+Source: euryclee
+Section: utils
+Priority: optional
+Maintainer: Tof <nourpon@gmail.com>
+Build-Depends: debhelper-compat (= 13), dh-python, python3:any
+Standards-Version: 4.6.2
+Homepage: https://github.com/ToFpon/tuya-dash
+Vcs-Browser: https://github.com/ToFpon/tuya-dash
+Vcs-Git: https://github.com/ToFpon/tuya-dash.git
+Rules-Requires-Root: no
+
+Package: euryclee
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi,
+ python3-cryptography, gir1.2-gtk-4.0 (>= 4.14), gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0
+Description: local dashboard for Tuya and Smart Life devices
+ Euryclée controls Tuya and Smart Life devices directly on the local network,
+ without the Tuya cloud: Zigbee gateways and their devices, and Wi-Fi devices
+ (protocols 3.1 to 3.5).
+ .
+ One tab per kind of device (lights, switches, plugs, sensors, security,
+ buttons), tiles updated live, brightness, white and colour of lights, power
+ of plugs, doors and windows, temperature, smoke detectors, sirens, and
+ alerts. It reads the devices.json file made once by tinytuya.
+ .
+ The local Tuya protocol is tinytuya (MIT), shipped with the program.

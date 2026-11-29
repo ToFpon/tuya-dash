@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.euryclee.Euryclee</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Euryclée</name>
+  <summary>Control your Tuya and Smart Life devices locally</summary>
+  <summary xml:lang="fr">Piloter vos appareils Tuya et Smart Life en local</summary>
+  <summary xml:lang="de">Tuya- und Smart-Life-Geräte lokal steuern</summary>
+  <developer id="io.github.euryclee">
+    <name>Tof</name>
+  </developer>
+  <description>
+    <p>
+      Euryclée controls your Tuya and Smart Life devices directly on your local network, without the Tuya cloud:
+      Zigbee gateways and their devices, and Wi-Fi devices. It reads the devices.json file made once by tinytuya.
+    </p>
+    <p xml:lang="fr">
+      Euryclée pilote vos appareils Tuya et Smart Life directement sur votre réseau local, sans le cloud de Tuya :
+      passerelles Zigbee et leurs appareils, appareils Wi-Fi. Il lit le fichier devices.json fait une fois par tinytuya.
+    </p>
+    <p xml:lang="de">
+      Euryclée steuert Ihre Tuya- und Smart-Life-Geräte direkt in Ihrem lokalen Netz, ohne die Tuya-Cloud:
+      Zigbee-Gateways mit ihren Geräten und WLAN-Geräte. Es liest die einmal mit tinytuya erstellte Datei devices.json.
+    </p>
+    <ul>
+      <li>One tab per kind of device: lights, switches, plugs, sensors, security, buttons</li>
+      <li>Tiles updated live, even when a device is used elsewhere</li>
+      <li>Brightness, warm or cool white and colour of lights; power and consumption of plugs</li>
+      <li>Doors and windows, temperature and humidity, smoke detectors, sirens, buttons</li>
+      <li>Alerts for smoke, SOS, siren and low batteries</li>
+    </ul>
+    <ul xml:lang="fr">
+      <li>Un onglet par sorte d'appareil : lumières, interrupteurs, prises, capteurs, sécurité, boutons</li>
+      <li>Tuiles tenues à jour en direct, même quand un appareil est utilisé ailleurs</li>
+      <li>Luminosité, blanc chaud ou froid et couleur des lampes ; puissance et consommation des prises</li>
+      <li>Portes et fenêtres, température et humidité, détecteurs de fumée, sirènes, boutons</li>
+      <li>Alertes pour la fumée, un SOS, la sirène et les piles faibles</li>
+    </ul>
+    <ul xml:lang="de">
+      <li>Ein Reiter pro Geräteart: Lichter, Schalter, Steckdosen, Sensoren, Sicherheit, Taster</li>
+      <li>Kacheln live aktualisiert, auch wenn ein Gerät anderswo bedient wird</li>
+      <li>Helligkeit, warmes oder kaltes Weiß und Farbe der Lampen; Leistung und Verbrauch der Steckdosen</li>
+      <li>Türen und Fenster, Temperatur und Luftfeuchtigkeit, Rauchmelder, Sirenen, Taster</li>
+      <li>Meldungen bei Rauch, SOS, Sirene und schwachen Batterien</li>
+    </ul>
+    <p>The local Tuya protocol is tinytuya (Jason A. Cox, MIT), shipped with the program.</p>
+  </description>
+  <url type="homepage">https://github.com/ToFpon/tuya-dash</url>
+  <url type="vcs-browser">https://github.com/ToFpon/tuya-dash</url>
+  <url type="bugtracker">https://github.com/ToFpon/tuya-dash/issues</url>
+  <launchable type="desktop-id">io.github.euryclee.Euryclee.desktop</launchable>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>tuya</keyword>
+    <keyword>smart life</keyword>
+    <keyword>zigbee</keyword>
+    <keyword>smart home</keyword>
+  </keywords>
+  <provides>
+    <binary>euryclee</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-29">
+      <description>
+        <ul>
+          <li>First version: local control of Tuya and Smart Life devices (Zigbee gateways and Wi-Fi devices), one tab per kind of device, details, alerts</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>

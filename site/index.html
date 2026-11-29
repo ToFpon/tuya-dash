@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euryclée — local dashboard for Tuya and Smart Life devices</title>
+<meta name="description" content="Euryclée controls your Tuya and Smart Life devices on your own network, without the Tuya cloud: lights, switches, plugs, sensors, alarms, one tab per kind. GTK4 and libadwaita, a plain Debian package.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#140e0a;
+    --surface:#1f1711;
+    --surface-2:#2a2017;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#fbf4ea;
+    --text-dim:rgba(251,244,234,.64);
+    --text-faint:rgba(251,244,234,.40);
+    --teal:#e9a54c;
+    --teal-bright:#ffd58f;
+    --teal-deep:#b06d2c;
+    --sea:#1a5fb4;
+    --green:#ffd58f;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  ::selection{background:var(--teal);color:#2a1806}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(14px);background:rgba(20,14,10,.78);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:600;font-size:1.05rem}
+  .brand img{width:30px;height:30px}
+  .nav-links{display:flex;gap:26px;font-size:.92rem}
+  .nav-links a{color:var(--text-dim);transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .get-pill{font-family:var(--mono);font-size:.74rem;color:var(--green);border:1px solid rgba(255,213,143,.35);background:rgba(255,213,143,.08);padding:6px 14px;border-radius:999px;white-space:nowrap}
+  @media (max-width:720px){.nav-links{display:none}}
+
+  header.hero{padding:150px 0 70px;text-align:center;background:
+      radial-gradient(900px 420px at 50% -10%,rgba(233,165,76,.22),transparent 70%),
+      linear-gradient(180deg,#21170e,var(--bg) 70%)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;color:var(--teal-bright);border:1px solid rgba(255,213,143,.3);background:rgba(233,165,76,.08);padding:6px 14px;border-radius:999px;margin-bottom:28px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.03;letter-spacing:-.03em;margin-bottom:22px}
+  h1 .accent{background:linear-gradient(120deg,var(--teal-bright),var(--teal) 55%,#d9783a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(1.05rem,2vw,1.24rem);color:var(--text-dim);max-width:700px;margin:0 auto 36px}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:56px}
+  .btn{font-weight:600;font-size:.96rem;padding:13px 26px;border-radius:12px;display:inline-flex;align-items:center;gap:9px;border:1px solid transparent;transition:all .2s}
+  .btn-primary{background:linear-gradient(120deg,var(--teal-bright),var(--teal));color:#2a1806;box-shadow:0 10px 30px -10px rgba(233,165,76,.7)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--teal);background:rgba(233,165,76,.1)}
+  .shot{border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(233,165,76,.08)}
+  .hero .shot{max-width:980px;margin:0 auto}
+
+  section{padding:90px 0}
+  .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  h2{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.02em;margin:10px 0 14px}
+  .sub{color:var(--text-dim);max-width:640px;margin-bottom:44px}
+  .sub code{font-family:var(--mono);font-size:.86em;color:var(--teal-bright)}
+
+  .row{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center;margin-bottom:80px}
+  .row.flip{grid-template-columns:1.25fr 1fr}
+  .row.flip .text{order:2}
+  .row h3{font-family:var(--display);font-size:1.5rem;margin-bottom:12px}
+  .row p{color:var(--text-dim);margin-bottom:14px}
+  .row ul{list-style:none;color:var(--text-dim)}
+  .row li{padding-left:22px;position:relative;margin:6px 0}
+  .row li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--teal)}
+  @media (max-width:860px){.row,.row.flip{grid-template-columns:1fr}.row.flip .text{order:0}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .card h4{font-family:var(--display);font-size:1.08rem;margin-bottom:8px}
+  .card p{color:var(--text-dim);font-size:.93rem}
+  .card .ico{width:38px;height:38px;border-radius:10px;background:rgba(233,165,76,.12);color:var(--teal-bright);display:grid;place-items:center;margin-bottom:14px;font-family:var(--mono);font-weight:600}
+
+  .install{background:linear-gradient(180deg,var(--bg),#21170e)}
+  .install .head{text-align:center;max-width:680px;margin:0 auto 44px}
+  .install .head .sub{margin:0 auto}
+  .icard{max-width:760px;margin:0 auto;background:#0c0805;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+  .icard+.icard{margin-top:22px}
+  .itop{position:relative;display:flex;align-items:center;justify-content:center;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-weight:600;font-size:.84rem}
+  .copy{position:absolute;top:50%;right:10px;transform:translateY(-50%);font-family:var(--mono);font-size:.72rem;cursor:pointer;color:var(--text-dim);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px}
+  .copy:hover{color:var(--text);border-color:var(--teal)}
+  .cmd{margin:0;padding:18px 22px;font-family:var(--mono);font-size:.86rem;line-height:1.9;color:var(--text);overflow-x:auto;white-space:pre}
+  .cmd .p{color:var(--teal);user-select:none}
+  .cmd .c{color:var(--text-faint)}
+  .ibody{padding:8px 22px;background:var(--surface)}
+  .irow{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .irow:last-child{border-bottom:0}
+  .irow .ri{font-size:20px;width:28px;text-align:center}
+  .irow .rt{flex:1;min-width:0}
+  .irow .rt b{display:block;font-weight:600}
+  .irow .rt span{font-size:.86rem;color:var(--text-dim)}
+  .irow a{color:var(--teal-bright)}
+  .irow a:hover{text-decoration:underline}
+  .irow .row-cmd{display:block;width:fit-content;max-width:100%;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:var(--teal-bright);background:rgba(233,165,76,.1);padding:3px 8px;border-radius:6px;white-space:nowrap;overflow-x:auto}
+  .badge{font-family:var(--mono);font-size:.7rem;padding:4px 10px;border-radius:999px;white-space:nowrap;color:var(--green);background:rgba(255,213,143,.08);border:1px solid rgba(255,213,143,.3)}
+  .reqs{max-width:760px;margin:30px auto 0;font-size:.9rem;color:var(--text-dim);text-align:center}
+  .reqs code{font-family:var(--mono);color:var(--teal-bright);font-size:.84rem}
+  @media (max-width:560px){.irow{flex-wrap:wrap}.irow .rt{flex:1 1 calc(100% - 42px)}.irow .badge{margin-left:42px}}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--text-faint);font-size:.88rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--text-dim)}
+  footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.svg" alt="">Euryclée</a>
+    <div class="nav-links">
+      <a href="#tabs">Dashboard</a>
+      <a href="#details">Details</a>
+      <a href="#sensors">Sensors</a>
+      <a href="#local">Local</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/ToFpon/tuya-dash">GitHub</a>
+    </div>
+    <span class="get-pill">v0.1.0 · GPL-3.0</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Version 0.1.0 — for Ubuntu 24.04, Zorin OS 18, Debian 13</span>
+    <h1>Your home,<br><span class="accent">without the cloud.</span></h1>
+    <p class="lede">Euryclée controls your Tuya and Smart Life devices directly on your own network — lights,
+      switches, plugs, sensors, alarms — in a native GTK4 and libadwaita window that follows your desktop theme.
+      No account, no Flatpak: a plain Debian package.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Install Euryclée</a>
+      <a class="btn btn-ghost" href="https://github.com/ToFpon/tuya-dash">Source code</a>
+    </div>
+    <div class="shot"><img src="img/dark.png" alt="Euryclée: the Lights tab, tiles with a switch each, dark theme" width="990" height="590"></div>
+  </div>
+</header>
+
+<section id="tabs">
+  <div class="wrap">
+    <span class="kicker">Dashboard</span>
+    <h2>One tab per kind of device</h2>
+    <p class="sub">Lights, Switches, Plugs, Sensors, Security, Buttons — only the tabs you need. Each tile shows
+      its state in plain words and its main control; a wall switch, the Smart Life app or a door opened elsewhere
+      shows up at once.</p>
+    <div class="row flip">
+      <div class="text">
+        <h3>A geek's remote control</h3>
+        <ul>
+          <li>All on, all off, one tab at a time</li>
+          <li>Multi-gang switches with a button per gang, named as you like</li>
+          <li>Live power of plugs, right on the tile</li>
+          <li>Search, rename and hide tiles</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/light.png" alt="The Switches tab in the light theme, multi-gang switches with a button per gang" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="details" style="background:var(--surface)">
+  <div class="wrap">
+    <span class="kicker">Details</span>
+    <h2>Every control, nothing more</h2>
+    <p class="sub">Click a tile: brightness, warm or cool white and colour for a light; power, voltage, current
+      and total consumption for a plug; volume for a siren; and the raw data points for the curious.</p>
+    <div class="row">
+      <div class="text">
+        <h3>Sliders that keep up</h3>
+        <ul>
+          <li>Values sent a quarter of a second after you stop moving, not a flood of commands</li>
+          <li>Hue, saturation and colour presets for RGB strips</li>
+          <li>Last time the device was heard from, its gateway and its connection</li>
+        </ul>
+      </div>
+      <div class="shot" style="max-width:470px"><img src="img/detail.png" alt="Details of an RGB strip: on, brightness, white or colour, hue, saturation, presets" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sensors">
+  <div class="wrap">
+    <span class="kicker">Sensors &amp; security</span>
+    <h2>Doors, temperature, smoke</h2>
+    <p class="sub">Doors and windows, temperature and humidity, smoke detectors, sirens, alarm remotes and
+      buttons, with their battery. Battery sensors only speak when something happens: Euryclée remembers their
+      last state.</p>
+    <div class="row flip">
+      <div class="text">
+        <h3>Alerts that matter</h3>
+        <ul>
+          <li>Smoke, SOS and siren: an urgent notification, the Security tab flagged</li>
+          <li>Low batteries, once, before it is too late</li>
+          <li>Every door opened, if you want it</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/sensors.png" alt="The Sensors tab: doors and windows, an open window highlighted, temperature and humidity" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="local" style="background:var(--surface)">
+  <div class="wrap">
+    <span class="kicker">Local</span>
+    <h2>Nothing goes through the Internet</h2>
+    <p class="sub">Euryclée talks to your Zigbee gateway and Wi-Fi devices with the local Tuya protocol (3.1 to
+      3.5), through <a href="https://github.com/jasonacox/tinytuya" style="color:var(--teal-bright)">tinytuya</a>.
+      It needs the <code>devices.json</code> made once by tinytuya, which holds the local keys of your devices.</p>
+    <div class="row">
+      <div class="text">
+        <h3>Once, then never again</h3>
+        <ul>
+          <li><code>python3 -m tinytuya wizard</code> with a free Tuya developer account</li>
+          <li>Euryclée keeps a private copy, readable by you only</li>
+          <li>One connection per gateway, kept open, back on its own after a cut</li>
+          <li>Wi-Fi devices found on the network, even when their address changes</li>
+        </ul>
+      </div>
+      <div class="shot" style="max-width:600px"><img src="img/welcome.png" alt="Welcome page: choose the devices.json file made by tinytuya" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  <div class="wrap">
+    <div class="head">
+      <span class="kicker">Install</span>
+      <h2>The keys of the house.</h2>
+      <p class="sub">Euryclée is available for <b>Ubuntu 24.04 “Noble”</b> and <b>26.04 “Resolute”</b> and their derivatives — Zorin OS 18, Linux Mint 22 — from a PPA, under X11 or Wayland. Updates then arrive with the rest of your system.</p>
+    </div>
+    <div class="icard">
+      <div class="itop">Terminal<button class="copy" type="button" title="Copy the two install commands" data-copy="sudo add-apt-repository ppa:nourpon/euryclee&#10;sudo apt update &amp;&amp; sudo apt install euryclee">Copy</button></div>
+      <pre class="cmd"><span class="p">$ </span>sudo add-apt-repository ppa:nourpon/euryclee
+<span class="p">$ </span>sudo apt update &amp;&amp; sudo apt install euryclee</pre>
+    </div>
+    <div class="icard">
+      <div class="ibody">
+        <div class="irow"><span class="ri">📦</span><div class="rt"><b>Debian package &amp; PPA</b><span>Signed packages, updated through apt · <a href="https://launchpad.net/~nourpon/+archive/ubuntu/euryclee">ppa:nourpon/euryclee</a></span></div><span class="badge">Available</span></div>
+        <div class="irow"><span class="ri">🧩</span><div class="rt"><b>Other Debian-based distributions</b><span>Debian 13… · download the .deb from <a href="https://github.com/ToFpon/tuya-dash/releases">GitHub Releases</a> and open it, or in a terminal:<code class="row-cmd">sudo apt install ./euryclee_*_all.deb</code></span></div><span class="badge">Available</span></div>
+        <div class="irow"><span class="ri">🔑</span><div class="rt"><b>The devices file</b><span>Made once with <a href="https://github.com/jasonacox/tinytuya">tinytuya</a>: <code class="row-cmd">python3 -m tinytuya wizard</code></span></div><span class="badge">Once</span></div>
+        <div class="irow"><span class="ri">💻</span><div class="rt"><b>Source code</b><span>GPL-3.0 · <a href="https://github.com/ToFpon/tuya-dash">github.com/ToFpon/tuya-dash</a></span></div><span class="badge">Available</span></div>
+        <div class="irow"><span class="ri">🐞</span><div class="rt"><b>Found a bug? An idea?</b><span><a href="https://github.com/ToFpon/tuya-dash/issues">Open an issue on GitHub</a></span></div><span class="badge">Welcome</span></div>
+      </div>
+    </div>
+    <p class="reqs">Requirements: Python 3.10+, PyGObject, python3-cryptography, GTK ≥ 4.14, libadwaita ≥ 1.5 — all installed by the package. Tuya and Smart Life are trademarks of their owners; Euryclée is not affiliated with them.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Euryclée — free software, GPL-3.0 · by Tof · local protocol: tinytuya (Jason A. Cox, MIT)</span>
+    <span><a href="https://github.com/ToFpon/tuya-dash">GitHub</a> · <a href="https://launchpad.net/~nourpon/+archive/ubuntu/euryclee">Launchpad</a> · also
+      <a href="https://tofmicro.pages-perso.free.fr/Odysseus/">Odysseus</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Ithaca/">Ithaca</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Nausicaa/">Nausicaa</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Calypso/">Calypso</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Telemaque/">Télémaque</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Sirene/">Sirène</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Argos/">Argos</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Eos/">Éos</a>,
+      <a href="https://tofmicro.pages-perso.free.fr/Phemios/">Phémios</a></span>
+  </div>
+</footer>
+<script>
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+    navigator.clipboard.writeText(b.dataset.copy).then(() => {
+      const t = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => b.textContent = t, 1600);
+    });
+  }));
+</script>
+</body>
+</html>

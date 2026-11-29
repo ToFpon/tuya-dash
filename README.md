@@ -3,6 +3,8 @@
 A modern dashboard for your Tuya and Smart Life devices, **100 % local**: lights, switches, plugs, sensors,
 alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4 / libadwaita, for GNOME.
 
+![Euryclée](docs/captures/lumieres.png)
+
 - **One tab per kind of device**: Lights, Switches, Plugs, Sensors, Security, Buttons.
 - **Zigbee gateways and Wi-Fi devices** (protocols 3.1 to 3.5): one connection per gateway, kept open; changes
   made elsewhere (a wall switch, the Smart Life app, a door opened) show up at once.
@@ -12,7 +14,7 @@ alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4
 - **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
 - Rename devices and multi-gang switch buttons, hide tiles, search, light and dark themes.
 
-Website: soon.
+Website: https://tofmicro.pages-perso.free.fr/Euryclee/
 
 ## Getting the devices file (once)
 
@@ -27,7 +29,16 @@ Euryclée needs the `devices.json` made by [tinytuya](https://github.com/jasonac
 Euryclée keeps a private copy (readable by you only). After that, nothing goes through the Internet.
 **Never publish your devices.json**: anyone on your network could control your devices with it.
 
-## Run
+## Install
+
+Ubuntu 24.04 / 26.04, Zorin OS 18, Linux Mint 22:
+
+```sh
+sudo add-apt-repository ppa:nourpon/euryclee
+sudo apt update && sudo apt install euryclee
+```
+
+Other Debian-based distributions (Debian 13…): the .deb of the GitHub Releases, `sudo apt install ./euryclee_*_all.deb`.
 
 From the sources: `bin/euryclee` (needs python3-gi, python3-cryptography, GTK 4.14, libadwaita 1.5).
 
@@ -57,5 +68,14 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
 
 Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
 iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.
+
+| Capteurs | Détails d'un bandeau RGB | Accueil |
+|---|---|---|
+| ![Capteurs](docs/captures/capteurs.png) | ![Détails](docs/captures/details.png) | ![Accueil](docs/captures/accueil.png) |
+
+```sh
+sudo add-apt-repository ppa:nourpon/euryclee
+sudo apt update && sudo apt install euryclee
+```
 
 Depuis les sources : `bin/euryclee`.

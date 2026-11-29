@@ -1,0 +1,5 @@
+debian/bin/euryclee usr/bin
+data/io.github.euryclee.Euryclee.desktop usr/share/applications
+data/io.github.euryclee.Euryclee.metainfo.xml usr/share/metainfo
+data/icons/hicolor/scalable/apps/io.github.euryclee.Euryclee.svg usr/share/icons/hicolor/scalable/apps
+data/icons/hicolor/symbolic/apps/io.github.euryclee.Euryclee-symbolic.svg usr/share/icons/hicolor/symbolic/apps

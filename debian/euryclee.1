@@ -1,0 +1,27 @@
+.TH EURYCLEE 1 "November 2026" "Euryclée 0.1.0" "User Commands"
+.SH NAME
+euryclee \- local dashboard for Tuya and Smart Life devices (Euryclée)
+.SH SYNOPSIS
+.B euryclee
+[\fIOPTION\fR]
+.SH DESCRIPTION
+Euryclée controls Tuya and Smart Life devices directly on the local network, without the Tuya cloud:
+Zigbee gateways and their devices, and Wi-Fi devices. It needs the \fIdevices.json\fR file made once by
+tinytuya (\fBpython3 -m tinytuya wizard\fR), which holds the local keys of the devices. If Euryclée is
+already running, a new launch shows its window.
+.SH OPTIONS
+.TP
+.B \-\-version
+Show the version.
+.SH FILES
+.TP
+.I ~/.config/euryclee/devices.json
+Private copy of the devices file (local keys, readable by the user only).
+.TP
+.I ~/.config/euryclee/settings.json
+Preferences.
+.TP
+.I ~/.cache/euryclee/state.json
+Last known state of each device.
+.SH SEE ALSO
+https://github.com/ToFpon/tuya-dash

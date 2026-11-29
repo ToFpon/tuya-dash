@@ -85,6 +85,22 @@ Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools
 [--size=LxH] [--tab=…] [--detail=NOM] [--welcome] [--search=TEXTE] [--prefs=…] [--links]`.
 Pas de vrais appareils ici : les essais réels sont faits par Tof.
 
+## Publication (comme Éos)
+
+Paquet, commande et module : `euryclee` (nom libre chez Debian, absent d'Ubuntu noble ; vérifié le 29/11/2026).
+PPA `ppa:nourpon/euryclee` (créé par Tof) : `tools/ppa.sh` chez Tof (noble puis resolute, garde-fou « à » en fin de
+ligne du changelog, puis le site par `tools/site.sh`, dossier Euryclee des pages perso Free). Nouvelle version :
+version dans `euryclee/__init__.py`, `debian/euryclee.1`, `<release>` de la fiche AppStream, entrée de
+`debian/changelog` (« X~noble1 », date RÉELLE — `date -R`), commit « Version X » sur main :
+`.github/workflows/release-deb.yml` publie le .deb (seulement pour un commit « Version… »). Depends :
+python3-cryptography (tinytuya embarqué : licence Expat dans debian/copyright). Site : `site/index.html` (anglais,
+tons « foyer » brun et ambre ; Odysseus bleu, Ithaca violet, Nausicaa orange, Calypso turquoise, Télémaque vert,
+Sirène corail, Argos doré, Éos aurore, Phémios bronze) ; version dans la pastille et l'accroche ; aucune ligne de
+plus de 512 caractères. Captures : `site/img/` en anglais, sombre sauf light.png (dark, light = `--tab=switches`,
+sensors, security, plugs, detail = `--detail="TV strip"`, welcome) ; README `docs/captures/` en français
+(lumieres, capteurs, details = `--detail="Bandeau TV"`, accueil). Paquet vérifié ici : dpkg-buildpackage,
+lintian sans remarque, appstreamcli validate (note pédante), installé puis lancé (python3.12).
+
 ## Feuille de route
 
 1. FAIT (0.1.0, à essayer chez Tof) : import du devices.json, connexions locales, six onglets, tuiles, détails,
