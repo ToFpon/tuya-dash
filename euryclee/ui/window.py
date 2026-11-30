@@ -529,6 +529,9 @@ class MainWindow(Adw.ApplicationWindow):
             toast(self, tr("Aucun appareil joignable"))
 
     def refresh_all(self):
+        if self.scenes_page is not None and self.views.get_visible_child_name() == "scenes":
+            self.scenes_page.load()                       # F5 / Ctrl+R sur l'onglet Scènes : relire le cloud
+            return
         if self.home is not None:
             self.home.refresh()
             toast(self, tr("Appareils relus"))

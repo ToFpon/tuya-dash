@@ -72,7 +72,13 @@ class ScenesPage(Gtk.ScrolledWindow):
         self.status = Adw.StatusPage(icon_name="euryclee-scenes-symbolic", vexpand=True)
         self.status_button = Gtk.Button(css_classes=["pill", "suggested-action"], halign=Gtk.Align.CENTER)
         self.status_button.connect("clicked", lambda *_: self._status_action())
-        self.status.set_child(self.status_button)
+        buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, halign=Gtk.Align.CENTER)
+        buttons.append(self.status_button)
+        # « Réessayer » toujours là (vu chez Tof : après avoir souscrit un service, rien pour relire sans relancer)
+        self.retry_button = Gtk.Button(label=tr("Réessayer"), css_classes=["pill"], halign=Gtk.Align.CENTER)
+        self.retry_button.connect("clicked", lambda *_: self.load())
+        buttons.append(self.retry_button)
+        self.status.set_child(buttons)
         self._action = None
         self.stack.add_named(self.status, "status")
         self.loading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER)
@@ -173,6 +179,7 @@ class ScenesPage(Gtk.ScrolledWindow):
         self.status.set_description(GLib.markup_escape_text(text))
         self.status_button.set_label(button)
         self._action = action
+        self.retry_button.set_visible(action != self.load)
         self.stack.set_visible_child_name("status")
 
     def _status_action(self):

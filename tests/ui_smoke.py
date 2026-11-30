@@ -303,6 +303,7 @@ def scenes_cloud(win):
     yield Wait(4, until=lambda: page.status.get_title() != uiw.tr("L'essai de l'API cloud a expiré"))
     check(page.status.get_title() == uiw.tr("Les scènes ne sont pas autorisées pour votre projet")
           and "28841004" in page.status.get_description(), "API non autorisée : pas prise pour un essai expiré")
+    check(page.retry_button.get_visible(), "page d'erreur : bouton « Réessayer »")
     cloud.denied = False
     settings["trial_end"] = "2000-01-01"
     yield Wait(0.2)
