@@ -103,6 +103,15 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
 - Télécommandes de lampes (« Télécommande 2 » de Tof : switch_controller booléen, bright_controller / temp_controller
   nombres, mode_controller) : comptées comme appuis (`catalog.CONTROLLER_CODES`), textes « Allumer », « Luminosité
   50 % », « Mode Couleur » (`texts.event_text(valeur, code, dp)`).
+- Scènes et automatisations liées à un appareil (demande de Tof ; onglet Scènes activé) : groupe des détails
+  (`DetailWindow._cloud_group`, tenu à jour par `ScenesPage.listeners`) — automatisations dont une CONDITION ou une
+  ACTION cite l'appareil (interrupteur pour les activer / couper), scènes dont une action le cite (« Lancer »).
+  Formes de la vraie API vues chez Tof par `tools/automations.py` (diagnostic, n'affiche aucune clé) : condition
+  entity_type 1 = {entity_id, display: {code, operator, value}}, 13 = expr [["$dp101", "==", true]…] (`dp:101`),
+  6 / 16 / 3 = heure / soleil / météo (ignorées) ; action dpIssue = {entity_id, executor_property: {code: valeur}}
+  (`cloud.parse_conditions` / `parse_actions` / `linked`). Texte en clair : `texts.cloud_link_text` (« Touche 1 ·
+  Appui simple », « Ouverte », « Température > 26,0 °C », « Luminosité 50 % »). Boutons de scène associés depuis leur
+  fiche Smart Life (SAM Double de Tof) : PAS dans les automatisations, aucune API connue — rien à montrer.
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

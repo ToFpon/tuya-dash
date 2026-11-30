@@ -122,6 +122,8 @@ class ScenesPage(Gtk.ScrolledWindow):
                                                               "éteint"))
         self.box.append(self.auto_group)
         self._rows: list = []
+        # fenêtres de détails ouvertes (section « Scènes et automatisations ») : prévenues à chaque lecture
+        self.listeners: list[Callable[[], None]] = []
         self.load()
 
     # ------------------------------------------------ lecture
@@ -231,6 +233,8 @@ class ScenesPage(Gtk.ScrolledWindow):
             row.connect("notify::active", lambda r, *_, a=a: self._toggle(a, r))
             self.auto_group.add(row)
             self._rows.append((self.auto_group, row))
+        for cb in list(self.listeners):
+            cb()
         self.scene_group.set_visible(bool(self.scenes))
         self.auto_group.set_visible(bool(self.autos))
         n, m = len(self.scenes), len(self.autos)
@@ -246,6 +250,16 @@ class ScenesPage(Gtk.ScrolledWindow):
         self.stack.set_visible_child_name("list")
 
     # ------------------------------------------------ commandes
+    def linked(self, device_id: str) -> list:
+        """Scènes puis automatisations qui citent cet appareil (conditions ou actions) ; [] avant la lecture."""
+        return cl.linked(device_id, list(self.scenes) + list(self.autos))
+
+    def run(self, s: cl.Scene, button: Gtk.Button):
+        self._run(s, button)
+
+    def toggle(self, a: cl.Scene, row: Adw.SwitchRow):
+        self._toggle(a, row)
+
     def _run(self, s: cl.Scene, button: Gtk.Button):
         api = self._client()
         if api is None:
@@ -255,9 +269,9 @@ class ScenesPage(Gtk.ScrolledWindow):
         def done(_res, err):
             button.set_sensitive(True)
             if err is not None:
-                toast(self, tr("« {name} » : échec ({error})").format(name=shown(s.name), error=_short(err)))
+                toast(button, tr("« {name} » : échec ({error})").format(name=shown(s.name), error=_short(err)))
             else:
-                toast(self, tr("« {name} » lancée").format(name=shown(s.name)))
+                toast(button, tr("« {name} » lancée").format(name=shown(s.name)))
         run_bg(lambda: api.run_scene(s.id, s.home), done)
 
     def _toggle(self, a: cl.Scene, row: Adw.SwitchRow):
@@ -273,10 +287,11 @@ class ScenesPage(Gtk.ScrolledWindow):
             row.set_sensitive(True)
             if err is not None:
                 row.set_active(a.enabled)        # remis comme avant (le _toggle qui suit ne renvoie rien)
-                toast(self, tr("« {name} » : échec ({error})").format(name=shown(a.name), error=_short(err)))
+                toast(row, tr("« {name} » : échec ({error})").format(name=shown(a.name), error=_short(err)))
             else:
                 a.enabled = want
-                toast(self, (tr("« {name} » activée") if want else tr("« {name} » coupée")).format(name=shown(a.name)))
+                toast(row, (tr("« {name} » activée") if want else tr("« {name} » coupée")).format(name=shown(a.name)))
+                self._fill()                     # l'onglet et les fenêtres de détails suivent
         run_bg(lambda: api.set_automation(a.id, want, a.home), done)
 
 

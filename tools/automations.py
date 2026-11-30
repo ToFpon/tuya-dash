@@ -53,6 +53,9 @@ def main() -> int:
                     print(f"  condition ({names.get(dev, '?')}) : {short(c)}")
             else:
                 print("  (pas de conditions dans la liste)")
+            for act in a.get("actions") if isinstance(a.get("actions"), list) else []:
+                dev = act.get("entity_id") if isinstance(act, dict) else None
+                print(f"  action ({names.get(dev, '?')}) : {short(act)}")
         first = next((a for a in items if isinstance(a, dict) and not isinstance(a.get("conditions"), list)), None)
         if first is not None:                      # liste sans conditions : la fiche d'une automatisation les a-t-elle ?
             aid = first.get("automation_id") or first.get("id")

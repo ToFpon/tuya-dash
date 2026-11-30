@@ -206,3 +206,54 @@ def link_text(status_: str) -> str:
         "online": tr("Connectée"), "connecting": tr("Connexion…"), "offline": tr("Injoignable"),
         "noaddress": tr("Adresse inconnue"), "badkey": tr("Clé ou version refusée"),
     }.get(status_, status_)
+
+
+# ------------------------------------------------ scènes et automatisations liées à un appareil
+MEASURES = {
+    "va_temperature": lambda: tr("Température"), "temp_current": lambda: tr("Température"),
+    "va_humidity": lambda: tr("Humidité"), "humidity_value": lambda: tr("Humidité"),
+    "cur_power": lambda: tr("Puissance"), "cur_voltage": lambda: tr("Tension"), "cur_current": lambda: tr("Courant"),
+}
+OPERATORS = {"==": "=", "=": "=", ">": ">", "<": "<", ">=": "≥", "<=": "≤", "!=": "≠"}
+
+
+def cloud_link_text(d: catalog.Device, link) -> str:
+    """Condition ou action d'une scène sur cet appareil, en clair : « Touche 1 · Appui simple », « Allumée »,
+    « Température > 26,0 °C », « Luminosité 30 % ». Inconnue : « code = valeur »."""
+    dp = None
+    if link.code.startswith("dp:"):
+        dp = d.dps.get(link.code[3:])
+    else:
+        dp = d.dp_of(link.code)
+    code = dp.code if dp is not None else link.code
+    v = link.value
+    op = OPERATORS.get(link.op, link.op)
+    if dp is not None and dp in d.event_dps():
+        events = d.event_dps()
+        prefix = ""
+        if len([e for e in events if e.type == "Enum"]) > 1 and dp.type == "Enum":
+            prefix = tr("Touche {n}").format(n=events.index(dp) + 1) + " · "
+        return prefix + event_text(str(v), code, dp)
+    if isinstance(v, bool):
+        if d.kind == "contact" and code in ("switch", "doorcontact_state"):
+            return tr("Ouverte") if v else tr("Fermée")
+        if code in catalog.POWER_CODES:
+            outs = d.power_dps()
+            state = (tr("Allumée") if d.kind in ("light", "plug") else tr("Allumé")) if v else (
+                tr("Éteinte") if d.kind in ("light", "plug") else tr("Éteint"))
+            if len(outs) > 1 and dp in outs:
+                return f"{outlet_name(d, outs.index(dp))} : {state.lower()}"
+            return state
+    if code in ("smoke_sensor_state", "smoke_sensor_status"):
+        return tr("Fumée détectée") if str(v) in ("1", "alarm") else tr("Pas de fumée")
+    if dp is not None and dp.type == "Integer" and isinstance(v, (int, float)) and not isinstance(v, bool):
+        if code in catalog.BRIGHT_CODES or code in catalog.TEMP_CODES or code in catalog.BATTERY_CODES:
+            label = (tr("Luminosité") if code in catalog.BRIGHT_CODES else tr("Blanc") if code in catalog.TEMP_CODES
+                     else tr("Pile"))
+            pct = percent(dp, v) if code not in catalog.BATTERY_CODES else int(v)
+            return f"{label} {op} {pct} %" if op != "=" else f"{label} {pct} %"
+        label = MEASURES[code]() if code in MEASURES else code
+        real = dp.real(v)
+        text = f"{number(real, dp.scale)} {dp.unit}".strip()
+        return f"{label} {op} {text}"
+    return f"{code} {op} {v}"

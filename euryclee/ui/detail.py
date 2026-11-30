@@ -139,6 +139,9 @@ class DetailWindow(DialogWindow):
         events = self._events()
         if events is not None:
             page.add(events)
+        self.cloud_group = self._cloud_group()
+        if self.cloud_group is not None:
+            page.add(self.cloud_group)
         device_settings = self._device_settings()
         if device_settings is not None:
             page.add(device_settings)
@@ -152,6 +155,9 @@ class DetailWindow(DialogWindow):
     def _closing(self, *_):
         if self._changed in self.home.listeners:
             self.home.listeners.remove(self._changed)
+        sp = self.win.scenes_page
+        if sp is not None and self._fill_cloud in sp.listeners:
+            sp.listeners.remove(self._fill_cloud)
         return False
 
     def _changed(self, kind, dev_id, *rest):
@@ -342,6 +348,50 @@ class DetailWindow(DialogWindow):
                 row.set_subtitle(texts.ago(ev[2]))
         self.updaters.append(upd)
         return g
+
+    def _cloud_group(self) -> Optional[Adw.PreferencesGroup]:
+        """Scènes et automatisations de Smart Life qui citent cet appareil (déclencheur ou action) : onglet Scènes
+        (cloud) activé seulement ; tenu à jour à chaque lecture de l'onglet."""
+        sp = self.win.scenes_page
+        if sp is None:
+            return None
+        g = Adw.PreferencesGroup(title=tr("Scènes et automatisations"),
+                                 description=tr("Celles de Smart Life qui citent cet appareil (par le cloud de Tuya)"))
+        self._cloud_rows: list = []
+        sp.listeners.append(self._fill_cloud)
+        self._cloud_parent = g
+        self._fill_cloud()
+        return g
+
+    def _fill_cloud(self):
+        g, sp = self._cloud_parent, self.win.scenes_page
+        for row in self._cloud_rows:
+            g.remove(row)
+        self._cloud_rows = []
+        items = sp.linked(self.device.id) if sp is not None else []
+        for s, triggers, actions in items:
+            lines = []
+            for links, label in ((triggers, tr("Quand : {what}")), (actions, tr("Fait : {what}"))):
+                texts_ = list(dict.fromkeys(texts.cloud_link_text(self.device, x) for x in links))   # sans doublon
+                if texts_:
+                    lines.append(label.format(what=", ".join(texts_)))
+            if s.automation:
+                row = Adw.SwitchRow(active=s.enabled)
+                row.set_use_markup(False)
+                row.set_title(shown(s.name))
+                row.set_subtitle("\n".join(lines))
+                row.connect("notify::active", lambda r, *_, s=s: sp.toggle(s, r))
+            else:
+                row = Adw.ActionRow()
+                row.set_use_markup(False)
+                row.set_title(shown(s.name))
+                row.set_subtitle("\n".join(lines))
+                b = Gtk.Button(label=tr("Lancer"), valign=Gtk.Align.CENTER, css_classes=["pill", "eu-small-pill"])
+                b.connect("clicked", lambda b, s=s: sp.run(s, b))
+                row.add_suffix(b)
+            g.add(row)
+            self._cloud_rows.append(row)
+        g.set_visible(bool(items))
 
     def _enum_row(self, dp: catalog.Dp, title: str, labels: dict, subtitle: str = "") -> Adw.ComboRow:
         """Choix d'un point de données Enum ; valeur inconnue de nous montrée telle quelle."""

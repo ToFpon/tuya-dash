@@ -9,6 +9,8 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import sample
+
 KEY, SECRET, DEVICE, UID, HOME = "testkey0123", "testsecret456789", "gwdemo0000000000000001", "eu123uid", "4242"
 
 
@@ -19,10 +21,25 @@ class FakeCloud:
         self.denied = False
         self.calls: list = []
         self.triggered: list = []
-        self.scenes = [{"scene_id": "s1", "name": "Soirée cinéma", "enabled": True},
+        # formes vues chez Tof (tools/automations.py) : conditions entity_type 1 (DP), 13 (expr), 16 (soleil)
+        door, porch, lamp = sample.dev_id_of("c-door-1"), sample.dev_id_of("c-sw-1"), sample.dev_id_of("c-light-1")
+        self.scenes = [{"scene_id": "s1", "name": "Soirée cinéma", "enabled": True, "actions": [
+                           {"entity_id": lamp, "action_executor": "dpIssue",
+                            "executor_property": {"switch_led": True, "bright_value": 505}},
+                           {"entity_id": "delay", "action_executor": "delay",
+                            "executor_property": {"minutes": "0", "seconds": "5"}}]},
                        {"scene_id": "s2", "name": "Tout éteindre", "enabled": True}]
-        self.automations = [{"automation_id": "a1", "name": "Porte ouverte → entrée", "enabled": True},
-                            {"automation_id": "a2", "name": "Coucher du soleil", "enabled": False}]
+        self.automations = [
+            {"automation_id": "a1", "name": "Porte ouverte → entrée", "enabled": True,
+             "conditions": [{"display": {"code": "switch", "operator": "==", "value": True}, "entity_id": door,
+                             "entity_type": 1, "order_num": 1},
+                            {"display": {"expr": [[[["$dp101", "==", True], "condCalculate", "$calObj"], "==", True]]},
+                             "entity_id": door, "entity_type": 13, "order_num": 2}],
+             "actions": [{"entity_id": porch, "action_executor": "dpIssue", "executor_property": {"switch_1": True}}]},
+            {"automation_id": "a2", "name": "Coucher du soleil", "enabled": False,
+             "conditions": [{"display": {"expr": [{"type": "sunset", "sunset": 10}]}, "entity_id": "sunsetriseTimer",
+                             "entity_type": 16, "order_num": 1}],
+             "actions": [{"entity_id": lamp, "action_executor": "dpIssue", "executor_property": {"switch_led": True}}]}]
         handler = self._handler()
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"

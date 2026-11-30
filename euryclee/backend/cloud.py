@@ -21,11 +21,12 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Any, Optional
 
 REGIONS = {
     "cn": "openapi.tuyacn.com", "us": "openapi.tuyaus.com", "us-e": "openapi-ueaz.tuyaus.com",
@@ -80,12 +81,82 @@ class Credentials:
 
 
 @dataclass
+class Link:
+    """Un appareil cité par une scène ou une automatisation : condition (« va_temperature > 260 ») ou action
+    (« switch_1 = true »). `code` = code du DP, ou « dp:101 » quand Tuya ne donne que son numéro."""
+    device: str
+    code: str
+    op: str
+    value: Any
+
+
+@dataclass
 class Scene:
     id: str
     name: str
     enabled: bool = True
     automation: bool = False
     home: str = ""                    # maison du compte (un compte Smart Life peut en avoir plusieurs)
+    triggers: list = field(default_factory=list)     # Link : conditions portant sur un appareil
+    actions: list = field(default_factory=list)      # Link : ce qui est envoyé à un appareil
+
+
+DP_REF = re.compile(r"^\$dp(\d+)$")
+
+
+def _expr_links(device: str, expr) -> list:
+    """Condition « expr » (entity_type 13, vu chez Tof) : [[["$dp101", "==", true], …]] → Link(dp:101)."""
+    out = []
+    if isinstance(expr, list):
+        if len(expr) == 3 and isinstance(expr[0], str) and DP_REF.match(expr[0]) and isinstance(expr[1], str):
+            out.append(Link(device, "dp:" + DP_REF.match(expr[0]).group(1), expr[1], expr[2]))
+        else:
+            for x in expr:
+                out.extend(_expr_links(device, x))
+    return out
+
+
+def parse_conditions(conds) -> list:
+    """Conditions d'une automatisation (liste de l'API) → Link ; heure, soleil, météo (pas d'appareil) ignorés."""
+    out = []
+    for c in conds if isinstance(conds, list) else []:
+        if not isinstance(c, dict) or not isinstance(c.get("entity_id"), str):
+            continue
+        disp = c.get("display") if isinstance(c.get("display"), dict) else {}
+        kind = c.get("entity_type")
+        if kind == 1 and isinstance(disp.get("code"), str):
+            op = disp.get("operator") if isinstance(disp.get("operator"), str) else "=="
+            out.append(Link(c["entity_id"], disp["code"], op, disp.get("value")))
+        elif kind == 13:
+            out.extend(_expr_links(c["entity_id"], disp.get("expr")))
+    return out
+
+
+def parse_actions(actions) -> list:
+    """Actions → Link pour celles qui envoient des DP à un appareil (dpIssue) ; délais, scènes lancées, notifications
+    ignorés."""
+    out = []
+    for a in actions if isinstance(actions, list) else []:
+        if not isinstance(a, dict) or not isinstance(a.get("entity_id"), str):
+            continue
+        prop = a.get("executor_property")
+        if a.get("action_executor") not in ("dpIssue", "deviceGroupDpIssue") or not isinstance(prop, dict):
+            continue
+        for code, value in prop.items():
+            if isinstance(code, str):
+                out.append(Link(a["entity_id"], code, "=", value))
+    return out
+
+
+def linked(device_id: str, items) -> list:
+    """(scène ou automatisation, conditions sur cet appareil, actions sur cet appareil), dans l'ordre reçu."""
+    out = []
+    for s in items:
+        t = [x for x in s.triggers if x.device == device_id]
+        a = [x for x in s.actions if x.device == device_id]
+        if t or a:
+            out.append((s, t, a))
+    return out
 
 
 class TuyaCloud:
@@ -217,7 +288,7 @@ class TuyaCloud:
                     sid = s.get("scene_id") or s.get("id")
                     if sid:
                         out.append(Scene(str(sid), str(s.get("name") or sid), s.get("enabled", True) is not False,
-                                         home=home))
+                                         home=home, actions=parse_actions(s.get("actions"))))
         return sorted(out, key=lambda x: x.name.casefold())
 
     def automations(self) -> list[Scene]:
@@ -228,7 +299,8 @@ class TuyaCloud:
                     sid = s.get("automation_id") or s.get("id")
                     if sid:
                         out.append(Scene(str(sid), str(s.get("name") or sid), bool(s.get("enabled", True)), True,
-                                         home=home))
+                                         home=home, triggers=parse_conditions(s.get("conditions")),
+                                         actions=parse_actions(s.get("actions"))))
         return sorted(out, key=lambda x: x.name.casefold())
 
     def run_scene(self, scene_id: str, home: str = ""):

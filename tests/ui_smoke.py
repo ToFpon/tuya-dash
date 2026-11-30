@@ -319,6 +319,37 @@ def scenes_cloud(win):
     sunset.set_active(True)
     yield Wait(4, until=lambda: [a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"])
     check([a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"], "automatisation activée")
+    # fenêtre de détails : scènes et automatisations qui citent l'appareil
+    lamp = win.home.by_id[sample.dev_id_of("c-light-1")]
+    win.open_detail(lamp)
+    yield Wait(0.5)
+    dw = win.details[lamp.id]
+    rows = {r.get_title(): r for r in _walk(dw.cloud_group) if isinstance(r, Adw.ActionRow)}
+    cinema, sun = rows.get("Soirée cinéma"), rows.get("Coucher du soleil")
+    check(cinema is not None and uiw.tr("Allumée") in cinema.get_subtitle() and "50 %" in cinema.get_subtitle(),
+          f"détails : scène qui agit sur la lampe ({cinema.get_subtitle() if cinema else None})")
+    check(isinstance(sun, Adw.SwitchRow) and sun.get_active(), "détails : automatisation liée, activée, avec son interrupteur")
+    sun.set_active(False)
+    yield Wait(4, until=lambda: not [a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"])
+    check(not [a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"],
+          "automatisation coupée depuis les détails")
+    yield Wait(0.3)
+    tab_sun = [r for r in _walk(page) if isinstance(r, Adw.SwitchRow) and r.get_title() == "Coucher du soleil"]
+    check(tab_sun and not tab_sun[0].get_active(), "onglet Scènes à jour après un changement dans les détails")
+    dw.close()
+    door = win.home.by_id[sample.dev_id_of("c-door-1")]
+    win.open_detail(door)
+    yield Wait(0.5)
+    dw = win.details[door.id]
+    subs = [r.get_subtitle() for r in _walk(dw.cloud_group) if isinstance(r, Adw.ActionRow)]
+    check(subs == [uiw.tr("Quand : {what}").format(what=uiw.tr("Ouverte"))], f"détails : déclencheur en clair ({subs})")
+    dw.close()
+    plain = win.home.by_id[sample.dev_id_of("c-light-3")]
+    win.open_detail(plain)
+    yield Wait(0.4)
+    check(not win.details[plain.id].cloud_group.get_visible(), "appareil cité nulle part : pas de section")
+    win.details[plain.id].close()
+    yield Wait(0.2)
     cloud.expired = True
     page.load()
     yield Wait(4, until=lambda: page.stack.get_visible_child_name() == "status")

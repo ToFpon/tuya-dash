@@ -36,6 +36,22 @@ class CloudTest(unittest.TestCase):
         self.api.set_automation("a2", True, "4242")
         self.assertTrue(dict((a.id, a.enabled) for a in self.api.automations())["a2"])
 
+    def test_linked_devices(self):
+        """Conditions et actions qui citent un appareil (formes de la vraie API, vues chez Tof)."""
+        import sample
+        door, porch, lamp = sample.dev_id_of("c-door-1"), sample.dev_id_of("c-sw-1"), sample.dev_id_of("c-light-1")
+        items = self.api.scenes() + self.api.automations()
+        by_door = cl.linked(door, items)
+        self.assertEqual([(s.name, [(x.code, x.op, x.value) for x in t], a) for s, t, a in by_door],
+                         [("Porte ouverte → entrée", [("switch", "==", True), ("dp:101", "==", True)], [])])
+        by_lamp = cl.linked(lamp, items)
+        self.assertEqual(sorted(s.name for s, _t, _a in by_lamp), ["Coucher du soleil", "Soirée cinéma"])
+        cinema = next(a for s, _t, a in by_lamp if s.name == "Soirée cinéma")
+        self.assertEqual([(x.code, x.value) for x in cinema], [("switch_led", True), ("bright_value", 505)])
+        self.assertEqual([(x.code, x.value) for _s, _t, a in cl.linked(porch, items) for x in a], [("switch_1", True)])
+        self.assertEqual(cl.parse_conditions([{"entity_id": "timer", "entity_type": 6, "display": {"time": "16:00"}}]),
+                         [])
+
     def test_token_renewed_once(self):
         self.api.scenes()
         self.fake.expire_token()                      # jeton de 2 h périmé
