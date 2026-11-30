@@ -85,7 +85,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   2027 mais un code 2884xxxx pris pour « expiré » ; ces codes = tout refus d'autorisation → page « Les scènes ne
   sont pas autorisées pour votre projet » (vu chez Tof : « Smart Home Basic Service » ne contient PAS les scènes — sa liste d'API n'a que maisons, pièces, appareils ; doc Tuya : API « Scene Automation » dans le groupe « Smart Home Scene Linkage (Legacy) », scènes et automatisations en /v1.1, trigger / enable / disable en /v1.0 ; à chercher dans Cloud → Cloud Services), réponse brute
   de Tuya (message + code) affichée sous l'explication. Tuya ne donne PAS la
-  fin de l'essai par l'API : date notée par Tof (réglage `trial_end`), rappelée en tête de l'onglet (orange à 14
+  fin de l'essai par l'API : date notée par Tof (réglage `trial_end`, en ISO ; tapée JJ/MM/AAAA — vu chez Tof : « 25/02/2027 » refusé en silence, rien gardé — gardée dès qu'elle est valide, sans bouton, `scenes.parse_date`), rappelée en tête de l'onglet (orange à 14
   jours, rouge passée). Tout dans un fil, la plus récente lecture gagne. VALIDÉ chez Tof (13 scènes, 17 automatisations) :
   service à souscrire = « [Deprecate]Smart Home Scene Linkage » (Cloud → Cloud Services, Free Trial, puis autorisé
   dans Service API) ; ses scènes étaient dans sa DEUXIÈME maison. Tests : `tests/fake_cloud.py` (vérifie la signature),

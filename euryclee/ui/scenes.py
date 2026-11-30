@@ -35,12 +35,26 @@ def run_bg(fn: Callable, done: Callable[[object, Optional[Exception]], None]):
     threading.Thread(target=work, daemon=True).start()
 
 
+def parse_date(text: str) -> Optional[datetime.date]:
+    """« 2027-02-25 », « 25/02/2027 », « 25.02.2027 », « 25-02-2027 » (vu chez Tof : la date tapée à la française
+    était refusée en silence et rien n'était gardé)."""
+    text = text.strip()
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        pass
+    for fmt in ("%d/%m/%Y", "%d.%m.%Y", "%d-%m-%Y", "%d/%m/%y"):
+        try:
+            return datetime.datetime.strptime(text, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
 def trial_text() -> tuple[str, str]:
     """(texte, humeur) de la fin d'essai notée dans les Préférences ; humeur = ok, soon, over, ''."""
-    raw = settings["trial_end"]
-    try:
-        end = datetime.date.fromisoformat(raw.strip())
-    except (AttributeError, ValueError):
+    end = parse_date(settings["trial_end"]) if isinstance(settings["trial_end"], str) else None
+    if end is None:
         return "", ""
     days = (end - datetime.date.today()).days
     when = end.strftime("%d/%m/%Y")

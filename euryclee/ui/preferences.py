@@ -132,8 +132,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
         b.connect("clicked", lambda *_: (self.close(), self.main.choose_cloud_file()))
         keys.add_suffix(b)
         g.add(keys)
-        end = Adw.EntryRow(title=tr("Fin de l'essai gratuit (AAAA-MM-JJ)"), show_apply_button=True)
-        end.set_text(settings["trial_end"])
+        from .scenes import parse_date
+        end = Adw.EntryRow(title=tr("Fin de l'essai gratuit (JJ/MM/AAAA)"))
+        saved = parse_date(settings["trial_end"]) if isinstance(settings["trial_end"], str) else None
+        end.set_text(saved.strftime("%d/%m/%Y") if saved else "")
         info = Adw.ActionRow(title=tr("Renouveler l'essai sur iot.tuya.com"), activatable=True)
         info.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
         info.connect("activated", lambda *_: open_iot(self))
@@ -142,19 +144,17 @@ class PreferencesWindow(Adw.PreferencesWindow):
             text, _mood = trial_text()
             info.set_subtitle(text or tr("Tuya prévient par courriel avant la fin ; notez la date ci-dessus"))
 
-        def apply(e):
-            import datetime
+        def changed(e):
+            """Gardée dès qu'elle est valide, sans bouton à valider (vu chez Tof : rien n'était retenu)."""
             text = e.get_text().strip()
-            try:
-                if text:
-                    datetime.date.fromisoformat(text)
-            except ValueError:
+            date = parse_date(text) if text else None
+            if text and date is None:
                 e.add_css_class("error")
                 return
             e.remove_css_class("error")
-            settings["trial_end"] = text
+            settings["trial_end"] = date.isoformat() if date else ""
             show()
-        end.connect("apply", apply)
+        end.connect("changed", changed)
         g.add(end)
         g.add(info)
         show()

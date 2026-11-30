@@ -308,6 +308,9 @@ def scenes_cloud(win):
     settings["trial_end"] = "2000-01-01"
     yield Wait(0.2)
     check("error" in page.trial.get_css_classes(), "fin d'essai passée : signalée")
+    from euryclee.ui.scenes import parse_date
+    check(str(parse_date("25/02/2027")) == "2027-02-25" and str(parse_date("25.02.2027")) == "2027-02-25"
+          and parse_date("31/02/2027") is None, "date tapée à la française acceptée (vu chez Tof)")
     settings["trial_end"] = ""
     features.set_enabled("cloud_scenes", False)
     yield Wait(0.3)
