@@ -403,7 +403,7 @@ class MainWindow(Adw.ApplicationWindow):
             store.import_cloud(path)
         except (OSError, ValueError):
             alert(self, tr("Ce fichier n'est pas un tinytuya.json"),
-                  tr("Il doit contenir apiKey, apiSecret, apiRegion et apiDeviceID, comme celui écrit par "
+                  tr("Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par "
                      "« python3 -m tinytuya wizard »."))
             return False
         toast(self, tr("Clés de l'API cloud importées"))

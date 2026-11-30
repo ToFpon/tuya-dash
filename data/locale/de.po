@@ -913,8 +913,8 @@ msgid "Ce fichier n'est pas un tinytuya.json"
 msgstr "Diese Datei ist keine tinytuya.json"
 
 #: euryclee/ui/window.py:406
-msgid "Il doit contenir apiKey, apiSecret, apiRegion et apiDeviceID, comme celui écrit par « python3 -m tinytuya wizard »."
-msgstr "Sie muss apiKey, apiSecret, apiRegion und apiDeviceID enthalten, wie die von „python3 -m tinytuya wizard“ geschriebene."
+msgid "Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par « python3 -m tinytuya wizard »."
+msgstr "Sie muss apiKey, apiSecret und apiRegion enthalten, wie die von „python3 -m tinytuya wizard“ geschriebene."
 
 #: euryclee/ui/window.py:479
 msgid "Connecté"

@@ -57,12 +57,16 @@ class Credentials:
 
     @classmethod
     def from_tinytuya(cls, data) -> Optional["Credentials"]:
+        """apiDeviceID peut être vide (vu chez Tof : le wizard le laisse vide si on ne le donne pas) : n'importe quel
+        appareil du compte sert alors à trouver l'uid (`TuyaCloud(devices=…)`)."""
         if not isinstance(data, dict):
             return None
-        vals = [data.get(k) for k in ("apiKey", "apiSecret", "apiRegion", "apiDeviceID")]
+        vals = [data.get(k) for k in ("apiKey", "apiSecret", "apiRegion")]
         if not all(isinstance(v, str) and v.strip() for v in vals):
             return None
-        return cls(*(v.strip() for v in vals))
+        dev = data.get("apiDeviceID")
+        dev = dev.strip() if isinstance(dev, str) and dev.strip() not in ("", "scan") else ""
+        return cls(*(v.strip() for v in vals), dev)
 
 
 @dataclass
@@ -74,8 +78,9 @@ class Scene:
 
 
 class TuyaCloud:
-    def __init__(self, creds: Credentials, base: Optional[str] = None):
+    def __init__(self, creds: Credentials, base: Optional[str] = None, devices: tuple = ()):
         self.creds = creds
+        self.devices = tuple(d for d in devices if d)          # identifiants du devices.json (repli pour l'uid)
         host = REGIONS.get(creds.region.lower(), REGIONS["eu"])
         self.base = base or f"https://{host}"            # tests : http://127.0.0.1:port
         self.token: Optional[str] = None
@@ -138,10 +143,22 @@ class TuyaCloud:
         if self.home:
             return self.home
         if self.uid is None:
-            dev = self.call("GET", f"/v1.0/devices/{self.creds.device_id}") or {}
-            self.uid = dev.get("uid") if isinstance(dev, dict) else None
+            candidates = ([self.creds.device_id] if self.creds.device_id else []) + \
+                [d for d in self.devices if d != self.creds.device_id]
+            last = None
+            for dev_id in candidates[:5]:                 # un appareil retiré du compte : le suivant
+                try:
+                    dev = self.call("GET", f"/v1.0/devices/{dev_id}") or {}
+                except CloudError as e:
+                    if e.expired or e.code in ("network", 1004):
+                        raise
+                    last = e
+                    continue
+                self.uid = dev.get("uid") if isinstance(dev, dict) else None
+                if self.uid:
+                    break
             if not self.uid:
-                raise CloudError("uid", "no uid for apiDeviceID")
+                raise last or CloudError("uid", "no device to find the account (apiDeviceID)")
         homes = self.call("GET", f"/v1.0/users/{self.uid}/homes") or []
         if not isinstance(homes, list) or not homes:
             raise CloudError("home", "no home")

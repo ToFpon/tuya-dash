@@ -59,6 +59,15 @@ class CloudTest(unittest.TestCase):
             cl.TuyaCloud(cl.Credentials.from_tinytuya(tinytuya_json()), base=base).scenes()
         self.assertEqual(cm.exception.code, "network")
 
+    def test_empty_device_id(self):
+        """Vu chez Tof : apiDeviceID vide dans son tinytuya.json → refusé ; l'uid vient d'un appareil du devices.json."""
+        creds = cl.Credentials.from_tinytuya(dict(tinytuya_json(), apiDeviceID=""))
+        self.assertIsNotNone(creds)
+        api = cl.TuyaCloud(creds, base=self.fake.base, devices=("retire-du-compte", tinytuya_json()["apiDeviceID"]))
+        self.assertEqual(len(api.scenes()), 2)
+        with self.assertRaises(cl.CloudError):
+            cl.TuyaCloud(creds, base=self.fake.base).scenes()           # ni apiDeviceID ni appareil
+
     def test_credentials_imported_privately(self):
         tmp = tempfile.mkdtemp()
         os.environ["XDG_CONFIG_HOME"] = tmp

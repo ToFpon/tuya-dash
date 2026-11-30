@@ -77,7 +77,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   les icônes symboliques (`euryclee-*-symbolic`).
 - Scènes par le cloud (`backend/cloud.py`, `ui/scenes.py`) : client OpenAPI Tuya à nous (urllib, signature
   HMAC-SHA256 de 2021 comme tinytuya ; son Cloud.py passe par requests et des URL https en dur : intestable).
-  Clés = tinytuya.json du wizard (apiKey, apiSecret, apiRegion, apiDeviceID), importé avec le devices.json s'il est à
+  Clés = tinytuya.json du wizard (apiKey, apiSecret, apiRegion ; apiDeviceID souvent VIDE chez Tof → uid lu sur un
+  appareil du devices.json, passerelle d'abord), importé avec le devices.json s'il est à
   côté, ou par Préférences → Appareils → API cloud ; copie privée cloud.json (0600). Jeton renouvelé une fois (1010) ;
   maison = premier home de l'uid (uid lu sur apiDeviceID, comme tinytuya) ; scènes /v1.1 puis repli /v1.0. Essai
   « IoT Core » expiré (codes 28841002 / 28841004 / 28841101) → page claire + lien iot.tuya.com. Tuya ne donne PAS la

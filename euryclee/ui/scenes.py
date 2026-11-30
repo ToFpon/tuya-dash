@@ -111,7 +111,10 @@ class ScenesPage(Gtk.ScrolledWindow):
             return None
         base = os.environ.get("EURYCLEE_CLOUD")          # tests et captures : faux serveur local
         if self.api is None or self.api.creds != creds:
-            self.api = cl.TuyaCloud(creds, base=base)
+            home = self.win.home
+            devices = [d.id for d in home.devices if d.is_gateway] + [d.id for d in home.devices if not d.is_gateway] \
+                if home is not None else []
+            self.api = cl.TuyaCloud(creds, base=base, devices=tuple(devices))
         return self.api
 
     def load(self):
