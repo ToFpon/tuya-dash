@@ -1,3 +1,13 @@
+euryclee (0.2.0~noble1) noble; urgency=medium
+
+  * Onglet Scènes en option (coupé par défaut, seule partie qui passe par
+    Internet) : lancer les scènes Smart Life, activer ou couper les
+    automatisations, par l'API cloud de Tuya.
+  * Clés de l'API lues dans le tinytuya.json du wizard ; fin de l'essai
+    gratuit notée dans les Préférences et rappelée dans l'onglet.
+
+ -- Tof <nourpon@gmail.com>  Mon, 30 Nov 2026 10:36:02 +0000
+
 euryclee (0.1.1~noble1) noble; urgency=medium
 
   * Icônes en couleur sur des tuiles plus grandes, dans le style du jeu

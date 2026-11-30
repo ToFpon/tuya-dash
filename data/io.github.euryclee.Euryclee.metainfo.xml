@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-11-30">
+      <description>
+        <ul>
+          <li>Optional Scenes tab (off by default, the only part that uses the Internet): run your Smart Life scenes and turn your automations on or off, through the Tuya cloud API</li>
+          <li>Cloud API keys read from the tinytuya.json of the wizard; end of the free trial noted in Preferences and recalled in the tab</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-11-30">
       <description>
         <ul>
