@@ -33,7 +33,9 @@ REGIONS = {
     "sg": "openapi-sg.iotbing.com",
 }
 TIMEOUT = 12
-EXPIRED_CODES = {28841002, 28841004, 28841101}       # abonnement « IoT Core » (essai) expiré
+# Vu chez Tof (essai IoT Core en service jusqu'en 2027) : un code 2884xxxx était pris pour « essai expiré ». Ces
+# codes couvrent tous les refus d'autorisation (API non autorisée pour le projet, service non souscrit…) : seul le
+# MESSAGE de Tuya dit si l'essai a expiré.
 TOKEN_CODES = {1010, 1011}                           # jeton expiré ou invalide
 
 
@@ -45,7 +47,14 @@ class CloudError(Exception):
 
     @property
     def expired(self) -> bool:
-        return self.code in EXPIRED_CODES or "expired" in self.msg.lower() and "subscri" in self.msg.lower()
+        return "expire" in self.msg.lower()
+
+    @property
+    def denied(self) -> bool:
+        """Refus d'autorisation (API ou service non autorisé pour le projet iot.tuya.com)."""
+        m = self.msg.lower()
+        return not self.expired and (str(self.code).startswith("2884") or "permission" in m or "not authorized" in m
+                                     or "subscribe" in m or self.code == 1106)
 
 
 @dataclass

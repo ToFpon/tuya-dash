@@ -81,7 +81,10 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   appareil du devices.json, passerelle d'abord), importé avec le devices.json s'il est à
   côté, ou par Préférences → Appareils → API cloud ; copie privée cloud.json (0600). Jeton renouvelé une fois (1010) ;
   maison = premier home de l'uid (uid lu sur apiDeviceID, comme tinytuya) ; scènes /v1.1 puis repli /v1.0. Essai
-  « IoT Core » expiré (codes 28841002 / 28841004 / 28841101) → page claire + lien iot.tuya.com. Tuya ne donne PAS la
+  « IoT Core » expiré : d'après le MESSAGE de Tuya (« expire ») seulement — vu chez Tof : essai en service jusqu'en
+  2027 mais un code 2884xxxx pris pour « expiré » ; ces codes = tout refus d'autorisation → page « Les scènes ne
+  sont pas autorisées pour votre projet » (Service API → Go to Authorize → Smart Home Scene Linkage), réponse brute
+  de Tuya (message + code) affichée sous l'explication. Tuya ne donne PAS la
   fin de l'essai par l'API : date notée par Tof (réglage `trial_end`), rappelée en tête de l'onglet (orange à 14
   jours, rouge passée). Tout dans un fil, la plus récente lecture gagne. Points d'entrée NON vérifiés sur un vrai
   compte ici (pas de compte) : à confirmer chez Tof. Tests : `tests/fake_cloud.py` (vérifie la signature),

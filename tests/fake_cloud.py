@@ -16,6 +16,7 @@ class FakeCloud:
     def __init__(self):
         self.token = "tok-1"
         self.expired = False
+        self.denied = False
         self.calls: list = []
         self.triggered: list = []
         self.scenes = [{"scene_id": "s1", "name": "Soirée cinéma", "enabled": True},
@@ -63,6 +64,9 @@ class FakeCloud:
                     return self._answer({"success": True, "result": {"access_token": cloud.token, "expire_time": 7200}})
                 if token != cloud.token:
                     return self._answer({"success": False, "code": 1010, "msg": "token invalid"})
+                if cloud.denied and "/scenes" in self.path or cloud.denied and "/automations" in self.path:
+                    return self._answer({"success": False, "code": 28841004,
+                                         "msg": "No permissions. This project is not authorized to call this API."})
                 if cloud.expired:
                     return self._answer({"success": False, "code": 28841004,
                                          "msg": "No permissions. Your subscription to cloud development plan has expired."})

@@ -142,10 +142,18 @@ class ScenesPage(Gtk.ScrolledWindow):
         self._fill()
 
     def _error(self, err):
+        detail = ""
+        if isinstance(err, cl.CloudError) and err.code not in ("network",):
+            detail = "\n\n" + tr("Réponse de Tuya : {msg} (code {code})").format(msg=shown(err.msg), code=err.code)
         if isinstance(err, cl.CloudError) and err.expired:
             self._show_status(tr("L'essai de l'API cloud a expiré"),
                               tr("Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur "
-                                 "iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local."),
+                                 "iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local.") + detail,
+                              tr("Ouvrir iot.tuya.com"), lambda: open_iot(self))
+        elif isinstance(err, cl.CloudError) and err.denied:
+            self._show_status(tr("Les scènes ne sont pas autorisées pour votre projet"),
+                              tr("Sur iot.tuya.com, dans votre projet : onglet « Service API », bouton « Go to "
+                                 "Authorize », ajoutez « Smart Home Scene Linkage », puis réessayez.") + detail,
                               tr("Ouvrir iot.tuya.com"), lambda: open_iot(self))
         elif isinstance(err, cl.CloudError) and err.code == "network":
             self._show_status(tr("Cloud de Tuya injoignable"),
@@ -249,6 +257,8 @@ def _short(err) -> str:
     if isinstance(err, cl.CloudError):
         if err.expired:
             return tr("essai expiré")
+        if err.denied:
+            return tr("non autorisé") + f" ({err.code})"
         if err.code == "network":
             return tr("pas de réseau")
         return str(err.code)

@@ -45,6 +45,14 @@ class CloudTest(unittest.TestCase):
             self.api.scenes()
         self.assertTrue(cm.exception.expired)
 
+    def test_denied_is_not_expired(self):
+        """Vu chez Tof : essai en service, mais l'API des scènes pas autorisée pour le projet (code 2884…)."""
+        self.fake.denied = True
+        with self.assertRaises(cl.CloudError) as cm:
+            self.api.scenes()
+        self.assertFalse(cm.exception.expired)
+        self.assertTrue(cm.exception.denied)
+
     def test_bad_secret(self):
         creds = cl.Credentials.from_tinytuya(dict(tinytuya_json(), apiSecret="faux"))
         with self.assertRaises(cl.CloudError) as cm:

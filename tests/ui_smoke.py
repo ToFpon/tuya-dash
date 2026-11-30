@@ -298,6 +298,12 @@ def scenes_cloud(win):
     check(page.stack.get_visible_child_name() == "status"
           and "iot.tuya.com" in page.status_button.get_label(), "essai expiré : page avec le lien de renouvellement")
     cloud.expired = False
+    cloud.denied = True                         # vu chez Tof : essai en service, API des scènes non autorisée
+    page.load()
+    yield Wait(4, until=lambda: page.status.get_title() != uiw.tr("L'essai de l'API cloud a expiré"))
+    check(page.status.get_title() == uiw.tr("Les scènes ne sont pas autorisées pour votre projet")
+          and "28841004" in page.status.get_description(), "API non autorisée : pas prise pour un essai expiré")
+    cloud.denied = False
     settings["trial_end"] = "2000-01-01"
     yield Wait(0.2)
     check("error" in page.trial.get_css_classes(), "fin d'essai passée : signalée")
