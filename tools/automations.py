@@ -41,7 +41,18 @@ def main() -> int:
         except cl.CloudError as e:
             print(f"Maison {home} : erreur {e}")
             continue
-        print(f"\n=== Maison {home} : {len(items)} automatisations ({api.trace[-1]})")
+        try:
+            scenes = api._list("scenes", home)
+        except cl.CloudError:
+            scenes = []
+        print(f"\n=== Maison {home} : {len(scenes)} scènes ({api.trace[-1]})")
+        for sc in scenes[:40]:
+            if isinstance(sc, dict):
+                print(f"\n« {sc.get('name')} »  clés : {', '.join(sorted(sc))}")
+                for act in sc.get("actions") if isinstance(sc.get("actions"), list) else []:
+                    dev = act.get("entity_id") if isinstance(act, dict) else None
+                    print(f"  action ({names.get(dev, '?')}) : {short(act)}")
+        print(f"\n=== Maison {home} : {len(items)} automatisations")
         for a in items[:40]:
             if not isinstance(a, dict):
                 continue

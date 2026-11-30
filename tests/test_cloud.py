@@ -48,7 +48,8 @@ class CloudTest(unittest.TestCase):
         self.assertEqual(sorted(s.name for s, _t, _a in by_lamp), ["Coucher du soleil", "Soirée cinéma"])
         cinema = next(a for s, _t, a in by_lamp if s.name == "Soirée cinéma")
         self.assertEqual([(x.code, x.value) for x in cinema], [("switch_led", True), ("bright_value", 505)])
-        self.assertEqual([(x.code, x.value) for _s, _t, a in cl.linked(porch, items) for x in a], [("switch_1", True)])
+        self.assertEqual([(x.code, x.value) for _s, _t, a in cl.linked(porch, items) for x in a],
+                         [("switch_1", True), ("switch_2", "toggle")])
         self.assertEqual(cl.parse_conditions([{"entity_id": "timer", "entity_type": 6, "display": {"time": "16:00"}}]),
                          [])
 

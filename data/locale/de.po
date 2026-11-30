@@ -99,12 +99,12 @@ msgstr "Beleuchtung"
 msgid "Allumée"
 msgstr "An"
 
-#: euryclee/ui/detail.py:186 euryclee/ui/texts.py:251
+#: euryclee/ui/detail.py:186 euryclee/ui/texts.py:256
 msgid "Luminosité"
 msgstr "Helligkeit"
 
 #: euryclee/ui/detail.py:208 euryclee/ui/detail.py:196 euryclee/ui/texts.py:79
-#: euryclee/ui/texts.py:251
+#: euryclee/ui/texts.py:256
 msgid "Blanc"
 msgstr "Weiß"
 
@@ -312,7 +312,7 @@ msgstr "Die Tasten des Geräts reagieren nicht mehr"
 msgid "Passerelle"
 msgstr "Gateway"
 
-#: euryclee/ui/detail.py:483 euryclee/ui/texts.py:252
+#: euryclee/ui/detail.py:483 euryclee/ui/texts.py:257
 msgid "Pile"
 msgstr "Batterie"
 
@@ -767,6 +767,10 @@ msgstr "Temperatur"
 msgid "Humidité"
 msgstr "Luftfeuchtigkeit"
 
+#: euryclee/ui/texts.py:251
+msgid "Inverser"
+msgstr "Umschalten"
+
 #: euryclee/ui/texts.py:14
 msgid "Lumières"
 msgstr "Lichter"
@@ -825,11 +829,11 @@ msgstr "Offline"
 msgid "Aucun appui depuis l'ouverture"
 msgstr "Kein Druck seit dem Öffnen"
 
-#: euryclee/ui/texts.py:248 euryclee/ui/window.py:591
+#: euryclee/ui/texts.py:253 euryclee/ui/window.py:591
 msgid "Fumée détectée"
 msgstr "Rauch erkannt"
 
-#: euryclee/ui/texts.py:248
+#: euryclee/ui/texts.py:253
 msgid "Pas de fumée"
 msgstr "Kein Rauch"
 
@@ -916,6 +920,10 @@ msgstr "Alles aus"
 #: euryclee/ui/texts.py:177 euryclee/ui/window.py:141
 msgid "Rien à signaler"
 msgstr "Alles in Ordnung"
+
+#: euryclee/ui/texts.py:250
+msgid "inverser"
+msgstr "umschalten"
 
 #: euryclee/ui/texts.py:133
 msgid "Allumée · {pct} %"

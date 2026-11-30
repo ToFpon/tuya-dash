@@ -79,11 +79,11 @@ msgstr ""
 msgid "Allumée"
 msgstr ""
 
-#: euryclee/ui/detail.py:186 euryclee/ui/texts.py:251
+#: euryclee/ui/detail.py:186 euryclee/ui/texts.py:256
 msgid "Luminosité"
 msgstr ""
 
-#: euryclee/ui/detail.py:208 euryclee/ui/detail.py:196 euryclee/ui/texts.py:79 euryclee/ui/texts.py:251
+#: euryclee/ui/detail.py:208 euryclee/ui/detail.py:196 euryclee/ui/texts.py:79 euryclee/ui/texts.py:256
 msgid "Blanc"
 msgstr ""
 
@@ -287,7 +287,7 @@ msgstr ""
 msgid "Passerelle"
 msgstr ""
 
-#: euryclee/ui/detail.py:483 euryclee/ui/texts.py:252
+#: euryclee/ui/detail.py:483 euryclee/ui/texts.py:257
 msgid "Pile"
 msgstr ""
 
@@ -699,6 +699,10 @@ msgstr ""
 msgid "Humidité"
 msgstr ""
 
+#: euryclee/ui/texts.py:251
+msgid "Inverser"
+msgstr ""
+
 #: euryclee/ui/texts.py:14
 msgid "Lumières"
 msgstr ""
@@ -757,11 +761,11 @@ msgstr ""
 msgid "Aucun appui depuis l'ouverture"
 msgstr ""
 
-#: euryclee/ui/texts.py:248 euryclee/ui/window.py:591
+#: euryclee/ui/texts.py:253 euryclee/ui/window.py:591
 msgid "Fumée détectée"
 msgstr ""
 
-#: euryclee/ui/texts.py:248
+#: euryclee/ui/texts.py:253
 msgid "Pas de fumée"
 msgstr ""
 
@@ -847,6 +851,10 @@ msgstr ""
 
 #: euryclee/ui/texts.py:177 euryclee/ui/window.py:141
 msgid "Rien à signaler"
+msgstr ""
+
+#: euryclee/ui/texts.py:250
+msgid "inverser"
 msgstr ""
 
 #: euryclee/ui/texts.py:133

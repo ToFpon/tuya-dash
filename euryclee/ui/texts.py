@@ -244,6 +244,11 @@ def cloud_link_text(d: catalog.Device, link) -> str:
             if len(outs) > 1 and dp in outs:
                 return f"{outlet_name(d, outs.index(dp))} : {state.lower()}"
             return state
+    if v == "toggle" and code in catalog.POWER_CODES:          # action « toggle » de Smart Life
+        outs = d.power_dps()
+        if len(outs) > 1 and dp in outs:
+            return f"{outlet_name(d, outs.index(dp))} : {tr('inverser')}"
+        return tr("Inverser")
     if code in ("smoke_sensor_state", "smoke_sensor_status"):
         return tr("Fumée détectée") if str(v) in ("1", "alarm") else tr("Pas de fumée")
     if dp is not None and dp.type == "Integer" and isinstance(v, (int, float)) and not isinstance(v, bool):

@@ -133,14 +133,15 @@ def parse_conditions(conds) -> list:
 
 
 def parse_actions(actions) -> list:
-    """Actions → Link pour celles qui envoient des DP à un appareil (dpIssue) ; délais, scènes lancées, notifications
-    ignorés."""
+    """Actions → Link pour celles qui envoient des DP à un appareil (dpIssue, toggle = {"switch_1": "toggle"}, vus
+    chez Tof) ; délais, scènes lancées (ruleTrigger), groupes (deviceGroupDpIssue : identifiant de groupe, pas
+    d'appareil), commandes groupées (standardBatchControl, vide), notifications : ignorés."""
     out = []
     for a in actions if isinstance(actions, list) else []:
         if not isinstance(a, dict) or not isinstance(a.get("entity_id"), str):
             continue
         prop = a.get("executor_property")
-        if a.get("action_executor") not in ("dpIssue", "deviceGroupDpIssue") or not isinstance(prop, dict):
+        if a.get("action_executor") not in ("dpIssue", "toggle") or not isinstance(prop, dict):
             continue
         for code, value in prop.items():
             if isinstance(code, str):
