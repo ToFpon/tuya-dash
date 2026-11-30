@@ -91,6 +91,12 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   dans Service API) ; ses scènes étaient dans sa DEUXIÈME maison. Tests : `tests/fake_cloud.py` (vérifie la signature),
   `test_cloud`, étape `scenes_cloud` d'ui_smoke ; `EURYCLEE_CLOUD` = adresse du faux serveur (démo, captures
   `--scenes --tab=scenes [--trial=…]`).
+- Réglages enregistrés dans l'appareil (demande de Tof) : groupe « Réglages de l'appareil » des détails
+  (`DetailWindow._device_settings`), seulement les DP que le devices.json déclare — voyant `light_mode` (none / relay /
+  pos = toujours éteint / suit la lumière / repère dans le noir ; explication en description du groupe : en
+  sous-titre de la ligne, la valeur était tronquée), voyant booléen (switch_backlight, Indicatorlight…), état après
+  une coupure (`relay_status`), verrouillage enfant ; valeur inconnue montrée telle quelle. Projet cloud passé en
+  « DP Instruction » (Tof) : le wizard relancé déclare davantage de DP (countdown_N, light_mode…).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

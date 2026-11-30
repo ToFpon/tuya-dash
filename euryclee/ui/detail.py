@@ -139,6 +139,9 @@ class DetailWindow(DialogWindow):
         events = self._events()
         if events is not None:
             page.add(events)
+        device_settings = self._device_settings()
+        if device_settings is not None:
+            page.add(device_settings)
         page.add(self._settings_group())
         page.add(self._info())
         page.add(self._raw())
@@ -338,6 +341,55 @@ class DetailWindow(DialogWindow):
                 row.set_title(texts.event_text(ev[1]))
                 row.set_subtitle(texts.ago(ev[2]))
         self.updaters.append(upd)
+        return g
+
+    def _enum_row(self, dp: catalog.Dp, title: str, labels: dict, subtitle: str = "") -> Adw.ComboRow:
+        """Choix d'un point de données Enum ; valeur inconnue de nous montrée telle quelle."""
+        combo = combo_row(title, [labels.get(v, v) for v in dp.range])
+        if subtitle:
+            combo.set_subtitle(subtitle)
+        combo.connect("notify::selected", lambda r, *_: None if self._quiet
+                      else self._set({dp.id: dp.range[r.get_selected()]}))
+        self.updaters.append(lambda dps: combo.set_selected(dp.range.index(dps[dp.id]))
+                             if dps.get(dp.id) in dp.range else None)
+        return combo
+
+    def _bool_row(self, dp: catalog.Dp, title: str, subtitle: str = "") -> Adw.SwitchRow:
+        row = Adw.SwitchRow(title=title, subtitle=subtitle)
+        row.connect("notify::active", lambda r, *_: None if self._quiet else self._set({dp.id: r.get_active()}))
+        self.updaters.append(lambda dps: row.set_active(dps.get(dp.id) is True))
+        return row
+
+    def _device_settings(self) -> Optional[Adw.PreferencesGroup]:
+        """Réglages enregistrés DANS l'appareil (voyant, état après une coupure, verrouillage) : seulement ceux
+        que son devices.json déclare — un wizard relancé en « DP Instruction » en montre souvent davantage."""
+        d = self.device
+        rows = []
+        mode = d.dp_of("light_mode")
+        if mode is not None and mode.type == "Enum" and mode.range:
+            rows.append(self._enum_row(mode, tr("Voyant"), {
+                "none": tr("Toujours éteint"), "relay": tr("Suit la lumière"),
+                "pos": tr("Repère dans le noir")}))
+        light = d.dp_of("switch_backlight", "backlight_switch", "Indicatorlight", "indicator_light")
+        if light is not None and light.type == "Boolean":
+            rows.append(self._bool_row(light, tr("Voyant allumé")))
+        relay = d.dp_of("relay_status", "power_on_state")
+        if relay is not None and relay.type == "Enum" and relay.range:
+            rows.append(self._enum_row(relay, tr("Après une coupure de courant"), {
+                "power_off": tr("Éteint"), "off": tr("Éteint"), "0": tr("Éteint"),
+                "power_on": tr("Allumé"), "on": tr("Allumé"), "1": tr("Allumé"),
+                "last": tr("Comme avant"), "memory": tr("Comme avant"), "2": tr("Comme avant")}))
+        lock = d.dp_of("child_lock")
+        if lock is not None and lock.type == "Boolean":
+            rows.append(self._bool_row(lock, tr("Verrouillage enfant"),
+                                       tr("Les touches de l'appareil ne répondent plus")))
+        if not rows:
+            return None
+        g = Adw.PreferencesGroup(title=tr("Réglages de l'appareil"))
+        if mode is not None and rows:          # sous-titre de la ligne : la valeur choisie était tronquée
+            g.set_description(tr("« Repère dans le noir » : voyant allumé quand la lumière est éteinte"))
+        for row in rows:
+            g.add(row)
         return g
 
     def _settings_group(self) -> Adw.PreferencesGroup:

@@ -30,7 +30,7 @@ LIGHT = {"1": _b("switch_led"), "2": _e("work_mode", "white", "colour", "scene",
          "3": _i("bright_value", 10, 1000), "4": _i("temp_value_v2", 0, 1000)}
 STRIP = {"1": _b("switch_led"), "2": _e("work_mode", "white", "colour", "scene", "music"),
          "3": _i("bright_value_v2", 10, 1000), "4": _i("temp_value_v2", 0, 1000), "5": HSV}
-SWITCH2 = {"1": _b("switch_1"), "2": _b("switch_2")}
+SWITCH2 = {"1": _b("switch_1"), "2": _b("switch_2"), "15": _e("light_mode", "none", "relay", "pos")}
 SWITCH1 = {"1": _b("switch_1"), "14": _e("relay_status", "power_off", "power_on", "last")}
 PLUG = {"1": _b("switch_1"), "9": _i("countdown_1", 0, 43200, unit="s"), "17": _i("add_ele", 0, 100000000, 3, "kwh", 100),
         "18": _i("cur_current", 0, 30000, unit="mA"), "19": _i("cur_power", 0, 50000, 1, "W"),
@@ -56,7 +56,7 @@ CHILDREN = [
      {"1": True, "2": "colour", "3": 600, "4": 500, "5": '{"h":265,"s":800,"v":700}'}),
     ("Buffet", "Sideboard", "dj", STRIP, "c-strip-2", {"1": False, "2": "white", "3": 500, "4": 500,
                                                         "5": '{"h":30,"s":900,"v":800}'}),
-    ("Entrée / porche", "Hall / porch", "kg", SWITCH2, "c-sw-1", {"1": True, "2": False}),
+    ("Entrée / porche", "Hall / porch", "kg", SWITCH2, "c-sw-1", {"1": True, "2": False, "15": "relay"}),
     ("Salle de bain", "Bathroom", "kg", SWITCH2, "c-sw-2", {"1": False, "2": False}),
     ("Terrasse", "Terrace", "kg", SWITCH1, "c-sw-3", {"1": False, "14": "last"}),
     ("Prise portable", "Laptop plug", "cz", PLUG, "c-plug-1",

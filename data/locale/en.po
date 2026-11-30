@@ -2,10 +2,10 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Euryclee\n"
+"Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: euryclee/app.py:71
@@ -29,16 +29,24 @@ msgid "Trouver les appareils Wi-Fi"
 msgstr "Find Wi-Fi devices"
 
 #: euryclee/features.py:29
-msgid "Écouter les annonces des appareils sur le réseau local pour connaître leur adresse, même quand elle change"
-msgstr "Listen to device announcements on the local network to learn their address, even when it changes"
+msgid ""
+"Écouter les annonces des appareils sur le réseau local pour connaître leur "
+"adresse, même quand elle change"
+msgstr ""
+"Listen to device announcements on the local network to learn their address, "
+"even when it changes"
 
 #: euryclee/features.py:32
 msgid "Alertes de sécurité"
 msgstr "Security alerts"
 
 #: euryclee/features.py:33
-msgid "Une notification quand un détecteur de fumée se déclenche, qu'une télécommande d'alarme envoie un SOS ou que la sirène sonne"
-msgstr "A notification when a smoke detector goes off, an alarm remote sends an SOS or the siren sounds"
+msgid ""
+"Une notification quand un détecteur de fumée se déclenche, qu'une "
+"télécommande d'alarme envoie un SOS ou que la sirène sonne"
+msgstr ""
+"A notification when a smoke detector goes off, an alarm remote sends an SOS "
+"or the siren sounds"
 
 #: euryclee/features.py:36
 msgid "Ouvertures"
@@ -53,202 +61,258 @@ msgid "Scènes et automatisations (cloud)"
 msgstr "Scenes and automations (cloud)"
 
 #: euryclee/features.py:40
-msgid "Un onglet pour lancer vos scènes Smart Life et activer ou couper vos automatisations. Seule partie d'Euryclée qui passe par Internet : elle utilise l'API cloud de Tuya et les clés du tinytuya.json"
-msgstr "A tab to run your Smart Life scenes and turn your automations on or off. The only part of Euryclée that goes through the Internet: it uses the Tuya cloud API and the keys of tinytuya.json"
+msgid ""
+"Un onglet pour lancer vos scènes Smart Life et activer ou couper vos "
+"automatisations. Seule partie d'Euryclée qui passe par Internet : elle "
+"utilise l'API cloud de Tuya et les clés du tinytuya.json"
+msgstr ""
+"A tab to run your Smart Life scenes and turn your automations on or off. The "
+"only part of Euryclée that goes through the Internet: it uses the Tuya cloud "
+"API and the keys of tinytuya.json"
 
 #: euryclee/features.py:43
 msgid "Piles faibles"
 msgstr "Low batteries"
 
 #: euryclee/features.py:44
-msgid "Une notification quand la pile d'un capteur ou d'une télécommande faiblit"
+msgid ""
+"Une notification quand la pile d'un capteur ou d'une télécommande faiblit"
 msgstr "A notification when the battery of a sensor or remote runs low"
 
-#: euryclee/ui/detail.py:294
+#: euryclee/ui/detail.py:297
 msgid "Prise"
 msgstr "Plug"
 
-#: euryclee/ui/detail.py:421
+#: euryclee/ui/detail.py:473
 msgid "Hors ligne (la passerelle ne le voit plus)"
 msgstr "Offline (the gateway no longer sees it)"
 
-#: euryclee/ui/detail.py:168
+#: euryclee/ui/detail.py:171
 msgid "Éclairage"
 msgstr "Lighting"
 
-#: euryclee/ui/detail.py:170 euryclee/ui/detail.py:262 euryclee/ui/texts.py:140 euryclee/ui/texts.py:119
+#: euryclee/ui/detail.py:173 euryclee/ui/detail.py:265 euryclee/ui/texts.py:140
+#: euryclee/ui/texts.py:119
 msgid "Allumée"
 msgstr "On"
 
-#: euryclee/ui/detail.py:177
+#: euryclee/ui/detail.py:180
 msgid "Luminosité"
 msgstr "Brightness"
 
-#: euryclee/ui/detail.py:199 euryclee/ui/detail.py:187
+#: euryclee/ui/detail.py:202 euryclee/ui/detail.py:190
 msgid "Blanc"
 msgstr "White"
 
-#: euryclee/ui/detail.py:205
+#: euryclee/ui/detail.py:208
 msgid "Teinte"
 msgstr "Hue"
 
-#: euryclee/ui/detail.py:206
+#: euryclee/ui/detail.py:209
 msgid "Saturation"
 msgstr "Saturation"
 
-#: euryclee/ui/detail.py:262 euryclee/ui/texts.py:130 euryclee/ui/texts.py:184
+#: euryclee/ui/detail.py:265 euryclee/ui/detail.py:380
 msgid "Allumé"
 msgstr "On"
 
-#: euryclee/ui/detail.py:296
+#: euryclee/ui/detail.py:299
 msgid "Puissance"
 msgstr "Power"
 
-#: euryclee/ui/detail.py:296
+#: euryclee/ui/detail.py:299
 msgid "Tension"
 msgstr "Voltage"
 
-#: euryclee/ui/detail.py:297
+#: euryclee/ui/detail.py:300
 msgid "Courant"
 msgstr "Current"
 
-#: euryclee/ui/detail.py:297
+#: euryclee/ui/detail.py:300
 msgid "Consommation totale"
 msgstr "Total consumption"
 
-#: euryclee/ui/detail.py:310
+#: euryclee/ui/detail.py:313
 msgid "Sirène"
 msgstr "Siren"
 
-#: euryclee/ui/detail.py:319
+#: euryclee/ui/detail.py:322
 msgid "Muette"
 msgstr "Muted"
 
-#: euryclee/ui/detail.py:319
+#: euryclee/ui/detail.py:322
 msgid "Faible"
 msgstr "Low"
 
-#: euryclee/ui/detail.py:319
+#: euryclee/ui/detail.py:322
 msgid "Moyen"
 msgstr "Medium"
 
-#: euryclee/ui/detail.py:319
+#: euryclee/ui/detail.py:322
 msgid "Fort"
 msgstr "Loud"
 
-#: euryclee/ui/detail.py:320
+#: euryclee/ui/detail.py:323
 msgid "Volume"
 msgstr "Volume"
 
-#: euryclee/ui/detail.py:331
+#: euryclee/ui/detail.py:334
 msgid "Dernier appui"
 msgstr "Last press"
 
-#: euryclee/ui/detail.py:332
+#: euryclee/ui/detail.py:335
 msgid "Aucun appui depuis l'ouverture d'Euryclée"
 msgstr "No press since Euryclée was opened"
 
-#: euryclee/ui/detail.py:345
+#: euryclee/ui/detail.py:388
+msgid "Réglages de l'appareil"
+msgstr "Device settings"
+
+#: euryclee/ui/detail.py:390
+msgid "« Repère dans le noir » : voyant allumé quand la lumière est éteinte"
+msgstr "“Night locator”: indicator lit while the light is off"
+
+#: euryclee/ui/detail.py:397
 msgid "Dans Euryclée"
 msgstr "In Euryclée"
 
-#: euryclee/ui/detail.py:346
+#: euryclee/ui/detail.py:398
 msgid "Nom"
 msgstr "Name"
 
-#: euryclee/ui/detail.py:351
+#: euryclee/ui/detail.py:403
 msgid "Masquer la tuile"
 msgstr "Hide the tile"
 
-#: euryclee/ui/detail.py:352
+#: euryclee/ui/detail.py:404
 msgid "Elle reste joignable ; Préférences → Appareils pour la revoir"
 msgstr "It stays reachable; Preferences → Devices to show it again"
 
-#: euryclee/ui/detail.py:360
+#: euryclee/ui/detail.py:412
 msgid "Informations"
 msgstr "Information"
 
-#: euryclee/ui/detail.py:361
+#: euryclee/ui/detail.py:413
 msgid "Modèle"
 msgstr "Model"
 
-#: euryclee/ui/detail.py:361
+#: euryclee/ui/detail.py:413
 msgid "Catégorie Tuya"
 msgstr "Tuya category"
 
-#: euryclee/ui/detail.py:362
+#: euryclee/ui/detail.py:414
 msgid "Identifiant"
 msgstr "ID"
 
-#: euryclee/ui/detail.py:370
+#: euryclee/ui/detail.py:422
 msgid "Connexion"
 msgstr "Connection"
 
-#: euryclee/ui/detail.py:373
+#: euryclee/ui/detail.py:425
 msgid "Dernières nouvelles"
 msgstr "Last heard from"
 
-#: euryclee/ui/detail.py:385
+#: euryclee/ui/detail.py:437
 msgid "Points de données"
 msgstr "Data points"
 
-#: euryclee/ui/detail.py:386
+#: euryclee/ui/detail.py:438
 msgid "Les valeurs brutes envoyées par l'appareil"
 msgstr "The raw values sent by the device"
 
-#: euryclee/ui/detail.py:424
+#: euryclee/ui/detail.py:476
 msgid "Aucune depuis l'import"
 msgstr "None since the import"
 
-#: euryclee/ui/detail.py:185
+#: euryclee/ui/detail.py:188
 msgid "Lumière"
 msgstr "Light"
 
-#: euryclee/ui/detail.py:188 euryclee/ui/detail.py:213
+#: euryclee/ui/detail.py:191 euryclee/ui/detail.py:216
 msgid "Couleur"
 msgstr "Colour"
 
-#: euryclee/ui/detail.py:201
+#: euryclee/ui/detail.py:204
 msgid "chaud ← → froid"
 msgstr "warm ← → cool"
 
-#: euryclee/ui/detail.py:260
+#: euryclee/ui/detail.py:263
 msgid "Touches"
 msgstr "Buttons"
 
-#: euryclee/ui/detail.py:260
+#: euryclee/ui/detail.py:263
 msgid "Commande"
 msgstr "Control"
 
-#: euryclee/ui/detail.py:269
+#: euryclee/ui/detail.py:272
 msgid "Nommer les touches"
 msgstr "Name the buttons"
 
-#: euryclee/ui/detail.py:270
+#: euryclee/ui/detail.py:273
 msgid "Par exemple « Plafonnier » et « Applique »"
 msgstr "For example “Ceiling” and “Wall lamp”"
 
-#: euryclee/ui/detail.py:313
+#: euryclee/ui/detail.py:316
 msgid "Faire sonner"
 msgstr "Sound the siren"
 
-#: euryclee/ui/detail.py:313
+#: euryclee/ui/detail.py:316
 msgid "Pour l'essayer, ou l'arrêter"
 msgstr "To try it, or to stop it"
 
-#: euryclee/ui/detail.py:365
+#: euryclee/ui/detail.py:370
+msgid "Voyant"
+msgstr "Indicator light"
+
+#: euryclee/ui/detail.py:375
+msgid "Voyant allumé"
+msgstr "Indicator light on"
+
+#: euryclee/ui/detail.py:378
+msgid "Après une coupure de courant"
+msgstr "After a power cut"
+
+#: euryclee/ui/detail.py:384
+msgid "Verrouillage enfant"
+msgstr "Child lock"
+
+#: euryclee/ui/detail.py:385
+msgid "Les touches de l'appareil ne répondent plus"
+msgstr "The device's own buttons no longer respond"
+
+#: euryclee/ui/detail.py:417
 msgid "Passerelle"
 msgstr "Gateway"
 
-#: euryclee/ui/detail.py:378
+#: euryclee/ui/detail.py:430
 msgid "Pile"
 msgstr "Battery"
 
-#: euryclee/ui/detail.py:162 euryclee/ui/window.py:540
+#: euryclee/ui/detail.py:165 euryclee/ui/window.py:540
 msgid "« {name} » n'est pas joignable"
 msgstr "“{name}” cannot be reached"
 
-#: euryclee/ui/detail.py:272 euryclee/ui/texts.py:63
+#: euryclee/ui/detail.py:371
+msgid "Toujours éteint"
+msgstr "Always off"
+
+#: euryclee/ui/detail.py:371
+msgid "Suit la lumière"
+msgstr "Follows the light"
+
+#: euryclee/ui/detail.py:372
+msgid "Repère dans le noir"
+msgstr "Night locator"
+
+#: euryclee/ui/detail.py:379 euryclee/ui/texts.py:130
+msgid "Éteint"
+msgstr "Off"
+
+#: euryclee/ui/detail.py:381
+msgid "Comme avant"
+msgstr "As before"
+
+#: euryclee/ui/detail.py:275 euryclee/ui/texts.py:63
 msgid "Touche {n}"
 msgstr "Button {n}"
 
@@ -265,18 +329,26 @@ msgid "En pourcentage"
 msgstr "In percent"
 
 #: euryclee/ui/preferences.py:75
-msgid "Après avoir ajouté ou réappairé des appareils, refaire le devices.json puis l'importer ici"
-msgstr "After adding or re-pairing devices, make the devices.json again and import it here"
+msgid ""
+"Après avoir ajouté ou réappairé des appareils, refaire le devices.json puis "
+"l'importer ici"
+msgstr ""
+"After adding or re-pairing devices, make the devices.json again and import "
+"it here"
 
 #: euryclee/ui/preferences.py:179
 msgid "Oublier tous les appareils ?"
 msgstr "Forget all devices?"
 
 #: euryclee/ui/preferences.py:180
-msgid "Euryclée revient à la page d'accueil ; il faudra réimporter le devices.json."
-msgstr "Euryclée goes back to the welcome page; the devices.json will have to be imported again."
+msgid ""
+"Euryclée revient à la page d'accueil ; il faudra réimporter le devices.json."
+msgstr ""
+"Euryclée goes back to the welcome page; the devices.json will have to be "
+"imported again."
 
-#: euryclee/ui/preferences.py:37 euryclee/ui/shortcuts.py:24 euryclee/ui/window.py:182
+#: euryclee/ui/preferences.py:37 euryclee/ui/shortcuts.py:24
+#: euryclee/ui/window.py:182
 msgid "Préférences"
 msgstr "Preferences"
 
@@ -333,7 +405,8 @@ msgid "API cloud (scènes)"
 msgstr "Cloud API (scenes)"
 
 #: euryclee/ui/preferences.py:125
-msgid "Seulement pour l'onglet Scènes, s'il est activé dans les Fonctionnalités"
+msgid ""
+"Seulement pour l'onglet Scènes, s'il est activé dans les Fonctionnalités"
 msgstr "Only for the Scenes tab, if turned on in Features"
 
 #: euryclee/ui/preferences.py:128
@@ -353,7 +426,9 @@ msgid "Fonctionnalités"
 msgstr "Features"
 
 #: euryclee/ui/preferences.py:187
-msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Euryclée"
+msgid ""
+"Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
+"Euryclée"
 msgstr "Each feature turns on or off right away, without restarting Euryclée"
 
 #: euryclee/ui/preferences.py:71
@@ -401,14 +476,19 @@ msgid "Adresses des appareils Wi-Fi"
 msgstr "Addresses of Wi-Fi devices"
 
 #: euryclee/ui/preferences.py:92
-msgid "Trouvées toutes seules sur le réseau ; à taper seulement si votre box bloque les annonces"
-msgstr "Found automatically on the network; type one only if your router blocks the announcements"
+msgid ""
+"Trouvées toutes seules sur le réseau ; à taper seulement si votre box bloque "
+"les annonces"
+msgstr ""
+"Found automatically on the network; type one only if your router blocks the "
+"announcements"
 
 #: euryclee/ui/preferences.py:112
 msgid "Réafficher"
 msgstr "Show again"
 
-#: euryclee/ui/preferences.py:72 euryclee/ui/window.py:500 euryclee/ui/window.py:143
+#: euryclee/ui/preferences.py:72 euryclee/ui/window.py:500
+#: euryclee/ui/window.py:143
 msgid "{n} appareil"
 msgid_plural "{n} appareils"
 msgstr[0] "{n} device"
@@ -440,7 +520,8 @@ msgstr "Try again"
 msgid "Relire les scènes"
 msgstr "Read scenes again"
 
-#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:375 euryclee/ui/window.py:378
+#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:375
+#: euryclee/ui/window.py:378
 msgid "Scènes"
 msgstr "Scenes"
 
@@ -461,8 +542,12 @@ msgid "Clés de l'API cloud manquantes"
 msgstr "Cloud API keys missing"
 
 #: euryclee/ui/scenes.py:145
-msgid "Importez le tinytuya.json écrit par « python3 -m tinytuya wizard » (à côté du devices.json) : il contient les clés de votre projet iot.tuya.com."
-msgstr "Import the tinytuya.json written by “python3 -m tinytuya wizard” (next to devices.json): it holds the keys of your iot.tuya.com project."
+msgid ""
+"Importez le tinytuya.json écrit par « python3 -m tinytuya wizard » (à côté "
+"du devices.json) : il contient les clés de votre projet iot.tuya.com."
+msgstr ""
+"Import the tinytuya.json written by “python3 -m tinytuya wizard” (next to "
+"devices.json): it holds the keys of your iot.tuya.com project."
 
 #: euryclee/ui/scenes.py:147
 msgid "Importer le tinytuya.json…"
@@ -501,8 +586,12 @@ msgid "Lecture des scènes sur le cloud de Tuya…"
 msgstr "Reading scenes from the Tuya cloud…"
 
 #: euryclee/ui/scenes.py:172
-msgid "Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local."
-msgstr "Tuya asks you to extend the free “IoT Core” trial of your project, on iot.tuya.com. The rest of Euryclée works without it: it is all local."
+msgid ""
+"Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur "
+"iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local."
+msgstr ""
+"Tuya asks you to extend the free “IoT Core” trial of your project, on iot."
+"tuya.com. The rest of Euryclée works without it: it is all local."
 
 #: euryclee/ui/scenes.py:176
 msgid "Les scènes ne sont pas autorisées pour votre projet"
@@ -513,16 +602,26 @@ msgid "Lancer"
 msgstr "Run"
 
 #: euryclee/ui/scenes.py:241
-msgid "Créez vos scènes et automatisations dans l'appli Smart Life ; elles apparaîtront ici."
-msgstr "Create your scenes and automations in the Smart Life app; they will show up here."
+msgid ""
+"Créez vos scènes et automatisations dans l'appli Smart Life ; elles "
+"apparaîtront ici."
+msgstr ""
+"Create your scenes and automations in the Smart Life app; they will show up "
+"here."
 
 #: euryclee/ui/scenes.py:167
 msgid "Réponse de Tuya : {msg} (code {code})"
 msgstr "Tuya's answer: {msg} (code {code})"
 
 #: euryclee/ui/scenes.py:177
-msgid "Sur iot.tuya.com, menu Cloud → Cloud Services : abonnez votre projet au service des scènes (« Smart Home Scene Linkage » ou « Scene Automation »), puis autorisez-le dans l'onglet « Service API » du projet."
-msgstr "On iot.tuya.com, Cloud → Cloud Services menu: subscribe your project to the scenes service (“Smart Home Scene Linkage” or “Scene Automation”), then authorize it in the project's “Service API” tab."
+msgid ""
+"Sur iot.tuya.com, menu Cloud → Cloud Services : abonnez votre projet au "
+"service des scènes (« Smart Home Scene Linkage » ou « Scene Automation »), "
+"puis autorisez-le dans l'onglet « Service API » du projet."
+msgstr ""
+"On iot.tuya.com, Cloud → Cloud Services menu: subscribe your project to the "
+"scenes service (“Smart Home Scene Linkage” or “Scene Automation”), then "
+"authorize it in the project's “Service API” tab."
 
 #: euryclee/ui/scenes.py:182
 msgid "Cloud de Tuya injoignable"
@@ -600,7 +699,7 @@ msgstr "Close window"
 msgid "Quitter"
 msgstr "Quit"
 
-#: euryclee/ui/texts.py:33 euryclee/ui/texts.py:33
+#: euryclee/ui/texts.py:33
 msgid "Appui simple"
 msgstr "Single press"
 
@@ -620,7 +719,8 @@ msgstr "SOS"
 msgid "à l'instant"
 msgstr "just now"
 
-#: euryclee/ui/texts.py:187 euryclee/ui/texts.py:114 euryclee/ui/texts.py:124 euryclee/ui/texts.py:134
+#: euryclee/ui/texts.py:187 euryclee/ui/texts.py:114 euryclee/ui/texts.py:124
+#: euryclee/ui/texts.py:134
 msgid "Pas encore de nouvelles"
 msgstr "No news yet"
 
@@ -684,10 +784,6 @@ msgstr[1] "{n} hours ago"
 
 #: euryclee/ui/texts.py:116 euryclee/ui/texts.py:137
 msgid "Éteinte"
-msgstr "Off"
-
-#: euryclee/ui/texts.py:130 euryclee/ui/texts.py:184
-msgid "Éteint"
 msgstr "Off"
 
 #: euryclee/ui/texts.py:142
@@ -847,8 +943,14 @@ msgid "Bienvenue dans Euryclée"
 msgstr "Welcome to Euryclée"
 
 #: euryclee/ui/window.py:256
-msgid "Euryclée pilote vos appareils Tuya et Smart Life directement sur le réseau local, sans passer par le cloud. Il lui faut le fichier devices.json créé par tinytuya : il contient les clés locales de vos appareils."
-msgstr "Euryclée controls your Tuya and Smart Life devices directly on the local network, without going through the cloud. It needs the devices.json file made by tinytuya: it holds the local keys of your devices."
+msgid ""
+"Euryclée pilote vos appareils Tuya et Smart Life directement sur le réseau "
+"local, sans passer par le cloud. Il lui faut le fichier devices.json créé "
+"par tinytuya : il contient les clés locales de vos appareils."
+msgstr ""
+"Euryclée controls your Tuya and Smart Life devices directly on the local "
+"network, without going through the cloud. It needs the devices.json file "
+"made by tinytuya: it holds the local keys of your devices."
 
 #: euryclee/ui/window.py:261
 msgid "Choisir le fichier devices.json…"
@@ -867,20 +969,29 @@ msgid "Installer tinytuya : pip install tinytuya (ou pipx)"
 msgstr "Install tinytuya: pip install tinytuya (or pipx)"
 
 #: euryclee/ui/window.py:271
-msgid "Créer un projet sur iot.tuya.com et y lier votre compte Smart Life / Tuya"
-msgstr "Create a project on iot.tuya.com and link your Smart Life / Tuya account to it"
+msgid ""
+"Créer un projet sur iot.tuya.com et y lier votre compte Smart Life / Tuya"
+msgstr ""
+"Create a project on iot.tuya.com and link your Smart Life / Tuya account to "
+"it"
 
 #: euryclee/ui/window.py:272
 msgid "Lancer python3 -m tinytuya wizard et répondre à ses questions"
 msgstr "Run python3 -m tinytuya wizard and answer its questions"
 
 #: euryclee/ui/window.py:273
-msgid "Le fichier devices.json est créé dans le dossier où la commande a été lancée"
-msgstr "The devices.json file is created in the folder where the command was run"
+msgid ""
+"Le fichier devices.json est créé dans le dossier où la commande a été lancée"
+msgstr ""
+"The devices.json file is created in the folder where the command was run"
 
 #: euryclee/ui/window.py:280
-msgid "Euryclée en garde une copie lisible par vous seul ; ensuite, plus rien ne passe par Internet."
-msgstr "Euryclée keeps a copy only you can read; after that, nothing goes through the Internet."
+msgid ""
+"Euryclée en garde une copie lisible par vous seul ; ensuite, plus rien ne "
+"passe par Internet."
+msgstr ""
+"Euryclée keeps a copy only you can read; after that, nothing goes through "
+"the Internet."
 
 #: euryclee/ui/window.py:288
 msgid "Fichier devices.json de tinytuya"
@@ -933,8 +1044,12 @@ msgid "Ce fichier n'est pas un tinytuya.json"
 msgstr "This file is not a tinytuya.json"
 
 #: euryclee/ui/window.py:406
-msgid "Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par « python3 -m tinytuya wizard »."
-msgstr "It must contain apiKey, apiSecret and apiRegion, like the one written by “python3 -m tinytuya wizard”."
+msgid ""
+"Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par « "
+"python3 -m tinytuya wizard »."
+msgstr ""
+"It must contain apiKey, apiSecret and apiRegion, like the one written by "
+"“python3 -m tinytuya wizard”."
 
 #: euryclee/ui/window.py:479
 msgid "Connecté"
@@ -965,8 +1080,12 @@ msgid "Alerte !"
 msgstr "Alert!"
 
 #: euryclee/ui/window.py:505
-msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les Préférences"
-msgstr "Switched on? Euryclée is waiting for it on the network; the address can be set in Preferences"
+msgid ""
+"Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les "
+"Préférences"
+msgstr ""
+"Switched on? Euryclée is waiting for it on the network; the address can be "
+"set in Preferences"
 
 #: euryclee/ui/window.py:601
 msgid "Pile faible"

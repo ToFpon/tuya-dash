@@ -216,7 +216,21 @@ def details(win):
     names[0].set_text("Plafonnier")
     yield Wait(0.3)
     check(tile(win, "c-sw-1").outlets[0].get_label() == "Plafonnier", "touche nommée")
+    combos = {w.get_title(): w for w in _walk(dw) if isinstance(w, Adw.ComboRow)}
+    voyant = combos.get(uiw.tr("Voyant"))
+    check(voyant is not None and voyant.get_selected() == 1, "voyant : valeur lue (suit la lumière)")
+    GW.received.clear()
+    voyant.set_selected(2)
+    yield Wait(4, until=lambda: any(c == "c-sw-1" and d.get("15") == "pos" for c, d in GW.received))
+    check(any(c == "c-sw-1" and d.get("15") == "pos" for c, d in GW.received), "voyant : « repère dans le noir » envoyé")
     dw.close()
+    sw1 = next(x for x in win.home.by_id.values() if x.dp_of("relay_status") and x.kind == "switch")
+    win.open_detail(sw1)
+    yield Wait(0.4)
+    titles = [w.get_title() for w in _walk(win.details[sw1.id]) if isinstance(w, Adw.ComboRow)]
+    check(uiw.tr("Après une coupure de courant") in titles and uiw.tr("Voyant") not in titles,
+          "réglages de l'appareil : seulement ceux qu'il déclare")
+    win.details[sw1.id].close()
     plug = win.home.by_id[sample.dev_id_of("c-plug-1")]
     win.open_detail(plug)
     yield Wait(0.4)
