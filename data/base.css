@@ -9,8 +9,8 @@ flowboxchild.eu-tile-slot {
 
 .eu-tile {
   padding: 16px 18px 14px 18px;
-  min-height: 150px;
-  min-width: 200px;
+  min-height: 170px;
+  min-width: 196px;
   transition: background-color 200ms ease-out;
 }
 

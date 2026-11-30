@@ -16,7 +16,7 @@ from ..i18n import tr  # noqa: E402
 from . import texts  # noqa: E402
 from .common import shown  # noqa: E402
 
-TILE_ICON = 72                  # icônes couleur bien visibles (demande de Tof)
+TILE_ICON = 96                  # icônes couleur bien visibles (demande de Tof)
 MOODS = ("on", "off", "alarm", "warn", "idle", "offline", "unknown")
 
 

@@ -70,7 +70,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Icon_sockets, passerelle = Icon_router ; les autres dessinées dans le même style (même double ombre `sh`,
   dégradés) par un script (interrupteur, capteur d'ouverture, thermomètre, fumée, sirène, bouton, télécommande,
   mouvement, appareil). Éteint / sans nouvelles : `filter: grayscale(1)` + opacité (base.css).
-  Tuiles agrandies (demande de Tof) : icône 72 px (`tiles.TILE_ICON`), tuile 200 × 150 au moins, détails 120 px. Les onglets gardent
+  Tuiles agrandies (demande de Tof) : icône 96 px (`tiles.TILE_ICON`), tuile 196 × 170 au moins (+ marges : 4 par ligne vers 1100 px), détails 120 px. Les onglets gardent
   les icônes symboliques (`euryclee-*-symbolic`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
