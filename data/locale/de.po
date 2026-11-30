@@ -789,3 +789,6 @@ msgstr "{ok} von {n} Verbindungen"
 #: euryclee/ui/window.py:544
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"
+
+msgid "Icônes"
+msgstr "Symbole"

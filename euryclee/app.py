@@ -71,6 +71,9 @@ class EurycleeApp(Adw.Application):
         about.add_credit_section(tr("Protocole local"), [
             "tinytuya (Jason A. Cox, MIT) https://github.com/jasonacox/tinytuya"])
         about.add_legal_section("tinytuya", "Copyright (c) 2024 Jason Cox", Gtk.License.MIT_X11, None)
+        about.add_credit_section(tr("Icônes"), [
+            "Smart Home Icons (Figma Community, CC BY 4.0) "
+            "https://www.figma.com/file/BNZukZKKcL5M4Xqbi0Awhl/Smart-Home-Icons"])
         about.add_credit_section(tr("Remerciements"), ["Ponce De Leon https://forum.zorin.com/u/Ponce-De-Leon"])
         about.present()
 

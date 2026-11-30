@@ -47,6 +47,10 @@ From the sources: `bin/euryclee` (needs python3-gi, python3-cryptography, GTK 4.
 The local Tuya protocol is [tinytuya](https://github.com/jasonacox/tinytuya) by Jason A. Cox (MIT), shipped
 in `euryclee/vendor/tinytuya` (no Ubuntu package).
 
+The colour icons of the light, plug and gateway come from the free “Smart Home Icons” set (v2, Figma Community,
+https://www.figma.com/file/BNZukZKKcL5M4Xqbi0Awhl/Smart-Home-Icons, CC BY 4.0); the other device icons were drawn
+in the same style for Euryclée.
+
 ## License
 
 GPL-3.0-or-later.

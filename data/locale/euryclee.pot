@@ -12,6 +12,10 @@ msgid "Protocole local"
 msgstr ""
 
 #: euryclee/app.py:74
+msgid "Icônes"
+msgstr ""
+
+#: euryclee/app.py:77
 msgid "Remerciements"
 msgstr ""
 
@@ -51,191 +55,191 @@ msgstr ""
 msgid "Une notification quand la pile d'un capteur ou d'une télécommande faiblit"
 msgstr ""
 
-#: euryclee/ui/detail.py:296
+#: euryclee/ui/detail.py:294
 msgid "Prise"
 msgstr ""
 
-#: euryclee/ui/detail.py:423
+#: euryclee/ui/detail.py:421
 msgid "Hors ligne (la passerelle ne le voit plus)"
 msgstr ""
 
-#: euryclee/ui/detail.py:170
+#: euryclee/ui/detail.py:168
 msgid "Éclairage"
 msgstr ""
 
-#: euryclee/ui/detail.py:172 euryclee/ui/detail.py:264 euryclee/ui/texts.py:139 euryclee/ui/texts.py:118
+#: euryclee/ui/detail.py:170 euryclee/ui/detail.py:262 euryclee/ui/texts.py:140 euryclee/ui/texts.py:119
 msgid "Allumée"
 msgstr ""
 
-#: euryclee/ui/detail.py:179
+#: euryclee/ui/detail.py:177
 msgid "Luminosité"
 msgstr ""
 
-#: euryclee/ui/detail.py:201 euryclee/ui/detail.py:189
+#: euryclee/ui/detail.py:199 euryclee/ui/detail.py:187
 msgid "Blanc"
 msgstr ""
 
-#: euryclee/ui/detail.py:207
+#: euryclee/ui/detail.py:205
 msgid "Teinte"
 msgstr ""
 
-#: euryclee/ui/detail.py:208
+#: euryclee/ui/detail.py:206
 msgid "Saturation"
 msgstr ""
 
-#: euryclee/ui/detail.py:264 euryclee/ui/texts.py:129 euryclee/ui/texts.py:183
+#: euryclee/ui/detail.py:262 euryclee/ui/texts.py:130 euryclee/ui/texts.py:184
 msgid "Allumé"
 msgstr ""
 
-#: euryclee/ui/detail.py:298
+#: euryclee/ui/detail.py:296
 msgid "Puissance"
 msgstr ""
 
-#: euryclee/ui/detail.py:298
+#: euryclee/ui/detail.py:296
 msgid "Tension"
 msgstr ""
 
-#: euryclee/ui/detail.py:299
+#: euryclee/ui/detail.py:297
 msgid "Courant"
 msgstr ""
 
-#: euryclee/ui/detail.py:299
+#: euryclee/ui/detail.py:297
 msgid "Consommation totale"
 msgstr ""
 
-#: euryclee/ui/detail.py:312
+#: euryclee/ui/detail.py:310
 msgid "Sirène"
 msgstr ""
 
-#: euryclee/ui/detail.py:321
+#: euryclee/ui/detail.py:319
 msgid "Muette"
 msgstr ""
 
-#: euryclee/ui/detail.py:321
+#: euryclee/ui/detail.py:319
 msgid "Faible"
 msgstr ""
 
-#: euryclee/ui/detail.py:321
+#: euryclee/ui/detail.py:319
 msgid "Moyen"
 msgstr ""
 
-#: euryclee/ui/detail.py:321
+#: euryclee/ui/detail.py:319
 msgid "Fort"
 msgstr ""
 
-#: euryclee/ui/detail.py:322
+#: euryclee/ui/detail.py:320
 msgid "Volume"
 msgstr ""
 
-#: euryclee/ui/detail.py:333
+#: euryclee/ui/detail.py:331
 msgid "Dernier appui"
 msgstr ""
 
-#: euryclee/ui/detail.py:334
+#: euryclee/ui/detail.py:332
 msgid "Aucun appui depuis l'ouverture d'Euryclée"
 msgstr ""
 
-#: euryclee/ui/detail.py:347
+#: euryclee/ui/detail.py:345
 msgid "Dans Euryclée"
 msgstr ""
 
-#: euryclee/ui/detail.py:348
+#: euryclee/ui/detail.py:346
 msgid "Nom"
 msgstr ""
 
-#: euryclee/ui/detail.py:353
+#: euryclee/ui/detail.py:351
 msgid "Masquer la tuile"
 msgstr ""
 
-#: euryclee/ui/detail.py:354
+#: euryclee/ui/detail.py:352
 msgid "Elle reste joignable ; Préférences → Appareils pour la revoir"
 msgstr ""
 
-#: euryclee/ui/detail.py:362
+#: euryclee/ui/detail.py:360
 msgid "Informations"
 msgstr ""
 
-#: euryclee/ui/detail.py:363
+#: euryclee/ui/detail.py:361
 msgid "Modèle"
 msgstr ""
 
-#: euryclee/ui/detail.py:363
+#: euryclee/ui/detail.py:361
 msgid "Catégorie Tuya"
 msgstr ""
 
-#: euryclee/ui/detail.py:364
+#: euryclee/ui/detail.py:362
 msgid "Identifiant"
 msgstr ""
 
-#: euryclee/ui/detail.py:372
+#: euryclee/ui/detail.py:370
 msgid "Connexion"
 msgstr ""
 
-#: euryclee/ui/detail.py:375
+#: euryclee/ui/detail.py:373
 msgid "Dernières nouvelles"
 msgstr ""
 
-#: euryclee/ui/detail.py:387
+#: euryclee/ui/detail.py:385
 msgid "Points de données"
 msgstr ""
 
-#: euryclee/ui/detail.py:388
+#: euryclee/ui/detail.py:386
 msgid "Les valeurs brutes envoyées par l'appareil"
 msgstr ""
 
-#: euryclee/ui/detail.py:426
+#: euryclee/ui/detail.py:424
 msgid "Aucune depuis l'import"
 msgstr ""
 
-#: euryclee/ui/detail.py:187
+#: euryclee/ui/detail.py:185
 msgid "Lumière"
 msgstr ""
 
-#: euryclee/ui/detail.py:190 euryclee/ui/detail.py:215
+#: euryclee/ui/detail.py:188 euryclee/ui/detail.py:213
 msgid "Couleur"
 msgstr ""
 
-#: euryclee/ui/detail.py:203
+#: euryclee/ui/detail.py:201
 msgid "chaud ← → froid"
 msgstr ""
 
-#: euryclee/ui/detail.py:262
+#: euryclee/ui/detail.py:260
 msgid "Touches"
 msgstr ""
 
-#: euryclee/ui/detail.py:262
+#: euryclee/ui/detail.py:260
 msgid "Commande"
 msgstr ""
 
-#: euryclee/ui/detail.py:271
+#: euryclee/ui/detail.py:269
 msgid "Nommer les touches"
 msgstr ""
 
-#: euryclee/ui/detail.py:272
+#: euryclee/ui/detail.py:270
 msgid "Par exemple « Plafonnier » et « Applique »"
 msgstr ""
 
-#: euryclee/ui/detail.py:315
+#: euryclee/ui/detail.py:313
 msgid "Faire sonner"
 msgstr ""
 
-#: euryclee/ui/detail.py:315
+#: euryclee/ui/detail.py:313
 msgid "Pour l'essayer, ou l'arrêter"
 msgstr ""
 
-#: euryclee/ui/detail.py:367
+#: euryclee/ui/detail.py:365
 msgid "Passerelle"
 msgstr ""
 
-#: euryclee/ui/detail.py:380
+#: euryclee/ui/detail.py:378
 msgid "Pile"
 msgstr ""
 
-#: euryclee/ui/detail.py:164 euryclee/ui/window.py:482
+#: euryclee/ui/detail.py:162 euryclee/ui/window.py:489
 msgid "« {name} » n'est pas joignable"
 msgstr ""
 
-#: euryclee/ui/detail.py:274 euryclee/ui/texts.py:62
+#: euryclee/ui/detail.py:272 euryclee/ui/texts.py:63
 msgid "Touche {n}"
 msgstr ""
 
@@ -405,27 +409,27 @@ msgstr ""
 msgid "Quitter"
 msgstr ""
 
-#: euryclee/ui/texts.py:32 euryclee/ui/texts.py:32
+#: euryclee/ui/texts.py:33 euryclee/ui/texts.py:33
 msgid "Appui simple"
 msgstr ""
 
-#: euryclee/ui/texts.py:33
+#: euryclee/ui/texts.py:34
 msgid "Double appui"
 msgstr ""
 
-#: euryclee/ui/texts.py:33 euryclee/ui/texts.py:34
+#: euryclee/ui/texts.py:34 euryclee/ui/texts.py:35
 msgid "Appui long"
 msgstr ""
 
-#: euryclee/ui/texts.py:34 euryclee/ui/window.py:533
+#: euryclee/ui/texts.py:35 euryclee/ui/window.py:540
 msgid "SOS"
 msgstr ""
 
-#: euryclee/ui/texts.py:79
+#: euryclee/ui/texts.py:80
 msgid "à l'instant"
 msgstr ""
 
-#: euryclee/ui/texts.py:186 euryclee/ui/texts.py:113 euryclee/ui/texts.py:123 euryclee/ui/texts.py:133
+#: euryclee/ui/texts.py:187 euryclee/ui/texts.py:114 euryclee/ui/texts.py:124 euryclee/ui/texts.py:134
 msgid "Pas encore de nouvelles"
 msgstr ""
 
@@ -457,129 +461,129 @@ msgstr ""
 msgid "Autres"
 msgstr ""
 
-#: euryclee/ui/texts.py:87
+#: euryclee/ui/texts.py:88
 msgid "il y a {n} jour"
 msgid_plural "il y a {n} jours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/texts.py:108 euryclee/ui/window.py:438
+#: euryclee/ui/texts.py:109 euryclee/ui/window.py:438
 msgid "Hors ligne"
 msgstr ""
 
-#: euryclee/ui/texts.py:174
+#: euryclee/ui/texts.py:175
 msgid "Aucun appui depuis l'ouverture"
 msgstr ""
 
-#: euryclee/ui/texts.py:70
+#: euryclee/ui/texts.py:71
 msgid "Scène {n}"
 msgstr ""
 
-#: euryclee/ui/texts.py:82
+#: euryclee/ui/texts.py:83
 msgid "il y a {n} minute"
 msgid_plural "il y a {n} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/texts.py:85
+#: euryclee/ui/texts.py:86
 msgid "il y a {n} heure"
 msgid_plural "il y a {n} heures"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/texts.py:115 euryclee/ui/texts.py:136
+#: euryclee/ui/texts.py:116 euryclee/ui/texts.py:137
 msgid "Éteinte"
 msgstr ""
 
-#: euryclee/ui/texts.py:129 euryclee/ui/texts.py:183
+#: euryclee/ui/texts.py:130 euryclee/ui/texts.py:184
 msgid "Éteint"
 msgstr ""
 
-#: euryclee/ui/texts.py:141
+#: euryclee/ui/texts.py:142
 msgid " · pile {pct} %"
 msgstr ""
 
-#: euryclee/ui/texts.py:162
+#: euryclee/ui/texts.py:163
 msgid "Fumée détectée !"
 msgstr ""
 
-#: euryclee/ui/texts.py:166
+#: euryclee/ui/texts.py:167
 msgid "Sonne !"
 msgstr ""
 
-#: euryclee/ui/texts.py:167
+#: euryclee/ui/texts.py:168
 msgid "Silencieuse"
 msgstr ""
 
-#: euryclee/ui/texts.py:191
+#: euryclee/ui/texts.py:192
 msgid "Connectée"
 msgstr ""
 
-#: euryclee/ui/texts.py:191 euryclee/ui/window.py:433
+#: euryclee/ui/texts.py:192 euryclee/ui/window.py:433
 msgid "Connexion…"
 msgstr ""
 
-#: euryclee/ui/texts.py:191
+#: euryclee/ui/texts.py:192
 msgid "Injoignable"
 msgstr ""
 
-#: euryclee/ui/texts.py:192
+#: euryclee/ui/texts.py:193
 msgid "Adresse inconnue"
 msgstr ""
 
-#: euryclee/ui/texts.py:192
+#: euryclee/ui/texts.py:193
 msgid "Clé ou version refusée"
 msgstr ""
 
-#: euryclee/ui/texts.py:127
+#: euryclee/ui/texts.py:128
 msgid "Tout est éteint"
 msgstr ""
 
-#: euryclee/ui/texts.py:146
+#: euryclee/ui/texts.py:147
 msgid "Ouverte"
 msgstr ""
 
-#: euryclee/ui/texts.py:146
+#: euryclee/ui/texts.py:147
 msgid "Fermée"
 msgstr ""
 
-#: euryclee/ui/texts.py:162 euryclee/ui/window.py:141
+#: euryclee/ui/texts.py:163 euryclee/ui/window.py:141
 msgid "Rien à signaler"
 msgstr ""
 
-#: euryclee/ui/texts.py:118
+#: euryclee/ui/texts.py:119
 msgid "Allumée · {pct} %"
 msgstr ""
 
-#: euryclee/ui/texts.py:128
+#: euryclee/ui/texts.py:129
 msgid "{n} allumée sur {total}"
 msgid_plural "{n} allumées sur {total}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/texts.py:138
+#: euryclee/ui/texts.py:139
 msgid "Allumée · {w} W"
 msgstr ""
 
-#: euryclee/ui/texts.py:173
+#: euryclee/ui/texts.py:174
 msgid "Pile {pct} %"
 msgstr ""
 
-#: euryclee/ui/texts.py:179 euryclee/ui/window.py:27
+#: euryclee/ui/texts.py:180 euryclee/ui/window.py:27
 msgid "Mouvement"
 msgstr ""
 
-#: euryclee/ui/texts.py:179
+#: euryclee/ui/texts.py:180
 msgid "Calme"
 msgstr ""
 
-#: euryclee/ui/texts.py:185
+#: euryclee/ui/texts.py:186
 msgid "{n} valeur"
 msgid_plural "{n} valeurs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/tiles.py:46
+#: euryclee/ui/tiles.py:43
 msgid "Allumer ou éteindre"
 msgstr ""
 
@@ -695,11 +699,11 @@ msgstr ""
 msgid "Connexions locales"
 msgstr ""
 
-#: euryclee/ui/window.py:474
+#: euryclee/ui/window.py:481
 msgid "Aucun appareil joignable"
 msgstr ""
 
-#: euryclee/ui/window.py:479
+#: euryclee/ui/window.py:486
 msgid "Appareils relus"
 msgstr ""
 
@@ -729,11 +733,11 @@ msgstr[1] ""
 msgid "Connecté"
 msgstr ""
 
-#: euryclee/ui/window.py:533
+#: euryclee/ui/window.py:540
 msgid "Fumée détectée"
 msgstr ""
 
-#: euryclee/ui/window.py:533
+#: euryclee/ui/window.py:540
 msgid "La sirène sonne"
 msgstr ""
 
@@ -741,7 +745,7 @@ msgstr ""
 msgid "Il doit contenir la liste des appareils avec leur clé locale."
 msgstr ""
 
-#: euryclee/ui/window.py:539
+#: euryclee/ui/window.py:546
 msgid "Ouverture"
 msgstr ""
 
@@ -757,7 +761,7 @@ msgstr ""
 msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les Préférences"
 msgstr ""
 
-#: euryclee/ui/window.py:543
+#: euryclee/ui/window.py:550
 msgid "Pile faible"
 msgstr ""
 
@@ -771,7 +775,7 @@ msgstr[1] ""
 msgid "Clé locale changée (appareil réappairé ?) : refaire le devices.json"
 msgstr ""
 
-#: euryclee/ui/window.py:539
+#: euryclee/ui/window.py:546
 msgid "{name} vient d'être ouverte"
 msgstr ""
 
@@ -785,6 +789,6 @@ msgstr[1] ""
 msgid "{ok} connexions sur {n}"
 msgstr ""
 
-#: euryclee/ui/window.py:544
+#: euryclee/ui/window.py:551
 msgid "{name} : {pct} %"
 msgstr ""
