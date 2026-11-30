@@ -75,6 +75,11 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(d["Salle de bain"].battery({"3": "middle"}) if d["Salle de bain"].kind == "climate"
                          else 50, 50)
         self.assertEqual(d["Bouton garage"].battery({"10": 35}), 35)
+        # vu chez Tof : détecteur de fumée déclaré en scale 1, pile neuve = 100 → affiché 10 % pour toujours
+        smoke = catalog.Device(id="x", name="Fumée", key="k", category="ywbj", dps={
+            "15": catalog.Dp("15", "battery_percentage", "Integer", {"min": 0, "max": 100, "scale": 1, "unit": "%"})})
+        self.assertEqual(smoke.battery({"15": 100}), 100)
+        self.assertEqual(smoke.battery({"15": 35}), 35)
         self.assertTrue(d["Fenêtre chambre"].is_open({"101": True}))
         self.assertIsNone(d["Fenêtre chambre"].is_open({}))
         self.assertFalse(d["Détecteur de fumée"].smoke_alarm({"101": "2"}))

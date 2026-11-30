@@ -44,7 +44,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   « switch » d'un capteur d'ouverture = la porte (jamais un interrupteur), fumée « 1 » = alarme. Lumière en mode
   couleur : luminosité = « v » de colour_data_v2 (`brightness`). Vu chez Tof (0.1.0) : mcs faux = fermé ;
   « battery » déclaré 0-500 mais envoyé en POURCENTS (capteur Sonoff : 100 affiché 20 % en 0.1.0) → ramené à 100
-  seulement au-delà de 100. Reste à voir : fumée scale 1.
+  seulement au-delà de 100. Pile toujours lue BRUTE (sans scale) : détecteur de fumée de Tof déclaré en scale 1,
+  pile neuve = 100 → affiché 10 % pour toujours (0.2.1).
 - `backend/store.py` : copie PRIVÉE du devices.json (~/.config/euryclee, 0600, dossier 0700, écriture sûre),
   `snapshot.json` posé à côté = adresses des Wi-Fi, `addresses.json` (trouvées sur le réseau), `StateCache`
   (~/.cache/euryclee/state.json : dernier état connu — un capteur sur pile ne répond qu'à ses événements).

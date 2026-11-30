@@ -199,13 +199,15 @@ class Device:
         middle, high) donne 10 / 50 / 100."""
         d = self.battery_dp()
         if d is not None and d.id in state:
-            real = d.real(state[d.id])
-            if real is None:
+            raw = state[d.id]
+            if isinstance(raw, bool) or not isinstance(raw, (int, float)):
                 return None
-            # Beaucoup d'appareils Zigbee déclarent un maximum de 500 mais envoient des POURCENTS (vu chez Tof :
-            # capteur Sonoff neuf = 100, affiché 20 %). Ramené à 100 seulement si la valeur dépasse 100.
-            top = d.real(d.max) or 100
-            pct = real * 100 / top if real > 100 and top > 100 else real
+            # Valeur BRUTE, sans le « scale » : vu chez Tof, détecteur de fumée déclaré en scale 1 mais qui envoie
+            # 100 pour une pile neuve (affiché 10 % pour toujours). Beaucoup d'appareils Zigbee déclarent aussi un
+            # maximum de 500 mais envoient des POURCENTS (capteur Sonoff neuf = 100, affiché 20 %) : ramené à 100
+            # seulement si la valeur dépasse 100.
+            top = d.max or 100
+            pct = raw * 100 / top if raw > 100 and top > 100 else raw
             return int(max(0, min(100, round(pct))))
         s = self.dp_of("battery_state")
         if s is not None and state.get(s.id) in ("low", "middle", "high"):
