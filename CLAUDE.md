@@ -83,7 +83,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   maison = premier home de l'uid (uid lu sur apiDeviceID, comme tinytuya) ; scènes /v1.1 puis repli /v1.0. Essai
   « IoT Core » expiré : d'après le MESSAGE de Tuya (« expire ») seulement — vu chez Tof : essai en service jusqu'en
   2027 mais un code 2884xxxx pris pour « expiré » ; ces codes = tout refus d'autorisation → page « Les scènes ne
-  sont pas autorisées pour votre projet » (Service API → Go to Authorize → Smart Home Scene Linkage), réponse brute
+  sont pas autorisées pour votre projet » (Service API → Go to Authorize → « Smart Home Basic Service », souscrit d'abord en « Free Trial » : console de Tof, le service « Scene Linkage » n'y existe plus), réponse brute
   de Tuya (message + code) affichée sous l'explication. Tuya ne donne PAS la
   fin de l'essai par l'API : date notée par Tof (réglage `trial_end`), rappelée en tête de l'onglet (orange à 14
   jours, rouge passée). Tout dans un fil, la plus récente lecture gagne. Points d'entrée NON vérifiés sur un vrai

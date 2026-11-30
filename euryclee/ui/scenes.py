@@ -155,7 +155,8 @@ class ScenesPage(Gtk.ScrolledWindow):
         elif isinstance(err, cl.CloudError) and err.denied:
             self._show_status(tr("Les scènes ne sont pas autorisées pour votre projet"),
                               tr("Sur iot.tuya.com, dans votre projet : onglet « Service API », bouton « Go to "
-                                 "Authorize », ajoutez « Smart Home Scene Linkage », puis réessayez.") + detail,
+                                 "Authorize », ajoutez « Smart Home Basic Service » (d'abord « Free Trial » s'il est "
+                                 "grisé), puis réessayez.") + detail,
                               tr("Ouvrir iot.tuya.com"), lambda: open_iot(self))
         elif isinstance(err, cl.CloudError) and err.code == "network":
             self._show_status(tr("Cloud de Tuya injoignable"),

@@ -424,11 +424,11 @@ msgid_plural "Essai de l'API cloud jusqu'au {date} (encore {n} jours)"
 msgstr[0] "Cloud API trial until {date} ({n} day left)"
 msgstr[1] "Cloud API trial until {date} ({n} days left)"
 
-#: euryclee/ui/scenes.py:259
+#: euryclee/ui/scenes.py:262
 msgid "essai expiré"
 msgstr "trial expired"
 
-#: euryclee/ui/scenes.py:263
+#: euryclee/ui/scenes.py:266
 msgid "pas de réseau"
 msgstr "no network"
 
@@ -464,31 +464,31 @@ msgstr "Import the tinytuya.json written by “python3 -m tinytuya wizard” (ne
 msgid "Importer le tinytuya.json…"
 msgstr "Import tinytuya.json…"
 
-#: euryclee/ui/scenes.py:149
+#: euryclee/ui/scenes.py:151
 msgid "L'essai de l'API cloud a expiré"
 msgstr "The cloud API trial has expired"
 
-#: euryclee/ui/scenes.py:152 euryclee/ui/scenes.py:157
+#: euryclee/ui/scenes.py:154 euryclee/ui/scenes.py:160
 msgid "Ouvrir iot.tuya.com"
 msgstr "Open iot.tuya.com"
 
-#: euryclee/ui/scenes.py:181
+#: euryclee/ui/scenes.py:184
 msgid "Par le cloud de Tuya · date de fin de l'essai : Préférences → Appareils"
 msgstr "Through the Tuya cloud · end of the trial: Preferences → Devices"
 
-#: euryclee/ui/scenes.py:216
+#: euryclee/ui/scenes.py:219
 msgid "Aucune scène"
 msgstr "No scenes"
 
-#: euryclee/ui/scenes.py:216
+#: euryclee/ui/scenes.py:219
 msgid "Créez vos scènes et automatisations dans l'appli Smart Life ; elles apparaîtront ici."
 msgstr "Create your scenes and automations in the Smart Life app; they will show up here."
 
-#: euryclee/ui/scenes.py:217
+#: euryclee/ui/scenes.py:220
 msgid "Relire"
 msgstr "Read again"
 
-#: euryclee/ui/scenes.py:261
+#: euryclee/ui/scenes.py:264
 msgid "non autorisé"
 msgstr "not authorized"
 
@@ -500,15 +500,15 @@ msgstr "Cloud API trial ended on {date}"
 msgid "Lecture des scènes sur le cloud de Tuya…"
 msgstr "Reading scenes from the Tuya cloud…"
 
-#: euryclee/ui/scenes.py:150
+#: euryclee/ui/scenes.py:152
 msgid "Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local."
 msgstr "Tuya asks you to extend the free “IoT Core” trial of your project, on iot.tuya.com. The rest of Euryclée works without it: it is all local."
 
-#: euryclee/ui/scenes.py:154
+#: euryclee/ui/scenes.py:156
 msgid "Les scènes ne sont pas autorisées pour votre projet"
 msgstr "Scenes are not authorized for your project"
 
-#: euryclee/ui/scenes.py:197
+#: euryclee/ui/scenes.py:200
 msgid "Lancer"
 msgstr "Run"
 
@@ -516,51 +516,51 @@ msgstr "Run"
 msgid "Réponse de Tuya : {msg} (code {code})"
 msgstr "Tuya's answer: {msg} (code {code})"
 
-#: euryclee/ui/scenes.py:155
-msgid "Sur iot.tuya.com, dans votre projet : onglet « Service API », bouton « Go to Authorize », ajoutez « Smart Home Scene Linkage », puis réessayez."
-msgstr "On iot.tuya.com, in your project: “Service API” tab, “Go to Authorize” button, add “Smart Home Scene Linkage”, then try again."
+#: euryclee/ui/scenes.py:157
+msgid "Sur iot.tuya.com, dans votre projet : onglet « Service API », bouton « Go to Authorize », ajoutez « Smart Home Basic Service » (d'abord « Free Trial » s'il est grisé), puis réessayez."
+msgstr "On iot.tuya.com, in your project: “Service API” tab, “Go to Authorize” button, add “Smart Home Basic Service” (first “Free Trial” if it is greyed out), then try again."
 
-#: euryclee/ui/scenes.py:159
+#: euryclee/ui/scenes.py:162
 msgid "Cloud de Tuya injoignable"
 msgstr "Tuya cloud unreachable"
 
-#: euryclee/ui/scenes.py:160
+#: euryclee/ui/scenes.py:163
 msgid "Pas de connexion à Internet, ou serveurs de Tuya indisponibles."
 msgstr "No Internet connection, or Tuya's servers are down."
 
-#: euryclee/ui/scenes.py:161 euryclee/ui/scenes.py:166
+#: euryclee/ui/scenes.py:164 euryclee/ui/scenes.py:169
 msgid "Réessayer"
 msgstr "Try again"
 
-#: euryclee/ui/scenes.py:165
+#: euryclee/ui/scenes.py:168
 msgid "Le cloud de Tuya refuse la demande"
 msgstr "The Tuya cloud refuses the request"
 
-#: euryclee/ui/scenes.py:214
+#: euryclee/ui/scenes.py:217
 msgid "{n} automatisation"
 msgid_plural "{n} automatisations"
 msgstr[0] "{n} automation"
 msgstr[1] "{n} automations"
 
-#: euryclee/ui/scenes.py:213
+#: euryclee/ui/scenes.py:216
 msgid "{n} scène"
 msgid_plural "{n} scènes"
 msgstr[0] "{n} scene"
 msgstr[1] "{n} scenes"
 
-#: euryclee/ui/scenes.py:231 euryclee/ui/scenes.py:249
+#: euryclee/ui/scenes.py:234 euryclee/ui/scenes.py:252
 msgid "« {name} » : échec ({error})"
 msgstr "“{name}”: failed ({error})"
 
-#: euryclee/ui/scenes.py:233
+#: euryclee/ui/scenes.py:236
 msgid "« {name} » lancée"
 msgstr "“{name}” started"
 
-#: euryclee/ui/scenes.py:252
+#: euryclee/ui/scenes.py:255
 msgid "« {name} » activée"
 msgstr "“{name}” turned on"
 
-#: euryclee/ui/scenes.py:252
+#: euryclee/ui/scenes.py:255
 msgid "« {name} » coupée"
 msgstr "“{name}” turned off"
 
