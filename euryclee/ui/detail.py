@@ -115,7 +115,7 @@ class DetailWindow(DialogWindow):
 
         head = Adw.PreferencesGroup()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_bottom=6)
-        bubble = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device"), pixel_size=88,
+        bubble = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device"), pixel_size=120,
                            css_classes=["eu-art"], halign=Gtk.Align.CENTER)
         self.bubble = bubble
         box.append(bubble)

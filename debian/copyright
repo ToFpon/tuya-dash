@@ -33,11 +33,11 @@ License: Expat
 Files: data/icons/hicolor/scalable/apps/euryclee-light.svg
  data/icons/hicolor/scalable/apps/euryclee-plug.svg
  data/icons/hicolor/scalable/apps/euryclee-gateway.svg
-Copyright: “Smart Home Icons” v2, Figma Community
- (https://www.figma.com/file/BNZukZKKcL5M4Xqbi0Awhl/Smart-Home-Icons)
-License: CC-BY-4.0
- Free Figma Community files are published under the Creative Commons
- Attribution 4.0 International license: https://creativecommons.org/licenses/by/4.0/
+Copyright: Darkwing, “Smart Home Icons” v2 (https://ui8.net/darkwing)
+License: UI8-free
+ Free resource published on UI8 (https://ui8.net/darkwing), used inside this
+ program under the UI8 license terms (https://ui8.net/licensing); not to be
+ redistributed as a separate icon set.
 
 Files: data/io.github.euryclee.Euryclee.metainfo.xml
 Copyright: 2026 Tof <nourpon@gmail.com>

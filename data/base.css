@@ -8,9 +8,9 @@ flowboxchild.eu-tile-slot {
 }
 
 .eu-tile {
-  padding: 14px 14px 12px 14px;
-  min-height: 92px;
-  min-width: 170px;
+  padding: 16px 18px 14px 18px;
+  min-height: 150px;
+  min-width: 200px;
   transition: background-color 200ms ease-out;
 }
 
@@ -48,8 +48,12 @@ flowboxchild.eu-tile-slot:hover > .eu-tile {
   filter: grayscale(1);
 }
 
+.eu-tile .heading {
+  font-size: 1.1em;
+}
+
 .eu-big {
-  font-size: 1.45em;
+  font-size: 1.8em;
   font-weight: 800;
   font-feature-settings: "tnum";
 }

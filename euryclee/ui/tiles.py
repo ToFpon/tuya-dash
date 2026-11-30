@@ -16,6 +16,7 @@ from ..i18n import tr  # noqa: E402
 from . import texts  # noqa: E402
 from .common import shown  # noqa: E402
 
+TILE_ICON = 72                  # icônes couleur bien visibles (demande de Tof)
 MOODS = ("on", "off", "alarm", "warn", "idle", "offline", "unknown")
 
 
@@ -29,17 +30,17 @@ class Tile(Gtk.FlowBoxChild):
         self.card = card
         top = Gtk.Box(spacing=8)
         # icône couleur (style « Smart Home Icons ») ; éteinte ou sans nouvelles : grisée par base.css
-        self.icon = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device"), pixel_size=44,
+        self.icon = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device"), pixel_size=TILE_ICON,
                               css_classes=["eu-art"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         top.append(self.icon)
         top.append(Gtk.Box(hexpand=True))
-        self.big = Gtk.Label(css_classes=["eu-big"], valign=Gtk.Align.CENTER)
+        self.big = Gtk.Label(css_classes=["eu-big"], valign=Gtk.Align.START)
         top.append(self.big)
         self.switch = None
         self.outlets: list[Gtk.ToggleButton] = []
         outs = device.power_dps()
         if len(outs) == 1:
-            self.switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            self.switch = Gtk.Switch(valign=Gtk.Align.START)
             self.switch.set_tooltip_text(tr("Allumer ou éteindre"))
             self.switch.connect("notify::active", self._switched)
             top.append(self.switch)
