@@ -1,3 +1,12 @@
+euryclee (0.1.1~noble1) noble; urgency=medium
+
+  * Icônes en couleur sur des tuiles plus grandes, dans le style du jeu
+    « Smart Home Icons » de Darkwing ; appareils éteints grisés.
+  * Piles envoyées en pourcents : plus divisées par cinq.
+  * La première notification (pile faible) ne plante plus.
+
+ -- Tof <nourpon@gmail.com>  Mon, 30 Nov 2026 04:56:09 +0000
+
 euryclee (0.1.0~noble1) noble; urgency=medium
 
   * Première version : tableau de bord local des appareils Tuya et Smart

@@ -111,7 +111,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 
 ## Feuille de route
 
-1. FAIT (0.1.0, à essayer chez Tof) : import du devices.json, connexions locales, six onglets, tuiles, détails,
+1. FAIT et publié en 0.1.0 puis 0.1.1 (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
    ABANDONNÉ (choix de Tof) : les seuils de charge du portable dans Euryclée — son service « Lola » (systemd
