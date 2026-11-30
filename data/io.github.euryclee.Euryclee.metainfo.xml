@@ -67,6 +67,15 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-11-30">
+      <description>
+        <ul>
+          <li>Device settings in the details window: indicator light, state after a power cut, child lock</li>
+          <li>Hidden tiles shown by “Show hidden tiles” are dimmed and marked</li>
+          <li>Lamp remotes: on / off, brightness, white and mode presses are shown</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-30">
       <description>
         <ul>

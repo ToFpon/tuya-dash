@@ -1,3 +1,13 @@
+euryclee (0.2.1~noble1) noble; urgency=medium
+
+  * Détails : réglages enregistrés dans l'appareil (voyant, état après une
+    coupure de courant, verrouillage enfant).
+  * Tuiles masquées affichées quand même : estompées et signalées.
+  * Télécommandes de lampes : allumer, éteindre, luminosité, blanc et
+    mode comptent comme des appuis.
+
+ -- Tof <nourpon@gmail.com>  Mon, 30 Nov 2026 18:23:25 +0000
+
 euryclee (0.2.0~noble1) noble; urgency=medium
 
   * Onglet Scènes en option (coupé par défaut, seule partie qui passe par
