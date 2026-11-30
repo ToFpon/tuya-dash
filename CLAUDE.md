@@ -80,7 +80,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Clés = tinytuya.json du wizard (apiKey, apiSecret, apiRegion ; apiDeviceID souvent VIDE chez Tof → uid lu sur un
   appareil du devices.json, passerelle d'abord), importé avec le devices.json s'il est à
   côté, ou par Préférences → Appareils → API cloud ; copie privée cloud.json (0600). Jeton renouvelé une fois (1010) ;
-  maison = premier home de l'uid (uid lu sur apiDeviceID, comme tinytuya) ; scènes /v1.1 puis repli /v1.0. Essai
+  TOUTES les maisons de l'uid (vu chez Tof : liste vide avec la première seule ; `Scene.home` pour lancer / activer), diagnostic `trace` (maisons, réponses) affiché sous « Aucune scène » ; scènes /v1.1 puis repli /v1.0. Essai
   « IoT Core » expiré : d'après le MESSAGE de Tuya (« expire ») seulement — vu chez Tof : essai en service jusqu'en
   2027 mais un code 2884xxxx pris pour « expiré » ; ces codes = tout refus d'autorisation → page « Les scènes ne
   sont pas autorisées pour votre projet » (vu chez Tof : « Smart Home Basic Service » ne contient PAS les scènes — sa liste d'API n'a que maisons, pièces, appareils ; doc Tuya : API « Scene Automation » dans le groupe « Smart Home Scene Linkage (Legacy) », scènes et automatisations en /v1.1, trigger / enable / disable en /v1.0 ; à chercher dans Cloud → Cloud Services), réponse brute

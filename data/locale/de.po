@@ -424,11 +424,11 @@ msgid_plural "Essai de l'API cloud jusqu'au {date} (encore {n} jours)"
 msgstr[0] "Testphase der Cloud-API bis {date} (noch {n} Tag)"
 msgstr[1] "Testphase der Cloud-API bis {date} (noch {n} Tage)"
 
-#: euryclee/ui/scenes.py:269
+#: euryclee/ui/scenes.py:272
 msgid "essai expiré"
 msgstr "Testphase abgelaufen"
 
-#: euryclee/ui/scenes.py:273
+#: euryclee/ui/scenes.py:276
 msgid "pas de réseau"
 msgstr "kein Netz"
 
@@ -480,19 +480,15 @@ msgstr "iot.tuya.com öffnen"
 msgid "Par le cloud de Tuya · date de fin de l'essai : Préférences → Appareils"
 msgstr "Über die Tuya-Cloud · Ende der Testphase: Einstellungen → Geräte"
 
-#: euryclee/ui/scenes.py:226
+#: euryclee/ui/scenes.py:227
 msgid "Aucune scène"
 msgstr "Keine Szenen"
 
-#: euryclee/ui/scenes.py:226
-msgid "Créez vos scènes et automatisations dans l'appli Smart Life ; elles apparaîtront ici."
-msgstr "Erstellen Sie Ihre Szenen und Automationen in der Smart-Life-App; sie erscheinen dann hier."
-
-#: euryclee/ui/scenes.py:227
+#: euryclee/ui/scenes.py:230
 msgid "Relire"
 msgstr "Neu lesen"
 
-#: euryclee/ui/scenes.py:271
+#: euryclee/ui/scenes.py:274
 msgid "non autorisé"
 msgstr "nicht freigegeben"
 
@@ -515,6 +511,10 @@ msgstr "Szenen sind für Ihr Projekt nicht freigegeben"
 #: euryclee/ui/scenes.py:207
 msgid "Lancer"
 msgstr "Ausführen"
+
+#: euryclee/ui/scenes.py:227
+msgid "Créez vos scènes et automatisations dans l'appli Smart Life ; elles apparaîtront ici."
+msgstr "Erstellen Sie Ihre Szenen und Automationen in der Smart-Life-App; sie erscheinen dann hier."
 
 #: euryclee/ui/scenes.py:153
 msgid "Réponse de Tuya : {msg} (code {code})"
@@ -548,21 +548,25 @@ msgid_plural "{n} scènes"
 msgstr[0] "{n} Szene"
 msgstr[1] "{n} Szenen"
 
-#: euryclee/ui/scenes.py:241 euryclee/ui/scenes.py:259
+#: euryclee/ui/scenes.py:244 euryclee/ui/scenes.py:262
 msgid "« {name} » : échec ({error})"
 msgstr "„{name}“: fehlgeschlagen ({error})"
 
-#: euryclee/ui/scenes.py:243
+#: euryclee/ui/scenes.py:246
 msgid "« {name} » lancée"
 msgstr "„{name}“ ausgeführt"
 
-#: euryclee/ui/scenes.py:262
+#: euryclee/ui/scenes.py:265
 msgid "« {name} » activée"
 msgstr "„{name}“ eingeschaltet"
 
-#: euryclee/ui/scenes.py:262
+#: euryclee/ui/scenes.py:265
 msgid "« {name} » coupée"
 msgstr "„{name}“ ausgeschaltet"
+
+#: euryclee/ui/scenes.py:229
+msgid "Ce que Tuya a répondu :"
+msgstr "Antwort von Tuya:"
 
 #: euryclee/ui/shortcuts.py:23
 msgid "Fenêtre"

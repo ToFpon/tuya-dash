@@ -29,9 +29,11 @@ class CloudTest(unittest.TestCase):
         autos = self.api.automations()
         self.assertEqual([(a.name, a.enabled) for a in autos],
                          [("Coucher du soleil", False), ("Porte ouverte → entrée", True)])
-        self.api.run_scene("s1")
+        self.assertEqual({x.home for x in scenes}, {"4242"})          # trouvées dans la 2e maison
+        self.assertTrue(any("9999" in t for t in self.api.trace))      # diagnostic : maisons et réponses
+        self.api.run_scene("s1", scenes[0].home)
         self.assertEqual(self.fake.triggered, ["s1"])
-        self.api.set_automation("a2", True)
+        self.api.set_automation("a2", True, "4242")
         self.assertTrue(dict((a.id, a.enabled) for a in self.api.automations())["a2"])
 
     def test_token_renewed_once(self):

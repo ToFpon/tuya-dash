@@ -85,6 +85,7 @@ class Scene:
     name: str
     enabled: bool = True
     automation: bool = False
+    home: str = ""                    # maison du compte (un compte Smart Life peut en avoir plusieurs)
 
 
 class TuyaCloud:
@@ -96,6 +97,8 @@ class TuyaCloud:
         self.token: Optional[str] = None
         self.uid: Optional[str] = None
         self.home: Optional[str] = None
+        self.homes_list: list[tuple[str, str]] = []      # (id, nom) de toutes les maisons du compte
+        self.trace: list[str] = []                       # diagnostic : « GET … → 3 éléments »
 
     # ------------------------------------------------ requêtes signées
     def _sign(self, method: str, path: str, body: str, t: str, with_token: bool) -> str:
@@ -172,8 +175,30 @@ class TuyaCloud:
         homes = self.call("GET", f"/v1.0/users/{self.uid}/homes") or []
         if not isinstance(homes, list) or not homes:
             raise CloudError("home", "no home")
-        self.home = str(homes[0].get("home_id") or homes[0].get("id"))
+        self.homes_list = [(str(h.get("home_id") or h.get("id")), str(h.get("name") or ""))
+                           for h in homes if isinstance(h, dict) and (h.get("home_id") or h.get("id"))]
+        self.trace = [f"homes → {', '.join(f'{i} « {n} »' for i, n in self.homes_list)}"]
+        self.home = self.homes_list[0][0]
         return self.home
+
+    def all_homes(self) -> list[str]:
+        """Toutes les maisons : les scènes de Tof pouvaient être dans une autre que la première (liste vide)."""
+        self.home_id()
+        return [h for h, _ in self.homes_list] or [self.home]
+
+    def _list(self, kind: str, home: str):
+        try:                                             # doc « Scene Automation » : v1.1 ; repli v1.0
+            path = f"/v1.1/homes/{home}/{kind}"
+            result = self.call("GET", path)
+        except CloudError as e:
+            if e.expired or e.code == "network":
+                raise
+            path = f"/v1.0/homes/{home}/{kind}"
+            result = self.call("GET", path)
+        items = self._items(result)
+        shape = type(result).__name__ if not isinstance(result, dict) else "dict{" + ",".join(sorted(result)) + "}"
+        self.trace.append(f"GET {path} → {len(items)} ({shape})")
+        return items
 
     @staticmethod
     def _items(result) -> list:
@@ -185,40 +210,30 @@ class TuyaCloud:
         return result if isinstance(result, list) else []
 
     def scenes(self) -> list[Scene]:
-        home = self.home_id()
-        try:
-            result = self.call("GET", f"/v1.1/homes/{home}/scenes")
-        except CloudError as e:
-            if e.expired or e.code == "network":
-                raise
-            result = self.call("GET", f"/v1.0/homes/{home}/scenes")
         out = []
-        for s in self._items(result):
-            if isinstance(s, dict):
-                sid = s.get("scene_id") or s.get("id")
-                if sid:
-                    out.append(Scene(str(sid), str(s.get("name") or sid), s.get("enabled", True) is not False))
+        for home in self.all_homes():
+            for s in self._list("scenes", home):
+                if isinstance(s, dict):
+                    sid = s.get("scene_id") or s.get("id")
+                    if sid:
+                        out.append(Scene(str(sid), str(s.get("name") or sid), s.get("enabled", True) is not False,
+                                         home=home))
         return sorted(out, key=lambda x: x.name.casefold())
 
     def automations(self) -> list[Scene]:
-        home = self.home_id()
         out = []
-        try:                                             # doc « Scene Automation » : v1.1 ; repli v1.0
-            result = self.call("GET", f"/v1.1/homes/{home}/automations")
-        except CloudError as e:
-            if e.expired or e.code == "network":
-                raise
-            result = self.call("GET", f"/v1.0/homes/{home}/automations")
-        for s in self._items(result):
-            if isinstance(s, dict):
-                sid = s.get("automation_id") or s.get("id")
-                if sid:
-                    out.append(Scene(str(sid), str(s.get("name") or sid), bool(s.get("enabled", True)), True))
+        for home in self.all_homes():
+            for s in self._list("automations", home):
+                if isinstance(s, dict):
+                    sid = s.get("automation_id") or s.get("id")
+                    if sid:
+                        out.append(Scene(str(sid), str(s.get("name") or sid), bool(s.get("enabled", True)), True,
+                                         home=home))
         return sorted(out, key=lambda x: x.name.casefold())
 
-    def run_scene(self, scene_id: str):
-        self.call("POST", f"/v1.0/homes/{self.home_id()}/scenes/{scene_id}/trigger", {})
+    def run_scene(self, scene_id: str, home: str = ""):
+        self.call("POST", f"/v1.0/homes/{home or self.home_id()}/scenes/{scene_id}/trigger", {})
 
-    def set_automation(self, automation_id: str, enabled: bool):
+    def set_automation(self, automation_id: str, enabled: bool, home: str = ""):
         action = "enable" if enabled else "disable"
-        self.call("PUT", f"/v1.0/homes/{self.home_id()}/automations/{automation_id}/actions/{action}", {})
+        self.call("PUT", f"/v1.0/homes/{home or self.home_id()}/automations/{automation_id}/actions/{action}", {})

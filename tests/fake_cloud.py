@@ -74,7 +74,11 @@ class FakeCloud:
                 if p == f"/v1.0/devices/{DEVICE}":
                     return self._answer({"success": True, "result": {"uid": UID, "id": DEVICE}})
                 if p == f"/v1.0/users/{UID}/homes":
-                    return self._answer({"success": True, "result": [{"home_id": int(HOME), "name": "Maison"}]})
+                    # vu chez Tof : liste vide → les scènes sont peut-être dans une AUTRE maison que la première
+                    return self._answer({"success": True, "result": [{"home_id": 9999, "name": "Vide"},
+                                                                     {"home_id": int(HOME), "name": "Maison"}]})
+                if p in ("/v1.1/homes/9999/scenes", "/v1.1/homes/9999/automations"):
+                    return self._answer({"success": True, "result": []})
                 if p == f"/v1.1/homes/{HOME}/scenes":
                     return self._answer({"success": True, "result": cloud.scenes})
                 if p == f"/v1.1/homes/{HOME}/automations":

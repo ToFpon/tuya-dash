@@ -223,8 +223,11 @@ class ScenesPage(Gtk.ScrolledWindow):
         self.summary.set_label(ntr("{n} scène", "{n} scènes", n).format(n=n) + " · "
                                + ntr("{n} automatisation", "{n} automatisations", m).format(n=m))
         if not n and not m:
+            trace = "\n".join(self.api.trace) if self.api is not None else ""
             self._show_status(tr("Aucune scène"), tr("Créez vos scènes et automatisations dans l'appli Smart Life ; "
-                                                     "elles apparaîtront ici."), tr("Relire"), self.load)
+                                                     "elles apparaîtront ici.")
+                              + ("\n\n" + tr("Ce que Tuya a répondu :") + "\n" + trace if trace else ""),
+                              tr("Relire"), self.load)
             return
         self.stack.set_visible_child_name("list")
 
@@ -241,7 +244,7 @@ class ScenesPage(Gtk.ScrolledWindow):
                 toast(self, tr("« {name} » : échec ({error})").format(name=shown(s.name), error=_short(err)))
             else:
                 toast(self, tr("« {name} » lancée").format(name=shown(s.name)))
-        run_bg(lambda: api.run_scene(s.id), done)
+        run_bg(lambda: api.run_scene(s.id, s.home), done)
 
     def _toggle(self, a: cl.Scene, row: Adw.SwitchRow):
         want = row.get_active()
@@ -260,7 +263,7 @@ class ScenesPage(Gtk.ScrolledWindow):
             else:
                 a.enabled = want
                 toast(self, (tr("« {name} » activée") if want else tr("« {name} » coupée")).format(name=shown(a.name)))
-        run_bg(lambda: api.set_automation(a.id, want), done)
+        run_bg(lambda: api.set_automation(a.id, want, a.home), done)
 
 
 def _short(err) -> str:
