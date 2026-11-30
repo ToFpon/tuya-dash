@@ -460,7 +460,14 @@ class MainWindow(Adw.ApplicationWindow):
             elif status == "badkey":
                 row.append(Gtk.Label(label=tr("Clé locale changée (appareil réappairé ?) : refaire le devices.json"),
                                      xalign=0, wrap=True, max_width_chars=40, css_classes=["warning", "caption"]))
-            self.link_list.append(row)
+            line = Gtk.Box(spacing=10)
+            icon = texts.GATEWAY_ICON if kids or r.is_gateway else texts.KIND_ICONS.get(r.kind, "euryclee-device")
+            art = Gtk.Image(icon_name=icon, pixel_size=36, css_classes=["eu-art"], valign=Gtk.Align.START)
+            if status != "online":
+                art.add_css_class("offline")
+            line.append(art)
+            line.append(row)
+            self.link_list.append(line)
 
     # ------------------------------------------------ commandes
     def tab_power(self, tab: str, on: bool):

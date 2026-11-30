@@ -21,12 +21,13 @@ TAB_INFO = {
 }
 TAB_ORDER = ["lights", "switches", "plugs", "sensors", "security", "buttons", "other"]
 
-KIND_ICONS = {
-    "light": "euryclee-light-symbolic", "switch": "euryclee-switch-symbolic", "plug": "euryclee-plug-symbolic",
-    "contact": "euryclee-sensor-symbolic", "climate": "euryclee-thermometer-symbolic",
-    "smoke": "euryclee-smoke-symbolic", "siren": "euryclee-siren-symbolic", "sos": "euryclee-remote-symbolic",
-    "button": "euryclee-button-symbolic", "motion": "euryclee-motion-symbolic", "other": "euryclee-device-symbolic",
+KIND_ICONS = {        # icônes couleur des tuiles et des détails (data/icons/hicolor/scalable/apps)
+    "light": "euryclee-light", "switch": "euryclee-switch", "plug": "euryclee-plug",
+    "contact": "euryclee-sensor", "climate": "euryclee-thermometer", "smoke": "euryclee-smoke",
+    "siren": "euryclee-siren", "sos": "euryclee-remote", "button": "euryclee-button", "motion": "euryclee-motion",
+    "other": "euryclee-device",
 }
+GATEWAY_ICON = "euryclee-gateway"
 
 EVENTS = {
     "single_click": lambda: tr("Appui simple"), "click": lambda: tr("Appui simple"),

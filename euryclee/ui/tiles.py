@@ -28,13 +28,10 @@ class Tile(Gtk.FlowBoxChild):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["card", "eu-tile"])
         self.card = card
         top = Gtk.Box(spacing=8)
-        bubble = Gtk.Box(css_classes=["eu-icon"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START,
-                         hexpand=False)
-        self.icon = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device-symbolic"),
-                              pixel_size=20, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER, hexpand=True)
-        bubble.append(self.icon)
-        bubble.set_hexpand(False)            # l'icône centrée (hexpand) ne doit pas étirer la bulle
-        top.append(bubble)
+        # icône couleur (style « Smart Home Icons ») ; éteinte ou sans nouvelles : grisée par base.css
+        self.icon = Gtk.Image(icon_name=texts.KIND_ICONS.get(device.kind, "euryclee-device"), pixel_size=44,
+                              css_classes=["eu-art"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
+        top.append(self.icon)
         top.append(Gtk.Box(hexpand=True))
         self.big = Gtk.Label(css_classes=["eu-big"], valign=Gtk.Align.CENTER)
         top.append(self.big)

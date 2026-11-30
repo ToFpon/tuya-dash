@@ -64,6 +64,13 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   bruts ; curseurs envoyés 250 ms après le dernier mouvement, jamais bousculés pendant qu'on les tient),
   `ui/notify.py` (repris de Sirène : sans .desktop installé, org.freedesktop.Notifications). ui_smoke n'intercepte
   que `Notifier.send` : l'import de notify.py (`from .. import APP_ID`) plantait chez Tof à la 1re alerte de pile.
+- Icônes COULEUR des tuiles, des détails et des connexions (`texts.KIND_ICONS`, `GATEWAY_ICON`,
+  data/icons/hicolor/scalable/apps/euryclee-*.svg ; demande de Tof) : jeu « Smart Home Icons » v2 (Figma, licence
+  à confirmer — CC BY 4.0 par défaut sur Figma Community : créditer l'auteur) : ampoule = Icon_electricity, prise =
+  Icon_sockets, passerelle = Icon_router ; les autres dessinées dans le même style (même double ombre `sh`,
+  dégradés) par un script (interrupteur, capteur d'ouverture, thermomètre, fumée, sirène, bouton, télécommande,
+  mouvement, appareil). Éteint / sans nouvelles : `filter: grayscale(1)` + opacité (base.css). Les onglets gardent
+  les icônes symboliques (`euryclee-*-symbolic`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
