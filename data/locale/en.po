@@ -244,7 +244,7 @@ msgstr "Gateway"
 msgid "Pile"
 msgstr "Battery"
 
-#: euryclee/ui/detail.py:162 euryclee/ui/window.py:537
+#: euryclee/ui/detail.py:162 euryclee/ui/window.py:540
 msgid "« {name} » n'est pas joignable"
 msgstr "“{name}” cannot be reached"
 
@@ -424,71 +424,75 @@ msgid_plural "Essai de l'API cloud jusqu'au {date} (encore {n} jours)"
 msgstr[0] "Cloud API trial until {date} ({n} day left)"
 msgstr[1] "Cloud API trial until {date} ({n} days left)"
 
-#: euryclee/ui/scenes.py:262
+#: euryclee/ui/scenes.py:269
 msgid "essai expiré"
 msgstr "trial expired"
 
-#: euryclee/ui/scenes.py:266
+#: euryclee/ui/scenes.py:273
 msgid "pas de réseau"
 msgstr "no network"
 
-#: euryclee/ui/scenes.py:93
+#: euryclee/ui/scenes.py:78 euryclee/ui/scenes.py:170 euryclee/ui/scenes.py:175
+msgid "Réessayer"
+msgstr "Try again"
+
+#: euryclee/ui/scenes.py:99
 msgid "Relire les scènes"
 msgstr "Read scenes again"
 
-#: euryclee/ui/scenes.py:97 euryclee/ui/window.py:375 euryclee/ui/window.py:378
+#: euryclee/ui/scenes.py:103 euryclee/ui/window.py:375 euryclee/ui/window.py:378
 msgid "Scènes"
 msgstr "Scenes"
 
-#: euryclee/ui/scenes.py:98
+#: euryclee/ui/scenes.py:104
 msgid "Les scènes « Appuyer pour exécuter » de Smart Life"
 msgstr "The “Tap-to-Run” scenes of Smart Life"
 
-#: euryclee/ui/scenes.py:100
+#: euryclee/ui/scenes.py:106
 msgid "Automatisations"
 msgstr "Automations"
 
-#: euryclee/ui/scenes.py:101
+#: euryclee/ui/scenes.py:107
 msgid "Activées, elles se déclenchent toutes seules, même PC éteint"
 msgstr "When on, they run by themselves, even with the computer off"
 
-#: euryclee/ui/scenes.py:124
+#: euryclee/ui/scenes.py:130
 msgid "Clés de l'API cloud manquantes"
 msgstr "Cloud API keys missing"
 
-#: euryclee/ui/scenes.py:125
+#: euryclee/ui/scenes.py:131
 msgid "Importez le tinytuya.json écrit par « python3 -m tinytuya wizard » (à côté du devices.json) : il contient les clés de votre projet iot.tuya.com."
 msgstr "Import the tinytuya.json written by “python3 -m tinytuya wizard” (next to devices.json): it holds the keys of your iot.tuya.com project."
 
-#: euryclee/ui/scenes.py:127
+#: euryclee/ui/scenes.py:133
 msgid "Importer le tinytuya.json…"
 msgstr "Import tinytuya.json…"
 
-#: euryclee/ui/scenes.py:151
+#: euryclee/ui/scenes.py:157
 msgid "L'essai de l'API cloud a expiré"
 msgstr "The cloud API trial has expired"
 
-#: euryclee/ui/scenes.py:154 euryclee/ui/scenes.py:160
+#: euryclee/ui/scenes.py:160 euryclee/ui/scenes.py:166
 msgid "Ouvrir iot.tuya.com"
 msgstr "Open iot.tuya.com"
 
-#: euryclee/ui/scenes.py:184
+#: euryclee/ui/scenes.py:191
 msgid "Par le cloud de Tuya · date de fin de l'essai : Préférences → Appareils"
 msgstr "Through the Tuya cloud · end of the trial: Preferences → Devices"
 
-#: euryclee/ui/scenes.py:219
+#: euryclee/ui/scenes.py:226
 msgid "Aucune scène"
 msgstr "No scenes"
 
-#: euryclee/ui/scenes.py:219
+#: euryclee/ui/scenes.py:226
 msgid "Créez vos scènes et automatisations dans l'appli Smart Life ; elles apparaîtront ici."
 msgstr "Create your scenes and automations in the Smart Life app; they will show up here."
 
-#: euryclee/ui/scenes.py:220
+#: euryclee/ui/scenes.py:227
 msgid "Relire"
 msgstr "Read again"
 
-#: euryclee/ui/scenes.py:264
+#: euryclee/ui/scenes.py:271
 msgid "non autorisé"
 msgstr "not authorized"
 
@@ -496,71 +500,67 @@ msgstr "not authorized"
 msgid "Essai de l'API cloud terminé le {date}"
 msgstr "Cloud API trial ended on {date}"
 
-#: euryclee/ui/scenes.py:81
+#: euryclee/ui/scenes.py:87
 msgid "Lecture des scènes sur le cloud de Tuya…"
 msgstr "Reading scenes from the Tuya cloud…"
 
-#: euryclee/ui/scenes.py:152
+#: euryclee/ui/scenes.py:158
 msgid "Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur iot.tuya.com. Le reste d'Euryclée marche sans : tout y est en local."
 msgstr "Tuya asks you to extend the free “IoT Core” trial of your project, on iot.tuya.com. The rest of Euryclée works without it: it is all local."
 
-#: euryclee/ui/scenes.py:156
+#: euryclee/ui/scenes.py:162
 msgid "Les scènes ne sont pas autorisées pour votre projet"
 msgstr "Scenes are not authorized for your project"
 
-#: euryclee/ui/scenes.py:200
+#: euryclee/ui/scenes.py:207
 msgid "Lancer"
 msgstr "Run"
 
-#: euryclee/ui/scenes.py:147
+#: euryclee/ui/scenes.py:153
 msgid "Réponse de Tuya : {msg} (code {code})"
 msgstr "Tuya's answer: {msg} (code {code})"
 
-#: euryclee/ui/scenes.py:157
-msgid "Sur iot.tuya.com, dans votre projet : onglet « Service API », bouton « Go to Authorize », ajoutez « Smart Home Basic Service » (d'abord « Free Trial » s'il est grisé), puis réessayez."
-msgstr "On iot.tuya.com, in your project: “Service API” tab, “Go to Authorize” button, add “Smart Home Basic Service” (first “Free Trial” if it is greyed out), then try again."
+#: euryclee/ui/scenes.py:163
+msgid "Sur iot.tuya.com, menu Cloud → Cloud Services : abonnez votre projet au service des scènes (« Smart Home Scene Linkage » ou « Scene Automation »), puis autorisez-le dans l'onglet « Service API » du projet."
+msgstr "On iot.tuya.com, Cloud → Cloud Services menu: subscribe your project to the scenes service (“Smart Home Scene Linkage” or “Scene Automation”), then authorize it in the project's “Service API” tab."
 
-#: euryclee/ui/scenes.py:162
+#: euryclee/ui/scenes.py:168
 msgid "Cloud de Tuya injoignable"
 msgstr "Tuya cloud unreachable"
 
-#: euryclee/ui/scenes.py:163
+#: euryclee/ui/scenes.py:169
 msgid "Pas de connexion à Internet, ou serveurs de Tuya indisponibles."
 msgstr "No Internet connection, or Tuya's servers are down."
 
-#: euryclee/ui/scenes.py:164 euryclee/ui/scenes.py:169
-msgid "Réessayer"
-msgstr "Try again"
-
-#: euryclee/ui/scenes.py:168
+#: euryclee/ui/scenes.py:174
 msgid "Le cloud de Tuya refuse la demande"
 msgstr "The Tuya cloud refuses the request"
 
-#: euryclee/ui/scenes.py:217
+#: euryclee/ui/scenes.py:224
 msgid "{n} automatisation"
 msgid_plural "{n} automatisations"
 msgstr[0] "{n} automation"
 msgstr[1] "{n} automations"
 
-#: euryclee/ui/scenes.py:216
+#: euryclee/ui/scenes.py:223
 msgid "{n} scène"
 msgid_plural "{n} scènes"
 msgstr[0] "{n} scene"
 msgstr[1] "{n} scenes"
 
-#: euryclee/ui/scenes.py:234 euryclee/ui/scenes.py:252
+#: euryclee/ui/scenes.py:241 euryclee/ui/scenes.py:259
 msgid "« {name} » : échec ({error})"
 msgstr "“{name}”: failed ({error})"
 
-#: euryclee/ui/scenes.py:236
+#: euryclee/ui/scenes.py:243
 msgid "« {name} » lancée"
 msgstr "“{name}” started"
 
-#: euryclee/ui/scenes.py:255
+#: euryclee/ui/scenes.py:262
 msgid "« {name} » activée"
 msgstr "“{name}” turned on"
 
-#: euryclee/ui/scenes.py:255
+#: euryclee/ui/scenes.py:262
 msgid "« {name} » coupée"
 msgstr "“{name}” turned off"
 
@@ -608,7 +608,7 @@ msgstr "Double press"
 msgid "Appui long"
 msgstr "Long press"
 
-#: euryclee/ui/texts.py:35 euryclee/ui/window.py:588
+#: euryclee/ui/texts.py:35 euryclee/ui/window.py:591
 msgid "SOS"
 msgstr "SOS"
 
@@ -898,7 +898,7 @@ msgstr "Local connections"
 msgid "Aucun appareil joignable"
 msgstr "No device can be reached"
 
-#: euryclee/ui/window.py:534
+#: euryclee/ui/window.py:537
 msgid "Appareils relus"
 msgstr "Devices read again"
 
@@ -936,11 +936,11 @@ msgstr "It must contain apiKey, apiSecret and apiRegion, like the one written by
 msgid "Connecté"
 msgstr "Connected"
 
-#: euryclee/ui/window.py:588
+#: euryclee/ui/window.py:591
 msgid "Fumée détectée"
 msgstr "Smoke detected"
 
-#: euryclee/ui/window.py:588
+#: euryclee/ui/window.py:591
 msgid "La sirène sonne"
 msgstr "The siren is sounding"
 
@@ -948,7 +948,7 @@ msgstr "The siren is sounding"
 msgid "Il doit contenir la liste des appareils avec leur clé locale."
 msgstr "It must contain the list of devices with their local key."
 
-#: euryclee/ui/window.py:594
+#: euryclee/ui/window.py:597
 msgid "Ouverture"
 msgstr "Opening"
 
@@ -964,7 +964,7 @@ msgstr "Alert!"
 msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les Préférences"
 msgstr "Switched on? Euryclée is waiting for it on the network; the address can be set in Preferences"
 
-#: euryclee/ui/window.py:598
+#: euryclee/ui/window.py:601
 msgid "Pile faible"
 msgstr "Low battery"
 
@@ -978,7 +978,7 @@ msgstr[1] "{n} open"
 msgid "Clé locale changée (appareil réappairé ?) : refaire le devices.json"
 msgstr "Local key changed (device re-paired?): make the devices.json again"
 
-#: euryclee/ui/window.py:594
+#: euryclee/ui/window.py:597
 msgid "{name} vient d'être ouverte"
 msgstr "{name} has just been opened"
 
@@ -992,6 +992,6 @@ msgstr[1] "{n} sensors"
 msgid "{ok} connexions sur {n}"
 msgstr "{ok} of {n} connections"
 
-#: euryclee/ui/window.py:599
+#: euryclee/ui/window.py:602
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"

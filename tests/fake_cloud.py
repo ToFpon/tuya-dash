@@ -77,7 +77,7 @@ class FakeCloud:
                     return self._answer({"success": True, "result": [{"home_id": int(HOME), "name": "Maison"}]})
                 if p == f"/v1.1/homes/{HOME}/scenes":
                     return self._answer({"success": True, "result": cloud.scenes})
-                if p == f"/v1.0/homes/{HOME}/automations":
+                if p == f"/v1.1/homes/{HOME}/automations":
                     return self._answer({"success": True, "result": cloud.automations})
                 if p.startswith(f"/v1.0/homes/{HOME}/scenes/") and p.endswith("/trigger") and method == "POST":
                     cloud.triggered.append(p.split("/")[-2])

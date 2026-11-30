@@ -6,13 +6,13 @@ Clés : le tinytuya.json écrit par `python3 -m tinytuya wizard` (apiKey, apiSec
 en privé à l'import. Signature des requêtes : celle de l'OpenAPI Tuya (HMAC-SHA256, algorithme de 2021, comme
 tinytuya), par urllib : pas de python3-requests. Sans GTK ; appelé depuis un fil.
 
-Points d'entrée (OpenAPI « Smart Home Scene Linkage ») :
+Points d'entrée (doc Tuya « Scene Automation », groupe « Smart Home Scene Linkage (Legacy) ») :
   GET  /v1.0/token?grant_type=1                         jeton
   GET  /v1.0/devices/{apiDeviceID}                       uid du compte (comme tinytuya)
   GET  /v1.0/users/{uid}/homes                           maisons
   GET  /v1.1/homes/{home}/scenes (repli /v1.0/…)         scènes
   POST /v1.0/homes/{home}/scenes/{id}/trigger            lancer
-  GET  /v1.0/homes/{home}/automations                    automatisations
+  GET  /v1.1/homes/{home}/automations (repli /v1.0/…)    automatisations
   PUT  /v1.0/homes/{home}/automations/{id}/actions/enable | disable
 """
 
@@ -203,7 +203,13 @@ class TuyaCloud:
     def automations(self) -> list[Scene]:
         home = self.home_id()
         out = []
-        for s in self._items(self.call("GET", f"/v1.0/homes/{home}/automations")):
+        try:                                             # doc « Scene Automation » : v1.1 ; repli v1.0
+            result = self.call("GET", f"/v1.1/homes/{home}/automations")
+        except CloudError as e:
+            if e.expired or e.code == "network":
+                raise
+            result = self.call("GET", f"/v1.0/homes/{home}/automations")
+        for s in self._items(result):
             if isinstance(s, dict):
                 sid = s.get("automation_id") or s.get("id")
                 if sid:
