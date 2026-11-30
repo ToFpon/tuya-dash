@@ -1,0 +1,76 @@
+"""Scènes et automatisations par l'OpenAPI Tuya, contre un faux serveur qui vérifie la signature."""
+
+import json
+import os
+import stat
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+from euryclee.backend import cloud as cl  # noqa: E402
+from fake_cloud import FakeCloud, tinytuya_json  # noqa: E402
+
+
+class CloudTest(unittest.TestCase):
+    def setUp(self):
+        self.fake = FakeCloud()
+        self.api = cl.TuyaCloud(cl.Credentials.from_tinytuya(tinytuya_json()), base=self.fake.base)
+
+    def tearDown(self):
+        self.fake.close()
+
+    def test_list_run_toggle(self):
+        scenes = self.api.scenes()
+        self.assertEqual([s.name for s in scenes], ["Soirée cinéma", "Tout éteindre"])
+        autos = self.api.automations()
+        self.assertEqual([(a.name, a.enabled) for a in autos],
+                         [("Coucher du soleil", False), ("Porte ouverte → entrée", True)])
+        self.api.run_scene("s1")
+        self.assertEqual(self.fake.triggered, ["s1"])
+        self.api.set_automation("a2", True)
+        self.assertTrue(dict((a.id, a.enabled) for a in self.api.automations())["a2"])
+
+    def test_token_renewed_once(self):
+        self.api.scenes()
+        self.fake.expire_token()                      # jeton de 2 h périmé
+        self.assertEqual(len(self.api.scenes()), 2)
+
+    def test_expired_trial(self):
+        self.fake.expired = True
+        with self.assertRaises(cl.CloudError) as cm:
+            self.api.scenes()
+        self.assertTrue(cm.exception.expired)
+
+    def test_bad_secret(self):
+        creds = cl.Credentials.from_tinytuya(dict(tinytuya_json(), apiSecret="faux"))
+        with self.assertRaises(cl.CloudError) as cm:
+            cl.TuyaCloud(creds, base=self.fake.base).scenes()
+        self.assertEqual(cm.exception.code, 1004)
+
+    def test_network_down(self):
+        base = self.fake.base
+        self.fake.close()
+        self.fake = FakeCloud()
+        with self.assertRaises(cl.CloudError) as cm:
+            cl.TuyaCloud(cl.Credentials.from_tinytuya(tinytuya_json()), base=base).scenes()
+        self.assertEqual(cm.exception.code, "network")
+
+    def test_credentials_imported_privately(self):
+        tmp = tempfile.mkdtemp()
+        os.environ["XDG_CONFIG_HOME"] = tmp
+        from euryclee.backend import store
+        src = os.path.join(tmp, "tinytuya.json")
+        with open(src, "w") as fh:
+            json.dump(dict(tinytuya_json(), apiKeyExtra="x"), fh)
+        store.import_cloud(src)
+        self.assertEqual(stat.S_IMODE(os.stat(store.cloud_path()).st_mode), 0o600)
+        self.assertEqual(store.cloud_credentials().key, tinytuya_json()["apiKey"])
+        self.assertIsNone(cl.Credentials.from_tinytuya({"apiKey": "x"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

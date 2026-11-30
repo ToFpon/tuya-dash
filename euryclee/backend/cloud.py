@@ -1,0 +1,191 @@
+"""Scènes et automatisations par le CLOUD de Tuya (seule exception au « tout en local », choix de Tof) : lister les
+scènes (« Appuyer pour exécuter ») et les lancer, lister les automatisations et les activer ou les couper. Rien
+d'autre ne passe par Internet ; sans réseau ou sans clés, le reste d'Euryclée ne change pas.
+
+Clés : le tinytuya.json écrit par `python3 -m tinytuya wizard` (apiKey, apiSecret, apiRegion, apiDeviceID), copié
+en privé à l'import. Signature des requêtes : celle de l'OpenAPI Tuya (HMAC-SHA256, algorithme de 2021, comme
+tinytuya), par urllib : pas de python3-requests. Sans GTK ; appelé depuis un fil.
+
+Points d'entrée (OpenAPI « Smart Home Scene Linkage ») :
+  GET  /v1.0/token?grant_type=1                         jeton
+  GET  /v1.0/devices/{apiDeviceID}                       uid du compte (comme tinytuya)
+  GET  /v1.0/users/{uid}/homes                           maisons
+  GET  /v1.1/homes/{home}/scenes (repli /v1.0/…)         scènes
+  POST /v1.0/homes/{home}/scenes/{id}/trigger            lancer
+  GET  /v1.0/homes/{home}/automations                    automatisations
+  PUT  /v1.0/homes/{home}/automations/{id}/actions/enable | disable
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from typing import Optional
+
+REGIONS = {
+    "cn": "openapi.tuyacn.com", "us": "openapi.tuyaus.com", "us-e": "openapi-ueaz.tuyaus.com",
+    "eu": "openapi.tuyaeu.com", "eu-w": "openapi-weaz.tuyaeu.com", "in": "openapi.tuyain.com",
+    "sg": "openapi-sg.iotbing.com",
+}
+TIMEOUT = 12
+EXPIRED_CODES = {28841002, 28841004, 28841101}       # abonnement « IoT Core » (essai) expiré
+TOKEN_CODES = {1010, 1011}                           # jeton expiré ou invalide
+
+
+class CloudError(Exception):
+    def __init__(self, code, msg: str = ""):
+        super().__init__(f"{code}: {msg}")
+        self.code = code
+        self.msg = msg
+
+    @property
+    def expired(self) -> bool:
+        return self.code in EXPIRED_CODES or "expired" in self.msg.lower() and "subscri" in self.msg.lower()
+
+
+@dataclass
+class Credentials:
+    key: str
+    secret: str
+    region: str
+    device_id: str
+
+    @classmethod
+    def from_tinytuya(cls, data) -> Optional["Credentials"]:
+        if not isinstance(data, dict):
+            return None
+        vals = [data.get(k) for k in ("apiKey", "apiSecret", "apiRegion", "apiDeviceID")]
+        if not all(isinstance(v, str) and v.strip() for v in vals):
+            return None
+        return cls(*(v.strip() for v in vals))
+
+
+@dataclass
+class Scene:
+    id: str
+    name: str
+    enabled: bool = True
+    automation: bool = False
+
+
+class TuyaCloud:
+    def __init__(self, creds: Credentials, base: Optional[str] = None):
+        self.creds = creds
+        host = REGIONS.get(creds.region.lower(), REGIONS["eu"])
+        self.base = base or f"https://{host}"            # tests : http://127.0.0.1:port
+        self.token: Optional[str] = None
+        self.uid: Optional[str] = None
+        self.home: Optional[str] = None
+
+    # ------------------------------------------------ requêtes signées
+    def _sign(self, method: str, path: str, body: str, t: str, with_token: bool) -> str:
+        payload = self.creds.key + (self.token if with_token and self.token else "") + t
+        payload += (method + "\n" + hashlib.sha256(body.encode()).hexdigest() + "\n" + "\n" + path)
+        return hmac.new(self.creds.secret.encode(), payload.encode(), hashlib.sha256).hexdigest().upper()
+
+    def _raw(self, method: str, path: str, post=None, with_token: bool = True):
+        body = json.dumps(post, separators=(",", ":")) if post is not None else ""
+        t = str(int(time.time() * 1000))
+        headers = {"client_id": self.creds.key, "t": t, "sign_method": "HMAC-SHA256",
+                   "sign": self._sign(method, path, body, t, with_token)}
+        if with_token and self.token:
+            headers["access_token"] = self.token
+        if post is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(self.base + path, data=body.encode() if post is not None else None,
+                                     headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                raw = resp.read(4 * 1024 * 1024)
+        except urllib.error.HTTPError as e:
+            raw = e.read(65536)
+        except (urllib.error.URLError, OSError) as e:
+            raise CloudError("network", str(getattr(e, "reason", e))) from None
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise CloudError("response", raw[:200].decode("utf-8", "replace")) from None
+        if not isinstance(data, dict):
+            raise CloudError("response", "not an object")
+        return data
+
+    def _token(self):
+        data = self._raw("GET", "/v1.0/token?grant_type=1", with_token=False)
+        if not data.get("success"):
+            raise CloudError(data.get("code", "token"), str(data.get("msg", "")))
+        self.token = (data.get("result") or {}).get("access_token")
+        if not self.token:
+            raise CloudError("token", "no access_token")
+
+    def call(self, method: str, path: str, post=None):
+        if self.token is None:
+            self._token()
+        data = self._raw(method, path, post)
+        if not data.get("success") and data.get("code") in TOKEN_CODES:
+            self._token()                               # jeton périmé (2 h) : un seul nouvel essai
+            data = self._raw(method, path, post)
+        if not data.get("success"):
+            raise CloudError(data.get("code", "error"), str(data.get("msg", "")))
+        return data.get("result")
+
+    # ------------------------------------------------ maison, scènes, automatisations
+    def home_id(self) -> str:
+        if self.home:
+            return self.home
+        if self.uid is None:
+            dev = self.call("GET", f"/v1.0/devices/{self.creds.device_id}") or {}
+            self.uid = dev.get("uid") if isinstance(dev, dict) else None
+            if not self.uid:
+                raise CloudError("uid", "no uid for apiDeviceID")
+        homes = self.call("GET", f"/v1.0/users/{self.uid}/homes") or []
+        if not isinstance(homes, list) or not homes:
+            raise CloudError("home", "no home")
+        self.home = str(homes[0].get("home_id") or homes[0].get("id"))
+        return self.home
+
+    @staticmethod
+    def _items(result) -> list:
+        if isinstance(result, dict):
+            for key in ("list", "scenes", "automations", "data"):
+                if isinstance(result.get(key), list):
+                    return result[key]
+            return []
+        return result if isinstance(result, list) else []
+
+    def scenes(self) -> list[Scene]:
+        home = self.home_id()
+        try:
+            result = self.call("GET", f"/v1.1/homes/{home}/scenes")
+        except CloudError as e:
+            if e.expired or e.code == "network":
+                raise
+            result = self.call("GET", f"/v1.0/homes/{home}/scenes")
+        out = []
+        for s in self._items(result):
+            if isinstance(s, dict):
+                sid = s.get("scene_id") or s.get("id")
+                if sid:
+                    out.append(Scene(str(sid), str(s.get("name") or sid), s.get("enabled", True) is not False))
+        return sorted(out, key=lambda x: x.name.casefold())
+
+    def automations(self) -> list[Scene]:
+        home = self.home_id()
+        out = []
+        for s in self._items(self.call("GET", f"/v1.0/homes/{home}/automations")):
+            if isinstance(s, dict):
+                sid = s.get("automation_id") or s.get("id")
+                if sid:
+                    out.append(Scene(str(sid), str(s.get("name") or sid), bool(s.get("enabled", True)), True))
+        return sorted(out, key=lambda x: x.name.casefold())
+
+    def run_scene(self, scene_id: str):
+        self.call("POST", f"/v1.0/homes/{self.home_id()}/scenes/{scene_id}/trigger", {})
+
+    def set_automation(self, automation_id: str, enabled: bool):
+        action = "enable" if enabled else "disable"
+        self.call("PUT", f"/v1.0/homes/{self.home_id()}/automations/{automation_id}/actions/{action}", {})

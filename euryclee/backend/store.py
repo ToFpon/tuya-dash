@@ -31,6 +31,10 @@ def addresses_path() -> str:
     return os.path.join(config_dir(), "addresses.json")
 
 
+def cloud_path() -> str:
+    return os.path.join(config_dir(), "cloud.json")
+
+
 def state_path() -> str:
     return os.path.join(cache_dir(), "state.json")
 
@@ -73,6 +77,13 @@ def import_devices(src: str) -> list[catalog.Device]:
         raise catalog.DevicesFileError(str(e)) from e
     devices = catalog.parse_devices(data)
     write_private(devices_path(), raw)
+    # clés de l'API cloud (scènes) : tinytuya.json écrit par le même wizard, s'il est à côté
+    tt = os.path.join(os.path.dirname(os.path.abspath(src)), "tinytuya.json")
+    if os.path.isfile(tt):
+        try:
+            import_cloud(tt)
+        except (OSError, ValueError):
+            pass
     snap = os.path.join(os.path.dirname(os.path.abspath(src)), "snapshot.json")
     if os.path.isfile(snap):
         try:
@@ -82,6 +93,22 @@ def import_devices(src: str) -> list[catalog.Device]:
         except (OSError, ValueError):
             pass
     return devices
+
+
+def import_cloud(src: str):
+    """Clés de l'API cloud de Tuya (tinytuya.json) : seules les quatre utiles sont gardées, en privé (0600)."""
+    from .cloud import Credentials
+    with open(src, encoding="utf-8") as fh:
+        creds = Credentials.from_tinytuya(json.load(fh))
+    if creds is None:
+        raise ValueError("not a tinytuya.json")
+    data = {"apiKey": creds.key, "apiSecret": creds.secret, "apiRegion": creds.region, "apiDeviceID": creds.device_id}
+    write_private(cloud_path(), json.dumps(data, indent=1).encode())
+
+
+def cloud_credentials():
+    from .cloud import Credentials
+    return Credentials.from_tinytuya(read_json(cloud_path()))
 
 
 def load() -> Optional[list[catalog.Device]]:
@@ -104,7 +131,7 @@ def load() -> Optional[list[catalog.Device]]:
 
 
 def forget_devices():
-    for p in (devices_path(), addresses_path(), state_path()):
+    for p in (devices_path(), addresses_path(), state_path(), cloud_path()):
         try:
             os.unlink(p)
         except OSError:

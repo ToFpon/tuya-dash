@@ -98,6 +98,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                     e.connect("apply", lambda e, d=d: self._address(d, e))
                     g.add(e)
                 page.add(g)
+            page.add(self._cloud())
             hid = Adw.PreferencesGroup(title=tr("Tuiles masquées"))
             show = Adw.SwitchRow(title=tr("Afficher les tuiles masquées"), active=settings["show_hidden"])
             show.connect("notify::active", lambda r, *_: settings.__setitem__("show_hidden", r.get_active()))
@@ -114,6 +115,50 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 hid.add(r)
             page.add(hid)
         return page
+
+    def _cloud(self) -> Adw.PreferencesGroup:
+        """Clés de l'API cloud (onglet Scènes) et fin de l'essai gratuit, que Tuya ne donne pas par l'API : notée
+        ici, rappelée en tête de l'onglet."""
+        from ..backend import store as st
+        from .scenes import open_iot, trial_text
+        g = Adw.PreferencesGroup(title=tr("API cloud (scènes)"),
+                                 description=tr("Seulement pour l'onglet Scènes, s'il est activé dans les "
+                                                "Fonctionnalités"))
+        creds = st.cloud_credentials()
+        keys = Adw.ActionRow(title=tr("Clés du projet iot.tuya.com"),
+                             subtitle=(tr("Importées · région {region}").format(region=creds.region) if creds
+                                       else tr("Pas encore importées (tinytuya.json)")))
+        b = Gtk.Button(label=tr("Importer…"), valign=Gtk.Align.CENTER)
+        b.connect("clicked", lambda *_: (self.close(), self.main.choose_cloud_file()))
+        keys.add_suffix(b)
+        g.add(keys)
+        end = Adw.EntryRow(title=tr("Fin de l'essai gratuit (AAAA-MM-JJ)"), show_apply_button=True)
+        end.set_text(settings["trial_end"])
+        info = Adw.ActionRow(title=tr("Renouveler l'essai sur iot.tuya.com"), activatable=True)
+        info.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        info.connect("activated", lambda *_: open_iot(self))
+
+        def show():
+            text, _mood = trial_text()
+            info.set_subtitle(text or tr("Tuya prévient par courriel avant la fin ; notez la date ci-dessus"))
+
+        def apply(e):
+            import datetime
+            text = e.get_text().strip()
+            try:
+                if text:
+                    datetime.date.fromisoformat(text)
+            except ValueError:
+                e.add_css_class("error")
+                return
+            e.remove_css_class("error")
+            settings["trial_end"] = text
+            show()
+        end.connect("apply", apply)
+        g.add(end)
+        g.add(info)
+        show()
+        return g
 
     def _address(self, d, entry):
         text = entry.get_text().strip()

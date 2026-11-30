@@ -15,7 +15,9 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   https://github.com/ToFpon/tuya-dash ~/tuya-dash`). Toujours donner les commandes complètes, `git pull` compris.
 - Cible : Zorin OS 18.1 (Ubuntu 24.04, GNOME 46, X11, GTK 4.14, libadwaita 1.5, Python 3.12). Pas d'API plus
   récente (pas d'Adw.Dialog, Adw.AlertDialog, Adw.ButtonRow, Adw.Spinner…). Paquets apt seulement.
-- TOUT EN LOCAL (exigence de Tof) : jamais le cloud de Tuya. tinytuya est EMBARQUÉ (`euryclee/vendor/tinytuya`,
+- TOUT EN LOCAL (exigence de Tof) : jamais le cloud de Tuya, SAUF l'onglet « Scènes » (fonctionnalité
+  `cloud_scenes`, coupée par défaut, exception voulue par Tof : lister / lancer les scènes, lister / activer / couper
+  les automatisations — PAS d'éditeur, Smart Life le fait). tinytuya est EMBARQUÉ (`euryclee/vendor/tinytuya`,
   1.21.2, MIT, pas de paquet dans Ubuntu 24.04 ; retirés : Contrib, scanner, wizard, cli — colorama / requests) ;
   seule dépendance : python3-cryptography. Ne pas le modifier (mise à jour = remplacer le dossier).
 - SECRETS : un devices.json contient les clés locales. Jamais dans le dépôt ni dans un test (sample.py = fausses
@@ -28,7 +30,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   `Adw.AboutWindow`). Thème : `data/base.css` ne fait que de la mise en page, couleurs du thème (@accent_bg_color,
   @error_bg_color, @warning_bg_color) ; seules exceptions : l'arc-en-ciel du curseur « Teinte » et le dégradé chaud
   → froid du curseur « Blanc » (ils montrent la couleur de la lampe), et les pastilles de couleur.
-- Fonctionnalités dans `euryclee/features.py` (discovery, alerts, door_alerts — coupée —, battery_alerts).
+- Fonctionnalités dans `euryclee/features.py` (discovery, alerts, door_alerts — coupée —, cloud_scenes — coupée —,
+  battery_alerts).
 - Toute fonction passée à `idle_add` / `timeout_add` renvoie False (sauf répétition voulue).
 
 ## Architecture
@@ -72,6 +75,17 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   mouvement, appareil). Éteint / sans nouvelles : `filter: grayscale(1)` + opacité (base.css).
   Tuiles agrandies (demande de Tof) : icône 96 px (`tiles.TILE_ICON`), tuile 196 × 170 au moins (+ marges : 4 par ligne vers 1100 px), détails 120 px. Les onglets gardent
   les icônes symboliques (`euryclee-*-symbolic`).
+- Scènes par le cloud (`backend/cloud.py`, `ui/scenes.py`) : client OpenAPI Tuya à nous (urllib, signature
+  HMAC-SHA256 de 2021 comme tinytuya ; son Cloud.py passe par requests et des URL https en dur : intestable).
+  Clés = tinytuya.json du wizard (apiKey, apiSecret, apiRegion, apiDeviceID), importé avec le devices.json s'il est à
+  côté, ou par Préférences → Appareils → API cloud ; copie privée cloud.json (0600). Jeton renouvelé une fois (1010) ;
+  maison = premier home de l'uid (uid lu sur apiDeviceID, comme tinytuya) ; scènes /v1.1 puis repli /v1.0. Essai
+  « IoT Core » expiré (codes 28841002 / 28841004 / 28841101) → page claire + lien iot.tuya.com. Tuya ne donne PAS la
+  fin de l'essai par l'API : date notée par Tof (réglage `trial_end`), rappelée en tête de l'onglet (orange à 14
+  jours, rouge passée). Tout dans un fil, la plus récente lecture gagne. Points d'entrée NON vérifiés sur un vrai
+  compte ici (pas de compte) : à confirmer chez Tof. Tests : `tests/fake_cloud.py` (vérifie la signature),
+  `test_cloud`, étape `scenes_cloud` d'ui_smoke ; `EURYCLEE_CLOUD` = adresse du faux serveur (démo, captures
+  `--scenes --tab=scenes [--trial=…]`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

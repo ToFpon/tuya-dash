@@ -2,7 +2,7 @@
 
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
-        [--prefs=general|devices|features] [--links] [--delay=MS]
+        [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
 """
 
 import os
@@ -25,8 +25,10 @@ if "welcome" in opts:
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
 with open(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee", "settings.json"), "w") as _fh:
-    _fh.write('{"window_width": %d, "window_height": %d, "tab": "%s"}'
-              % (int(_size[0]), int(_size[1]), opts.get("tab", "lights")))
+    _fh.write('{"window_width": %d, "window_height": %d, "tab": "%s", "features": {"cloud_scenes": %s}, '
+              '"trial_end": "%s"}'
+              % (int(_size[0]), int(_size[1]), opts.get("tab", "lights"), "true" if "scenes" in opts else "false",
+                 opts.get("trial", "")))
 
 import gi  # noqa: E402
 

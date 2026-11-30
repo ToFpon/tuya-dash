@@ -36,6 +36,10 @@ FEATURES = [
     Feature("door_alerts", tr("Ouvertures"),
             tr("Une notification à chaque porte ou fenêtre ouverte"),
             "door-symbolic", default=False),
+    Feature("cloud_scenes", tr("Scènes et automatisations (cloud)"),
+            tr("Un onglet pour lancer vos scènes Smart Life et activer ou couper vos automatisations. Seule partie "
+               "d'Euryclée qui passe par Internet : elle utilise l'API cloud de Tuya et les clés du tinytuya.json"),
+            "euryclee-scenes-symbolic", default=False),
     Feature("battery_alerts", tr("Piles faibles"),
             tr("Une notification quand la pile d'un capteur ou d'une télécommande faiblit"),
             "battery-caution-symbolic"),

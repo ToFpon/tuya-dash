@@ -13,6 +13,9 @@ alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4
 - **Sensors**: doors and windows, temperature and humidity, smoke, siren, alarm remotes, buttons (last press).
 - **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
 - Rename devices and multi-gang switch buttons, hide tiles, search, light and dark themes.
+- **Optional Scenes tab** (off by default, the only part that uses the Internet): run your Smart Life scenes and
+  turn your automations on or off, through the Tuya cloud API, with the keys of the `tinytuya.json` made by the
+  same wizard.
 
 Website: https://tofmicro.pages-perso.free.fr/Euryclee/
 
@@ -68,6 +71,8 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
 - **Prises** : puissance en direct, tension, courant, consommation totale.
 - **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
 - **Alertes** : fumée, SOS, sirène, piles faibles, et (en option) chaque ouverture.
+- **Onglet Scènes, en option** (coupé par défaut, la seule partie qui passe par Internet) : lancer vos scènes Smart
+  Life, activer ou couper vos automatisations, par l'API cloud de Tuya (clés du `tinytuya.json`).
 
 Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
 iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.

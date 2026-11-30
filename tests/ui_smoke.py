@@ -273,6 +273,41 @@ def coupure(win):
 
 
 @step
+def scenes_cloud(win):
+    cloud = GW.cloud
+    check("scenes" not in [p.get_name() for p in win.views.get_pages()] if hasattr(win.views, "get_pages") else
+          win.scenes_page is None, "Scènes (cloud) : coupé par défaut")
+    features.set_enabled("cloud_scenes", True)
+    yield Wait(6, until=lambda: win.scenes_page is not None and win.scenes_page.stack.get_visible_child_name() == "list")
+    page = win.scenes_page
+    check(page is not None and page.stack.get_visible_child_name() == "list"
+          and [s.name for s in page.scenes] == ["Soirée cinéma", "Tout éteindre"], "onglet Scènes : scènes lues")
+    win.views.set_visible_child_name("scenes")
+    run = [w for w in _walk(page) if isinstance(w, Gtk.Button) and w.get_label() == uiw.tr("Lancer")]
+    run[0].emit("clicked")
+    yield Wait(4, until=lambda: cloud.triggered)
+    check(cloud.triggered == ["s1"], "« Lancer » : scène déclenchée sur le cloud")
+    rows = [w for w in _walk(page) if isinstance(w, Adw.SwitchRow)]
+    sunset = [r for r in rows if r.get_title() == "Coucher du soleil"][0]
+    sunset.set_active(True)
+    yield Wait(4, until=lambda: [a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"])
+    check([a for a in cloud.automations if a["automation_id"] == "a2"][0]["enabled"], "automatisation activée")
+    cloud.expired = True
+    page.load()
+    yield Wait(4, until=lambda: page.stack.get_visible_child_name() == "status")
+    check(page.stack.get_visible_child_name() == "status"
+          and "iot.tuya.com" in page.status_button.get_label(), "essai expiré : page avec le lien de renouvellement")
+    cloud.expired = False
+    settings["trial_end"] = "2000-01-01"
+    yield Wait(0.2)
+    check("error" in page.trial.get_css_classes(), "fin d'essai passée : signalée")
+    settings["trial_end"] = ""
+    features.set_enabled("cloud_scenes", False)
+    yield Wait(0.3)
+    check(win.scenes_page is None, "fonctionnalité coupée : onglet retiré")
+
+
+@step
 def preferences_et_fenetres(win):
     from euryclee.ui.preferences import PreferencesWindow
     p = PreferencesWindow(win)
@@ -366,6 +401,7 @@ app.connect("window-added", on_window)
 app.run([sys.argv[0]])
 GW.close()
 GW.wifi.close()
+GW.cloud.close()
 shutil.rmtree(TMP, ignore_errors=True)
 sys.stderr.flush()
 time.sleep(0.2)

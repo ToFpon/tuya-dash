@@ -152,6 +152,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_size_request(360, 400)
         self.home: Optional[Home] = None
         self.pages: dict[str, TabPage] = {}
+        self.scenes_page = None
         self.details: dict[str, Gtk.Window] = {}
         self.notifier = None
 
@@ -322,6 +323,7 @@ class MainWindow(Adw.ApplicationWindow):
         except catalog.DevicesFileError:
             devices = None
         if not devices:
+            self._sync_scenes()
             self.stack.set_visible_child_name("welcome")
             self.link_button.set_visible(False)
             self.search_button.set_visible(False)
@@ -358,10 +360,56 @@ class MainWindow(Adw.ApplicationWindow):
             sp = self.views.add_titled_with_icon(page, tab, texts.tab_title(tab), texts.tab_icon(tab))
             self.pages[tab] = page
             sp.set_needs_attention(False)
-        if current in self.pages:
+        self._sync_scenes()
+        if current in self.pages or (current == "scenes" and self.scenes_page is not None):
             self.views.set_visible_child_name(current)
         self._sync_attention()
         self._refilter()
+
+    def _sync_scenes(self):
+        """Onglet « Scènes » (cloud) : présent seulement fonctionnalité activée, toujours en dernier."""
+        want = features.enabled("cloud_scenes") and self.home is not None
+        if want and self.scenes_page is None:
+            from .scenes import ScenesPage
+            self.scenes_page = ScenesPage(self)
+            self.views.add_titled_with_icon(self.scenes_page, "scenes", tr("Scènes"), "euryclee-scenes-symbolic")
+        elif want:
+            self.views.remove(self.scenes_page)          # reposé en dernier (après une reconstruction des onglets)
+            self.views.add_titled_with_icon(self.scenes_page, "scenes", tr("Scènes"), "euryclee-scenes-symbolic")
+        elif self.scenes_page is not None:
+            self.views.remove(self.scenes_page)
+            self.scenes_page = None
+
+    def choose_cloud_file(self):
+        dialog = Gtk.FileDialog(title=tr("Fichier tinytuya.json (clés de l'API cloud)"))
+        f = Gtk.FileFilter()
+        f.set_name(tr("Fichiers JSON"))
+        f.add_pattern("*.json")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(f)
+        dialog.set_filters(filters)
+
+        def done(d, res):
+            try:
+                gfile = d.open_finish(res)
+            except GLib.Error:
+                return
+            if gfile is not None and gfile.get_path():
+                self.import_cloud_file(gfile.get_path())
+        dialog.open(self, None, done)
+
+    def import_cloud_file(self, path: str) -> bool:
+        try:
+            store.import_cloud(path)
+        except (OSError, ValueError):
+            alert(self, tr("Ce fichier n'est pas un tinytuya.json"),
+                  tr("Il doit contenir apiKey, apiSecret, apiRegion et apiDeviceID, comme celui écrit par "
+                     "« python3 -m tinytuya wizard »."))
+            return False
+        toast(self, tr("Clés de l'API cloud importées"))
+        if self.scenes_page is not None:
+            self.scenes_page.load()
+        return True
 
     def _tab_changed(self, *_):
         name = self.views.get_visible_child_name()
@@ -369,7 +417,7 @@ class MainWindow(Adw.ApplicationWindow):
             settings["tab"] = name
 
     def _goto_tab(self, index: int):
-        names = [t for t in texts.TAB_ORDER if t in self.pages]
+        names = [t for t in texts.TAB_ORDER if t in self.pages] + (["scenes"] if self.scenes_page else [])
         if 0 <= index < len(names):
             self.views.set_visible_child_name(names[index])
 
@@ -566,6 +614,9 @@ class MainWindow(Adw.ApplicationWindow):
             self.refresh_tiles()
         elif key == "features":
             self.home_discovery()
+            self._sync_scenes()
+        elif key == "trial_end" and self.scenes_page is not None:
+            self.scenes_page._sync_trial()
 
     def home_discovery(self):
         hub = self.home.hub if self.home else None

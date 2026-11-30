@@ -23,6 +23,7 @@ DEFAULTS: dict[str, Any] = {
     "hidden": [],                   # id des appareils masqués
     "show_hidden": False,
     "battery_low": 15,              # % sous lequel une pile est signalée
+    "trial_end": "",                # fin de l'essai de l'API cloud (AAAA-MM-JJ), notée par l'utilisateur
     "features": {},                 # fonctionnalités activées / désactivées (voir features.py)
 }
 

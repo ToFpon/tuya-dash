@@ -36,6 +36,19 @@ def make(home: str = ""):
     path = os.path.join(src, "devices.json")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(sample.devices(gw_ip="127.0.0.1", wifi_ip="127.0.0.2"), fh, ensure_ascii=False)
+    # faux cloud de Tuya (onglet Scènes) : tinytuya.json posé à côté, importé avec le devices.json
+    from fake_cloud import FakeCloud, tinytuya_json
+    gw.cloud = FakeCloud()
+    os.environ["EURYCLEE_CLOUD"] = gw.cloud.base
+    with open(os.path.join(src, "tinytuya.json"), "w", encoding="utf-8") as fh:
+        json.dump(tinytuya_json(), fh)
+    if os.environ.get("EURYCLEE_DEMO_EN"):
+        gw.cloud.scenes = [{"scene_id": "s1", "name": "Movie night", "enabled": True},
+                           {"scene_id": "s2", "name": "Good night", "enabled": True},
+                           {"scene_id": "s3", "name": "Coming home", "enabled": True}]
+        gw.cloud.automations = [{"automation_id": "a1", "name": "Front door opened → hall light", "enabled": True},
+                                {"automation_id": "a2", "name": "Sunset → TV strip", "enabled": False},
+                                {"automation_id": "a3", "name": "Smoke → siren", "enabled": True}]
     from euryclee.backend import store
     store.import_devices(path)
     # les capteurs endormis : dernier état connu, comme après une première journée
