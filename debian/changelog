@@ -1,3 +1,13 @@
+euryclee (0.2.2~noble1) noble; urgency=medium
+
+  * Détails : scènes et automatisations de Smart Life qui citent
+    l'appareil (déclencheur ou action), en clair, avec leur interrupteur
+    ou « Lancer » (onglet Scènes activé).
+  * Pile lue sans le facteur d'échelle (détecteur de fumée affiché 10 %
+    avec une pile neuve).
+
+ -- Tof <nourpon@gmail.com>  Mon, 30 Nov 2026 20:52:06 +0000
+
 euryclee (0.2.1~noble1) noble; urgency=medium
 
   * Détails : réglages enregistrés dans l'appareil (voyant, état après une

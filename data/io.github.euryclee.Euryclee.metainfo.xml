@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-11-30">
+      <description>
+        <ul>
+          <li>With the Scenes tab on, each device's details list the Smart Life scenes and automations that involve it, in plain words, with their switch or Run button</li>
+          <li>Battery level read correctly on devices that declare a scale (a smoke detector showed 10 % with a new battery)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-11-30">
       <description>
         <ul>
