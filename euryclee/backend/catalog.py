@@ -34,6 +34,8 @@ TEMP_CODES = ("temp_value_v2", "temp_value")
 COLOUR_CODES = ("colour_data_v2", "colour_data")
 BATTERY_CODES = ("battery_percentage", "battery", "va_battery", "residual_electricity")
 EVENT_CODES = re.compile(r"^(switch\d*_value|switch_mode\d*|scene_controller|sos|switch_controller)$")
+# télécommande de lampes (« Télécommande 2 » de Tof) : allumer / éteindre, luminosité, blanc, mode — pas des Enum
+CONTROLLER_CODES = ("switch_controller", "bright_controller", "temp_controller", "mode_controller")
 
 
 class DevicesFileError(ValueError):
@@ -188,7 +190,8 @@ class Device:
         return self.dp_of(*BATTERY_CODES)
 
     def event_dps(self) -> list[Dp]:
-        return [d for d in self.dps.values() if EVENT_CODES.match(d.code) and d.type == "Enum"]
+        return [d for d in self.dps.values() if (EVENT_CODES.match(d.code) and d.type == "Enum")
+                or (d.code in CONTROLLER_CODES and d.type in ("Boolean", "Integer", "Enum"))]
 
     # -------------------------------------------------- lecture des valeurs
     def battery(self, state: dict) -> Optional[int]:

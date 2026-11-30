@@ -83,7 +83,7 @@ msgstr "A notification when the battery of a sensor or remote runs low"
 msgid "Prise"
 msgstr "Plug"
 
-#: euryclee/ui/detail.py:473
+#: euryclee/ui/detail.py:476
 msgid "Hors ligne (la passerelle ne le voit plus)"
 msgstr "Offline (the gateway no longer sees it)"
 
@@ -91,8 +91,8 @@ msgstr "Offline (the gateway no longer sees it)"
 msgid "Éclairage"
 msgstr "Lighting"
 
-#: euryclee/ui/detail.py:173 euryclee/ui/detail.py:265 euryclee/ui/texts.py:140
-#: euryclee/ui/texts.py:119
+#: euryclee/ui/detail.py:173 euryclee/ui/detail.py:265 euryclee/ui/texts.py:154
+#: euryclee/ui/texts.py:133
 msgid "Allumée"
 msgstr "On"
 
@@ -100,7 +100,7 @@ msgstr "On"
 msgid "Luminosité"
 msgstr "Brightness"
 
-#: euryclee/ui/detail.py:202 euryclee/ui/detail.py:190
+#: euryclee/ui/detail.py:202 euryclee/ui/detail.py:190 euryclee/ui/texts.py:79
 msgid "Blanc"
 msgstr "White"
 
@@ -188,39 +188,45 @@ msgstr "Hide the tile"
 msgid "Elle reste joignable ; Préférences → Appareils pour la revoir"
 msgstr "It stays reachable; Preferences → Devices to show it again"
 
-#: euryclee/ui/detail.py:412
+#: euryclee/ui/detail.py:407
+msgid ""
+"Les tuiles masquées sont affichées en ce moment : Préférences → Appareils → "
+"« Afficher les tuiles masquées »"
+msgstr "Hidden tiles are currently shown: Preferences → Devices → “Show hidden tiles”"
+
+#: euryclee/ui/detail.py:415
 msgid "Informations"
 msgstr "Information"
 
-#: euryclee/ui/detail.py:413
+#: euryclee/ui/detail.py:416
 msgid "Modèle"
 msgstr "Model"
 
-#: euryclee/ui/detail.py:413
+#: euryclee/ui/detail.py:416
 msgid "Catégorie Tuya"
 msgstr "Tuya category"
 
-#: euryclee/ui/detail.py:414
+#: euryclee/ui/detail.py:417
 msgid "Identifiant"
 msgstr "ID"
 
-#: euryclee/ui/detail.py:422
+#: euryclee/ui/detail.py:425
 msgid "Connexion"
 msgstr "Connection"
 
-#: euryclee/ui/detail.py:425
+#: euryclee/ui/detail.py:428
 msgid "Dernières nouvelles"
 msgstr "Last heard from"
 
-#: euryclee/ui/detail.py:437
+#: euryclee/ui/detail.py:440
 msgid "Points de données"
 msgstr "Data points"
 
-#: euryclee/ui/detail.py:438
+#: euryclee/ui/detail.py:441
 msgid "Les valeurs brutes envoyées par l'appareil"
 msgstr "The raw values sent by the device"
 
-#: euryclee/ui/detail.py:476
+#: euryclee/ui/detail.py:479
 msgid "Aucune depuis l'import"
 msgstr "None since the import"
 
@@ -228,7 +234,7 @@ msgstr "None since the import"
 msgid "Lumière"
 msgstr "Light"
 
-#: euryclee/ui/detail.py:191 euryclee/ui/detail.py:216
+#: euryclee/ui/detail.py:191 euryclee/ui/detail.py:216 euryclee/ui/texts.py:79
 msgid "Couleur"
 msgstr "Colour"
 
@@ -280,11 +286,11 @@ msgstr "Child lock"
 msgid "Les touches de l'appareil ne répondent plus"
 msgstr "The device's own buttons no longer respond"
 
-#: euryclee/ui/detail.py:417
+#: euryclee/ui/detail.py:420
 msgid "Passerelle"
 msgstr "Gateway"
 
-#: euryclee/ui/detail.py:430
+#: euryclee/ui/detail.py:433
 msgid "Pile"
 msgstr "Battery"
 
@@ -304,7 +310,7 @@ msgstr "Follows the light"
 msgid "Repère dans le noir"
 msgstr "Night locator"
 
-#: euryclee/ui/detail.py:379 euryclee/ui/texts.py:130
+#: euryclee/ui/detail.py:379 euryclee/ui/texts.py:144
 msgid "Éteint"
 msgstr "Off"
 
@@ -715,12 +721,12 @@ msgstr "Long press"
 msgid "SOS"
 msgstr "SOS"
 
-#: euryclee/ui/texts.py:80
+#: euryclee/ui/texts.py:94
 msgid "à l'instant"
 msgstr "just now"
 
-#: euryclee/ui/texts.py:187 euryclee/ui/texts.py:114 euryclee/ui/texts.py:124
-#: euryclee/ui/texts.py:134
+#: euryclee/ui/texts.py:201 euryclee/ui/texts.py:128 euryclee/ui/texts.py:138
+#: euryclee/ui/texts.py:148
 msgid "Pas encore de nouvelles"
 msgstr "No news yet"
 
@@ -752,127 +758,161 @@ msgstr "Buttons"
 msgid "Autres"
 msgstr "Others"
 
-#: euryclee/ui/texts.py:88
+#: euryclee/ui/texts.py:69
+msgid "Allumer"
+msgstr "Turn on"
+
+#: euryclee/ui/texts.py:69
+msgid "Éteindre"
+msgstr "Turn off"
+
+#: euryclee/ui/texts.py:79
+msgid "Scène"
+msgstr "Scene"
+
+#: euryclee/ui/texts.py:79
+msgid "Musique"
+msgstr "Music"
+
+#: euryclee/ui/texts.py:102
 msgid "il y a {n} jour"
 msgid_plural "il y a {n} jours"
 msgstr[0] "{n} day ago"
 msgstr[1] "{n} days ago"
 
-#: euryclee/ui/texts.py:109 euryclee/ui/window.py:486
+#: euryclee/ui/texts.py:123 euryclee/ui/window.py:486
 msgid "Hors ligne"
 msgstr "Offline"
 
-#: euryclee/ui/texts.py:175
+#: euryclee/ui/texts.py:189
 msgid "Aucun appui depuis l'ouverture"
 msgstr "No press since opening"
 
-#: euryclee/ui/texts.py:71
+#: euryclee/ui/texts.py:80
+msgid "Mode {mode}"
+msgstr "Mode {mode}"
+
+#: euryclee/ui/texts.py:85
 msgid "Scène {n}"
 msgstr "Scene {n}"
 
-#: euryclee/ui/texts.py:83
+#: euryclee/ui/texts.py:97
 msgid "il y a {n} minute"
 msgid_plural "il y a {n} minutes"
 msgstr[0] "{n} minute ago"
 msgstr[1] "{n} minutes ago"
 
-#: euryclee/ui/texts.py:86
+#: euryclee/ui/texts.py:100
 msgid "il y a {n} heure"
 msgid_plural "il y a {n} heures"
 msgstr[0] "{n} hour ago"
 msgstr[1] "{n} hours ago"
 
-#: euryclee/ui/texts.py:116 euryclee/ui/texts.py:137
+#: euryclee/ui/texts.py:130 euryclee/ui/texts.py:151
 msgid "Éteinte"
 msgstr "Off"
 
-#: euryclee/ui/texts.py:142
+#: euryclee/ui/texts.py:156
 msgid " · pile {pct} %"
 msgstr " · battery {pct} %"
 
-#: euryclee/ui/texts.py:163
+#: euryclee/ui/texts.py:177
 msgid "Fumée détectée !"
 msgstr "Smoke detected!"
 
-#: euryclee/ui/texts.py:167
+#: euryclee/ui/texts.py:181
 msgid "Sonne !"
 msgstr "Sounding!"
 
-#: euryclee/ui/texts.py:168
+#: euryclee/ui/texts.py:182
 msgid "Silencieuse"
 msgstr "Silent"
 
-#: euryclee/ui/texts.py:192
+#: euryclee/ui/texts.py:206
 msgid "Connectée"
 msgstr "Connected"
 
-#: euryclee/ui/texts.py:192 euryclee/ui/window.py:481
+#: euryclee/ui/texts.py:206 euryclee/ui/window.py:481
 msgid "Connexion…"
 msgstr "Connecting…"
 
-#: euryclee/ui/texts.py:192
+#: euryclee/ui/texts.py:206
 msgid "Injoignable"
 msgstr "Unreachable"
 
-#: euryclee/ui/texts.py:193
+#: euryclee/ui/texts.py:207
 msgid "Adresse inconnue"
 msgstr "Unknown address"
 
-#: euryclee/ui/texts.py:193
+#: euryclee/ui/texts.py:207
 msgid "Clé ou version refusée"
 msgstr "Key or version refused"
 
-#: euryclee/ui/texts.py:128
+#: euryclee/ui/texts.py:77
+msgid "Luminosité {level}"
+msgstr "Brightness {level}"
+
+#: euryclee/ui/texts.py:77
+msgid "Blanc {level}"
+msgstr "White {level}"
+
+#: euryclee/ui/texts.py:142
 msgid "Tout est éteint"
 msgstr "All off"
 
-#: euryclee/ui/texts.py:147
+#: euryclee/ui/texts.py:161
 msgid "Ouverte"
 msgstr "Open"
 
-#: euryclee/ui/texts.py:147
+#: euryclee/ui/texts.py:161
 msgid "Fermée"
 msgstr "Closed"
 
-#: euryclee/ui/texts.py:163 euryclee/ui/window.py:141
+#: euryclee/ui/texts.py:177 euryclee/ui/window.py:141
 msgid "Rien à signaler"
 msgstr "All clear"
 
-#: euryclee/ui/texts.py:119
+#: euryclee/ui/texts.py:133
 msgid "Allumée · {pct} %"
 msgstr "On · {pct} %"
 
-#: euryclee/ui/texts.py:129
+#: euryclee/ui/texts.py:143
 msgid "{n} allumée sur {total}"
 msgid_plural "{n} allumées sur {total}"
 msgstr[0] "{n} of {total} on"
 msgstr[1] "{n} of {total} on"
 
-#: euryclee/ui/texts.py:139
+#: euryclee/ui/texts.py:153
 msgid "Allumée · {w} W"
 msgstr "On · {w} W"
 
-#: euryclee/ui/texts.py:174
+#: euryclee/ui/texts.py:188
 msgid "Pile {pct} %"
 msgstr "Battery {pct} %"
 
-#: euryclee/ui/texts.py:180 euryclee/ui/window.py:27
+#: euryclee/ui/texts.py:194 euryclee/ui/window.py:27
 msgid "Mouvement"
 msgstr "Motion"
 
-#: euryclee/ui/texts.py:180
+#: euryclee/ui/texts.py:194
 msgid "Calme"
 msgstr "Quiet"
 
-#: euryclee/ui/texts.py:186
+#: euryclee/ui/texts.py:200
 msgid "{n} valeur"
 msgid_plural "{n} valeurs"
 msgstr[0] "{n} value"
 msgstr[1] "{n} values"
 
-#: euryclee/ui/tiles.py:44
+#: euryclee/ui/tiles.py:45
 msgid "Allumer ou éteindre"
 msgstr "Turn on or off"
+
+#: euryclee/ui/tiles.py:58
+msgid ""
+"Tuile masquée, affichée parce que « Afficher les tuiles masquées » est "
+"activé (Préférences → Appareils)"
+msgstr "Hidden tile, shown because “Show hidden tiles” is on (Preferences → Devices)"
 
 #: euryclee/ui/window.py:184
 msgid "À propos d'Euryclée"

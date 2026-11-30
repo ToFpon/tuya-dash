@@ -258,6 +258,26 @@ class AlertTest(unittest.TestCase):
         self.assertNotIn(btn, home.events)
         self.assertFalse([a for a in got if a[0] == "alert"])
 
+    def test_lamp_remote_events(self):
+        """Télécommande de lampes (Télécommande 2 de Tof) : booléen et nombres comptent comme des appuis."""
+        remote = {"name": "Télécommande", "id": "remote0000000000000001", "key": "0123456789abcdef", "category": "ykq",
+                  "node_id": "c-remote", "parent": sample.GW, "sub": True,
+                  "mapping": {"1": {"code": "battery_percentage", "type": "Integer", "values": {"min": 0, "max": 100}},
+                              "2": {"code": "scene_controller", "type": "Enum", "values": {"range": ["scene_1"]}},
+                              "6": {"code": "switch_controller", "type": "Boolean", "values": {}},
+                              "8": {"code": "bright_controller", "type": "Integer",
+                                    "values": {"min": 10, "max": 1000}}}}
+        devs = catalog.parse_devices(sample.devices() + [remote])
+        d = next(x for x in devs if x.id == remote["id"])
+        self.assertEqual(sorted(x.code for x in d.event_dps()),
+                         ["bright_controller", "scene_controller", "switch_controller"])
+        home = Home(devs, store.StateCache(os.path.join(TMP, "r.json")))
+        home.handle("state", d.id, {"8": 505}, True)
+        self.assertEqual(home.events[d.id][:2], ("bright_controller", "505"))
+        from euryclee.ui import texts
+        self.assertIn("50 %", texts.event_text("505", "bright_controller", d.dp_of("bright_controller")))
+        self.assertEqual(texts.event_text("True", "switch_controller"), texts.tr("Allumer"))
+
     def test_cache_survives(self):
         path = os.path.join(TMP, "c.json")
         devs = catalog.parse_devices(sample.devices())

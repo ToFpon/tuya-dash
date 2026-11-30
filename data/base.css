@@ -97,3 +97,8 @@ button.eu-outlet:checked {
   background-color: @accent_bg_color;
   color: @accent_fg_color;
 }
+
+/* tuile masquée montrée (« Afficher les tuiles masquées ») */
+.eu-tile.eu-hidden {
+  opacity: 0.6;
+}

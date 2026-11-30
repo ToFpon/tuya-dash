@@ -97,6 +97,12 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   sous-titre de la ligne, la valeur était tronquée), voyant booléen (switch_backlight, Indicatorlight…), état après
   une coupure (`relay_status`), verrouillage enfant ; valeur inconnue montrée telle quelle. Projet cloud passé en
   « DP Instruction » (Tof) : le wizard relancé déclare davantage de DP (countdown_N, light_mode…).
+- Tuiles masquées (retour de Tof : « Masquer la tuile ne fonctionne pas » — sans doute « Afficher les tuiles
+  masquées » activé, rien ne le disait) : une tuile masquée montrée est estompée (`.eu-hidden`) avec l'icône
+  view-conceal et une infobulle ; dans les détails, la ligne « Masquer la tuile » le rappelle en sous-titre.
+- Télécommandes de lampes (« Télécommande 2 » de Tof : switch_controller booléen, bright_controller / temp_controller
+  nombres, mode_controller) : comptées comme appuis (`catalog.CONTROLLER_CODES`), textes « Allumer », « Luminosité
+  50 % », « Mode Couleur » (`texts.event_text(valeur, code, dp)`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

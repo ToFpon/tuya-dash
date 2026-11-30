@@ -338,7 +338,7 @@ class DetailWindow(DialogWindow):
         def upd(_dps):
             ev = self.home.events.get(self.device.id)
             if ev:
-                row.set_title(texts.event_text(ev[1]))
+                row.set_title(texts.event_text(ev[1], ev[0], self.device.dp_of(ev[0])))
                 row.set_subtitle(texts.ago(ev[2]))
         self.updaters.append(upd)
         return g
@@ -403,6 +403,9 @@ class DetailWindow(DialogWindow):
         hidden = Adw.SwitchRow(title=tr("Masquer la tuile"),
                                subtitle=tr("Elle reste joignable ; Préférences → Appareils pour la revoir"))
         hidden.set_active(d.id in settings["hidden"])
+        if settings["show_hidden"]:
+            hidden.set_subtitle(tr("Les tuiles masquées sont affichées en ce moment : Préférences → Appareils → "
+                                   "« Afficher les tuiles masquées »"))
         hidden.connect("notify::active", lambda r, *_: self.win.set_hidden(d, r.get_active()))
         g.add(hidden)
         return g

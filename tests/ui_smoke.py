@@ -273,6 +273,19 @@ def recherche_et_masquer(win):
     win.set_hidden(cellier, False)
     yield Wait(0.3)
     check(cellier.id in win.pages["sensors"].tiles, "tuile revenue")
+    # par l'interrupteur de la fenêtre de détails (retour de Tof : la tuile restait), sur un bouton
+    btn = win.home.by_id[sample.dev_id_of("c-btn-1")]
+    win.open_detail(btn)
+    yield Wait(0.4)
+    dw = win.details[btn.id]
+    row = next(w for w in _walk(dw) if isinstance(w, Adw.SwitchRow) and w.get_title() == uiw.tr("Masquer la tuile"))
+    row.set_active(True)
+    yield Wait(0.4)
+    check(all(btn.id not in p.tiles for p in win.pages.values()), "masquée depuis les détails")
+    row.set_active(False)
+    yield Wait(0.4)
+    check(any(btn.id in p.tiles for p in win.pages.values()), "réaffichée depuis les détails")
+    dw.close()
 
 
 @step

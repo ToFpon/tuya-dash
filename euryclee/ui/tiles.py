@@ -13,6 +13,7 @@ from gi.repository import Gtk  # noqa: E402
 
 from ..backend import catalog  # noqa: E402
 from ..i18n import tr  # noqa: E402
+from ..settings import settings  # noqa: E402
 from . import texts  # noqa: E402
 from .common import shown  # noqa: E402
 
@@ -45,8 +46,19 @@ class Tile(Gtk.FlowBoxChild):
             self.switch.connect("notify::active", self._switched)
             top.append(self.switch)
         card.append(top)
-        self.name = Gtk.Label(xalign=0, ellipsize=3, css_classes=["heading"], margin_top=6)
-        card.append(self.name)
+        self.name = Gtk.Label(xalign=0, ellipsize=3, css_classes=["heading"], hexpand=True)
+        name_row = Gtk.Box(spacing=6, margin_top=6)
+        name_row.append(self.name)
+        # tuile masquée, montrée parce que « Afficher les tuiles masquées » est activé : sinon rien ne disait
+        # pourquoi « Masquer la tuile » semblait sans effet (vu chez Tof)
+        self.hidden_mark = None
+        if device.id in settings["hidden"]:
+            card.add_css_class("eu-hidden")
+            self.hidden_mark = Gtk.Image(icon_name="view-conceal-symbolic", css_classes=["dim-label"],
+                                         tooltip_text=tr("Tuile masquée, affichée parce que « Afficher les tuiles "
+                                                         "masquées » est activé (Préférences → Appareils)"))
+            name_row.append(self.hidden_mark)
+        card.append(name_row)
         self.state = Gtk.Label(xalign=0, ellipsize=3, css_classes=["dim-label", "caption"])
         card.append(self.state)
         if len(outs) > 1:

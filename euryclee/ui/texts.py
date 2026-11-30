@@ -63,7 +63,21 @@ def outlet_name(d: catalog.Device, index: int) -> str:
     return tr("Touche {n}").format(n=index + 1)
 
 
-def event_text(value: str) -> str:
+def event_text(value: str, code: str = "", dp: Optional[catalog.Dp] = None) -> str:
+    """Texte d'un appui ; `code` / `dp` pour les télécommandes de lampes (valeurs booléennes ou nombres)."""
+    if code == "switch_controller":
+        return tr("Allumer") if value == "True" else tr("Éteindre")
+    if code in ("bright_controller", "temp_controller"):
+        try:
+            raw = int(value)
+        except ValueError:
+            raw = None
+        f = dp.fraction(raw) if dp is not None and raw is not None else None
+        level = f"{round(f * 100)} %" if f is not None else value
+        return (tr("Luminosité {level}") if code == "bright_controller" else tr("Blanc {level}")).format(level=level)
+    if code == "mode_controller":
+        modes = {"white": tr("Blanc"), "colour": tr("Couleur"), "scene": tr("Scène"), "music": tr("Musique")}
+        return tr("Mode {mode}").format(mode=modes.get(value, value))
     fn = EVENTS.get(value)
     if fn:
         return fn()
@@ -169,7 +183,7 @@ def status(d: catalog.Device, dps: dict, online: Optional[bool], last_event=None
     if kind in ("button", "sos"):
         if last_event:
             code, value, t = last_event
-            return f"{event_text(value)} · {ago(t)}", "idle"
+            return f"{event_text(value, code, d.dp_of(code))} · {ago(t)}", "idle"
         if battery is not None:
             return tr("Pile {pct} %").format(pct=battery), "idle"
         return tr("Aucun appui depuis l'ouverture"), "idle"
