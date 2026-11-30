@@ -40,10 +40,11 @@ TOKEN_CODES = {1010, 1011}                           # jeton expiré ou invalide
 
 
 class CloudError(Exception):
-    def __init__(self, code, msg: str = ""):
+    def __init__(self, code, msg: str = "", path: str = ""):
         super().__init__(f"{code}: {msg}")
         self.code = code
         self.msg = msg
+        self.path = path                  # requête refusée (diagnostic : quel service manque au projet)
 
     @property
     def expired(self) -> bool:
@@ -144,7 +145,7 @@ class TuyaCloud:
             self._token()                               # jeton périmé (2 h) : un seul nouvel essai
             data = self._raw(method, path, post)
         if not data.get("success"):
-            raise CloudError(data.get("code", "error"), str(data.get("msg", "")))
+            raise CloudError(data.get("code", "error"), str(data.get("msg", "")), f"{method} {path.split('?')[0]}")
         return data.get("result")
 
     # ------------------------------------------------ maison, scènes, automatisations

@@ -145,6 +145,8 @@ class ScenesPage(Gtk.ScrolledWindow):
         detail = ""
         if isinstance(err, cl.CloudError) and err.code not in ("network",):
             detail = "\n\n" + tr("Réponse de Tuya : {msg} (code {code})").format(msg=shown(err.msg), code=err.code)
+            if err.path:
+                detail += "\n" + err.path
         if isinstance(err, cl.CloudError) and err.expired:
             self._show_status(tr("L'essai de l'API cloud a expiré"),
                               tr("Tuya demande de prolonger l'essai gratuit « IoT Core » de votre projet, sur "
