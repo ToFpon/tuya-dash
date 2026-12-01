@@ -67,6 +67,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.2" date="2026-12-01">
+      <description>
+        <ul>
+          <li>French: “pile” becomes “batterie” everywhere (tiles, details, notifications, preferences)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.1" date="2026-12-01">
       <description>
         <ul>
