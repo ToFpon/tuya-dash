@@ -153,7 +153,7 @@ def status(d: catalog.Device, dps: dict, online: Optional[bool], last_event=None
             return tr("Allumée · {w} W").format(w=number(watts)), "on"
         return tr("Allumée"), "on"
     battery = d.battery(dps)
-    bat = tr(" · pile {pct} %").format(pct=battery) if battery is not None else ""
+    bat = tr(" · batterie {pct} %").format(pct=battery) if battery is not None else ""
     if kind == "contact":
         opened = d.is_open(dps)
         if opened is None:
@@ -185,7 +185,7 @@ def status(d: catalog.Device, dps: dict, online: Optional[bool], last_event=None
             code, value, t = last_event
             return f"{event_text(value, code, d.dp_of(code))} · {ago(t)}", "idle"
         if battery is not None:
-            return tr("Pile {pct} %").format(pct=battery), "idle"
+            return tr("Batterie {pct} %").format(pct=battery), "idle"
         return tr("Aucun appui depuis l'ouverture"), "idle"
     if kind == "motion":
         d_pir = d.dp_of("pir")
@@ -254,7 +254,7 @@ def cloud_link_text(d: catalog.Device, link) -> str:
     if dp is not None and dp.type == "Integer" and isinstance(v, (int, float)) and not isinstance(v, bool):
         if code in catalog.BRIGHT_CODES or code in catalog.TEMP_CODES or code in catalog.BATTERY_CODES:
             label = (tr("Luminosité") if code in catalog.BRIGHT_CODES else tr("Blanc") if code in catalog.TEMP_CODES
-                     else tr("Pile"))
+                     else tr("Batterie"))
             pct = percent(dp, v) if code not in catalog.BATTERY_CODES else int(v)
             return f"{label} {op} {pct} %" if op != "=" else f"{label} {pct} %"
         label = MEASURES[code]() if code in MEASURES else code

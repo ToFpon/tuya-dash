@@ -159,7 +159,7 @@ class VacuumCard(Gtk.Box):
                     text = tr("Erreur n° {n}").format(n=v["fault"])
                 self.status.set_label(text)
                 bat = v.get("battery")
-                self.sub.set_label(tr("Pile {pct} %").format(pct=bat) if isinstance(bat, int) else "")
+                self.sub.set_label(tr("Batterie {pct} %").format(pct=bat) if isinstance(bat, int) else "")
             online = state.online is True
             for b in self.buttons.values():
                 b.set_sensitive(online)

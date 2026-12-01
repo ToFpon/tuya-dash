@@ -56,11 +56,11 @@ msgid "Un onglet pour lancer vos scènes Smart Life et activer ou couper vos aut
 msgstr ""
 
 #: euryclee/features.py:43
-msgid "Piles faibles"
+msgid "Batteries faibles"
 msgstr ""
 
 #: euryclee/features.py:44
-msgid "Une notification quand la pile d'un capteur ou d'une télécommande faiblit"
+msgid "Une notification quand la batterie d'un capteur ou d'une télécommande faiblit"
 msgstr ""
 
 #: euryclee/ui/detail.py:303
@@ -288,7 +288,7 @@ msgid "Passerelle"
 msgstr ""
 
 #: euryclee/ui/detail.py:483 euryclee/ui/texts.py:257
-msgid "Pile"
+msgid "Batterie"
 msgstr ""
 
 #: euryclee/ui/detail.py:171 euryclee/ui/window.py:569
@@ -328,7 +328,7 @@ msgid "Style"
 msgstr ""
 
 #: euryclee/ui/preferences.py:57
-msgid "Pile faible en dessous de"
+msgid "Batterie faible en dessous de"
 msgstr ""
 
 #: euryclee/ui/preferences.py:58
@@ -380,7 +380,7 @@ msgid "Appliquée au prochain démarrage"
 msgstr ""
 
 #: euryclee/ui/preferences.py:55
-msgid "Piles"
+msgid "Batteries"
 msgstr ""
 
 #: euryclee/ui/preferences.py:66 euryclee/ui/shortcuts.py:17
@@ -818,7 +818,7 @@ msgid "Éteinte"
 msgstr ""
 
 #: euryclee/ui/texts.py:156
-msgid " · pile {pct} %"
+msgid " · batterie {pct} %"
 msgstr ""
 
 #: euryclee/ui/texts.py:177
@@ -896,7 +896,7 @@ msgid "Allumée · {w} W"
 msgstr ""
 
 #: euryclee/ui/texts.py:188 euryclee/ui/vacuum.py:162
-msgid "Pile {pct} %"
+msgid "Batterie {pct} %"
 msgstr ""
 
 #: euryclee/ui/texts.py:194 euryclee/ui/window.py:27
@@ -1636,7 +1636,7 @@ msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les 
 msgstr ""
 
 #: euryclee/ui/window.py:630
-msgid "Pile faible"
+msgid "Batterie faible"
 msgstr ""
 
 #: euryclee/ui/window.py:136

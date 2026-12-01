@@ -71,12 +71,12 @@ msgstr ""
 "API and the keys of tinytuya.json"
 
 #: euryclee/features.py:43
-msgid "Piles faibles"
+msgid "Batteries faibles"
 msgstr "Low batteries"
 
 #: euryclee/features.py:44
 msgid ""
-"Une notification quand la pile d'un capteur ou d'une télécommande faiblit"
+"Une notification quand la batterie d'un capteur ou d'une télécommande faiblit"
 msgstr "A notification when the battery of a sensor or remote runs low"
 
 #: euryclee/ui/detail.py:303
@@ -309,7 +309,7 @@ msgid "Passerelle"
 msgstr "Gateway"
 
 #: euryclee/ui/detail.py:483 euryclee/ui/texts.py:257
-msgid "Pile"
+msgid "Batterie"
 msgstr "Battery"
 
 #: euryclee/ui/detail.py:171 euryclee/ui/window.py:569
@@ -350,7 +350,7 @@ msgid "Style"
 msgstr "Style"
 
 #: euryclee/ui/preferences.py:57
-msgid "Pile faible en dessous de"
+msgid "Batterie faible en dessous de"
 msgstr "Low battery below"
 
 #: euryclee/ui/preferences.py:58
@@ -410,7 +410,7 @@ msgid "Appliquée au prochain démarrage"
 msgstr "Applied at next start"
 
 #: euryclee/ui/preferences.py:55
-msgid "Piles"
+msgid "Batteries"
 msgstr "Batteries"
 
 #: euryclee/ui/preferences.py:66 euryclee/ui/shortcuts.py:17
@@ -877,7 +877,7 @@ msgid "Éteinte"
 msgstr "Off"
 
 #: euryclee/ui/texts.py:156
-msgid " · pile {pct} %"
+msgid " · batterie {pct} %"
 msgstr " · battery {pct} %"
 
 #: euryclee/ui/texts.py:177
@@ -955,7 +955,7 @@ msgid "Allumée · {w} W"
 msgstr "On · {w} W"
 
 #: euryclee/ui/texts.py:188 euryclee/ui/vacuum.py:162
-msgid "Pile {pct} %"
+msgid "Batterie {pct} %"
 msgstr "Battery {pct} %"
 
 #: euryclee/ui/texts.py:194 euryclee/ui/window.py:27
@@ -1740,7 +1740,7 @@ msgstr ""
 "set in Preferences"
 
 #: euryclee/ui/window.py:630
-msgid "Pile faible"
+msgid "Batterie faible"
 msgstr "Low battery"
 
 #: euryclee/ui/window.py:136

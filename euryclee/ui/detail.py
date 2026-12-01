@@ -480,7 +480,7 @@ class DetailWindow(DialogWindow):
         g.add(self.seen_row)
         bat = d.battery_dp() or d.dp_of("battery_state")
         if bat is not None:
-            self.bat_row = Adw.ActionRow(title=tr("Pile"))
+            self.bat_row = Adw.ActionRow(title=tr("Batterie"))
             self.bat_row.add_css_class("property")
             g.add(self.bat_row)
         return g

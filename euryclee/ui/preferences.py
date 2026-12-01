@@ -52,9 +52,9 @@ class PreferencesWindow(Adw.PreferencesWindow):
         look.add(_choice(tr("Langue"), "language", [tr("Comme le système")] + [LANGUAGE_NAMES[c] for c in codes[1:]],
                          codes, tr("Appliquée au prochain démarrage")))
         page.add(look)
-        bat = Adw.PreferencesGroup(title=tr("Piles"))
+        bat = Adw.PreferencesGroup(title=tr("Batteries"))
         spin = Adw.SpinRow.new_with_range(5, 50, 5)
-        spin.set_title(tr("Pile faible en dessous de"))
+        spin.set_title(tr("Batterie faible en dessous de"))
         spin.set_subtitle(tr("En pourcentage"))
         spin.set_value(settings["battery_low"])
         spin.connect("notify::value", lambda r, *_: settings.__setitem__("battery_low", int(r.get_value())))

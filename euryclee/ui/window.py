@@ -627,7 +627,7 @@ class MainWindow(Adw.ApplicationWindow):
                              "euryclee-sensor-symbolic")
         elif nature == "battery":
             if features.enabled("battery_alerts"):
-                self._notify(f"battery-{dev_id}", tr("Pile faible"),
+                self._notify(f"battery-{dev_id}", tr("Batterie faible"),
                              tr("{name} : {pct} %").format(name=name, pct=value), "battery-caution-symbolic")
 
     def _notify(self, nid: str, title: str, body: str, icon: str, urgent: bool = False):

@@ -40,8 +40,8 @@ FEATURES = [
             tr("Un onglet pour lancer vos scènes Smart Life et activer ou couper vos automatisations. Seule partie "
                "d'Euryclée qui passe par Internet : elle utilise l'API cloud de Tuya et les clés du tinytuya.json"),
             "euryclee-scenes-symbolic", default=False),
-    Feature("battery_alerts", tr("Piles faibles"),
-            tr("Une notification quand la pile d'un capteur ou d'une télécommande faiblit"),
+    Feature("battery_alerts", tr("Batteries faibles"),
+            tr("Une notification quand la batterie d'un capteur ou d'une télécommande faiblit"),
             "battery-caution-symbolic"),
 ]
 

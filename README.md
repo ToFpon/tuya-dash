@@ -78,10 +78,10 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
 - **Lumières** : luminosité, blanc chaud ↔ froid, couleur (teinte, saturation, couleurs toutes prêtes).
 - **Prises** : puissance en direct, tension, courant, consommation totale.
 - **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
-- **Alertes** : fumée, SOS, sirène, piles faibles, et (en option) chaque ouverture.
+- **Alertes** : fumée, SOS, sirène, batteries faibles, et (en option) chaque ouverture.
 - **Onglet Scènes, en option** (coupé par défaut, la seule partie qui passe par Internet) : lancer vos scènes Smart
   Life, activer ou couper vos automatisations, par l'API cloud de Tuya (clés du `tinytuya.json`).
-- **Aspirateur robot Xiaomi, en local** (Xiaomi X20+, `xiaomi.vacuum.c102gl`) : état, pile, nettoyer / arrêter /
+- **Aspirateur robot Xiaomi, en local** (Xiaomi X20+, `xiaomi.vacuum.c102gl`) : état, batterie, nettoyer / arrêter /
   retour à la base / localiser, aspiration, débit d'eau, actions de la station, usure des pièces. Il faut le token de
   l'aspirateur, récupéré une fois avec votre compte Xiaomi (par exemple avec « Xiaomi Cloud Tokens Extractor ») ;
   ensuite, tout reste sur votre réseau.
