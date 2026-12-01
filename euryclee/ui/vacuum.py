@@ -244,6 +244,8 @@ class VacuumPage(Gtk.ScrolledWindow):
                 toast(card, tr("Nettoyage des pièces lancé"))
             elif card is not None and name == "zones":
                 toast(card, tr("Nettoyage des zones lancé"))
+            elif card is not None and name == "cleanset":
+                toast(card, tr("Réglages des pièces enregistrés dans l'aspirateur"))
             return False
         GLib.idle_add(show)
 
@@ -257,6 +259,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             link.clean_rooms(arg)
         elif kind == "zones":
             link.clean_zones(arg)
+        elif kind == "cleanset":
+            link.save_cleanset(arg)
         else:
             link.set(*arg)
 

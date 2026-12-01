@@ -147,6 +147,10 @@ class VacuumLink(threading.Thread):
     def set(self, name: str, value):
         self.commands.put(("set", (name, value)))
 
+    def save_cleanset(self, cleanset: dict):
+        """Réglages par pièce enregistrés DANS l'aspirateur (action 6.2, local) : Xiaomi Home les voit aussi."""
+        self.commands.put(("cleanset", dict(cleanset)))
+
     def clean_zones(self, zones: list):
         """[(x1, y1, x2, y2 mm, passages, aspiration, eau)] → nettoyage de ces zones (action 4.1, local)."""
         self.commands.put(("zones", list(zones)))
@@ -174,6 +178,11 @@ class VacuumLink(threading.Thread):
         try:
             if kind == "action":
                 ok = self.dev.action(*self.spec["actions"][arg])
+            elif kind == "cleanset":
+                from .dreame_map import cleanset_params
+                result = self.dev.send("action", {"did": "call-6-2", "siid": 6, "aiid": 2,
+                                                  "in": cleanset_params(arg)})
+                ok = isinstance(result, dict) and result.get("code", 0) == 0
             elif kind in ("rooms", "zones"):
                 from .dreame_map import room_clean_params, zone_clean_params
                 params = room_clean_params(arg) if kind == "rooms" else zone_clean_params(arg)
@@ -187,7 +196,7 @@ class VacuumLink(threading.Thread):
         except miio.MiioError as e:
             err = e.code
         if self.done is not None:
-            self.done(self.config.id, arg if kind == "action" else kind if kind in ("rooms", "zones") else arg[0],
+            self.done(self.config.id, arg if kind == "action" else kind if kind in ("rooms", "zones", "cleanset") else arg[0],
                       ok, err)
 
     def run(self):

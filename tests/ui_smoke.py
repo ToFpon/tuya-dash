@@ -518,6 +518,21 @@ def aspirateur(win):
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
         check(not sec.selected and not sec.clean_button.get_sensitive(), "nettoyage fini : pièces décochées toutes seules")
+        # réglages par pièce : changés dans Euryclée → enregistrés dans l'aspirateur (action 6.2)
+        widgets = sec.room_rows[1][2]
+        check(widgets["mode"].get_selected() == 2 and widgets["water"].get_selected() == 2
+              and widgets["suction"].get_selected() == 2 and widgets["passes"].get_value() == 2,
+              "réglages de la pièce lus (aspiration et lavage, Fort, Niveau 3, 2 passages)")
+        widgets["suction"].set_selected(3)
+        widgets["passes"].set_value(1)
+        yield Wait(6, until=lambda: fake.map_updates)
+        sent = json.loads(fake.map_updates[-1][0]["value"])["customeClean"] if fake.map_updates else None
+        check(len(fake.map_updates) == 1 and sent == [[1, 3, 4, 1, 2, 0], [2, 1, 3, 1, 2, 0]],
+              f"réglages enregistrés dans l'aspirateur, une seule fois ({sent})")
+        widgets["mode"].set_selected(0)
+        yield Wait(0.2)
+        check(not widgets["water"].get_visible() and uiw.tr("Aspiration") in sec.room_rows[1][0].get_subtitle(),
+              "aspiration seule : pas de réglage d'eau")
         # zones : rectangle tracé à la souris (glisser simulé), nettoyage envoyé en millimètres
         sec.zones_mode.set_active(True)
         yield Wait(0.3)

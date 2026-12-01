@@ -33,6 +33,14 @@ def room_label(room: dm.Room) -> str:
     }.get(room.type, tr("Pièce {n}")).format(n=room.id)
 
 
+def mode_labels() -> list[str]:
+    return [tr("Aspiration"), tr("Lavage"), tr("Aspiration et lavage")]
+
+
+def water_labels() -> list[str]:
+    return [tr("Niveau {n}").format(n=n) for n in (1, 2, 3)]
+
+
 def run_bg(fn: Callable, done: Callable):
     def work():
         try:
@@ -362,7 +370,7 @@ class MapSection(Gtk.Box):
         self.map: Optional[dm.MapData] = None
         self.map_path = ""
         self.selected: set = set()
-        self.settings: dict = {}           # pièce → [aspiration, passages]
+        self._save_id = 0
         self._quiet = False
 
         self.group = Adw.PreferencesGroup(title=tr("Carte et pièces"))
@@ -471,10 +479,7 @@ class MapSection(Gtk.Box):
             cs = m.cleanset.get(rid)
             return (cs[3] if cs and len(cs) > 3 and isinstance(cs[3], int) else 99, rid)
         for rid in sorted(m.rooms, key=order):
-            cs = m.cleanset.get(rid) or []
-            suction = cs[0] if cs and cs[0] in (0, 1, 2, 3) else 1
-            passes = cs[2] if len(cs) > 2 and cs[2] in (1, 2) else 1
-            self.settings.setdefault(rid, [suction, passes])
+            rs = dm.room_settings(m.cleanset.get(rid))
             row = Adw.ExpanderRow()
             row.set_use_markup(False)
             row.set_title(room_label(m.rooms[rid]))
@@ -482,29 +487,53 @@ class MapSection(Gtk.Box):
             check.connect("toggled", lambda c, rid=rid: None if self._quiet else self.toggle(rid, c.get_active()))
             row.add_prefix(check)
             from .vacuum import suction_labels
-            combo = combo_row(tr("Aspiration"), suction_labels(), self.settings[rid][0])
-            combo.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, 0, r.get_selected()))
-            row.add_row(combo)
+            mode = combo_row(tr("Mode"), mode_labels(), rs["mode"])
+            mode.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, "mode", r.get_selected()))
+            row.add_row(mode)
+            suction = combo_row(tr("Aspiration"), suction_labels(), rs["suction"])
+            suction.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, "suction", r.get_selected()))
+            row.add_row(suction)
+            water = combo_row(tr("Sortie d'eau pour le lavage"), water_labels(), rs["water"] - 1)
+            water.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, "water", r.get_selected() + 1))
+            row.add_row(water)
             spin = Adw.SpinRow.new_with_range(1, 2, 1)
             spin.set_title(tr("Passages"))
-            spin.set_value(self.settings[rid][1])
-            spin.connect("notify::value", lambda r, *_, rid=rid: self._setting(rid, 1, int(r.get_value())))
+            spin.set_value(rs["passes"])
+            spin.connect("notify::value", lambda r, *_, rid=rid: self._setting(rid, "passes", int(r.get_value())))
             row.add_row(spin)
             self.rooms_group.add(row)
-            self.room_rows[rid] = (row, check)
+            self.room_rows[rid] = (row, check, {"mode": mode, "suction": suction, "water": water, "passes": spin})
             self._summary(rid)
         self._sync()
 
-    def _setting(self, rid, index, value):
-        self.settings[rid][index] = value
+    def _setting(self, rid, key, value):
+        """Réglage d'une pièce changé dans Euryclée : gardé, puis ENREGISTRÉ dans l'aspirateur 1 s après le dernier
+        changement (Xiaomi Home les relit dans la carte de l'aspirateur)."""
+        if self._quiet or self.map is None:
+            return
+        self.map.cleanset[rid] = dm.set_room_setting(self.map.cleanset.get(rid), key, value)
         self._summary(rid)
+        if self._save_id:
+            GLib.source_remove(self._save_id)
+        self._save_id = GLib.timeout_add(1000, self._save_cleanset)
+
+    def _save_cleanset(self):
+        self._save_id = 0
+        if self.map is not None:
+            self.page.command(self.card, "cleanset", dict(self.map.cleanset))
+        return False
 
     def _summary(self, rid):
         from .vacuum import suction_labels
-        suction, passes = self.settings[rid]
         from ..i18n import ntr
-        self.room_rows[rid][0].set_subtitle(
-            suction_labels()[suction] + " · " + ntr("{n} passage", "{n} passages", passes).format(n=passes))
+        rs = dm.room_settings(self.map.cleanset.get(rid))
+        parts = [mode_labels()[rs["mode"]], suction_labels()[rs["suction"]]]
+        if rs["mode"] != 0:
+            parts.append(water_labels()[rs["water"] - 1])
+        parts.append(ntr("{n} passage", "{n} passages", rs["passes"]).format(n=rs["passes"]))
+        row, _check, widgets = self.room_rows[rid]
+        row.set_subtitle(" · ".join(parts))
+        widgets["water"].set_visible(rs["mode"] != 0)              # aspiration seule : pas d'eau
 
     def toggle(self, rid: int, on: Optional[bool] = None):
         on = (rid not in self.selected) if on is None else on
@@ -516,7 +545,7 @@ class MapSection(Gtk.Box):
 
     def _sync(self):
         self._quiet = True
-        for rid, (_row, check) in self.room_rows.items():
+        for rid, (_row, check, _w) in self.room_rows.items():
             check.set_active(rid in self.selected)
         self._quiet = False
         self.view.set_selected(self.selected)
@@ -596,10 +625,8 @@ class MapSection(Gtk.Box):
         m = self.map
         out = []
         for rid in [r for r in self.room_rows if r in self.selected]:     # ordre de la liste = ordre de l'appli
-            cs = m.cleanset.get(rid) or []
-            water = cs[1] if len(cs) > 1 and isinstance(cs[1], int) else self.card.state.values.get("mop_mode", 2)
-            suction, passes = self.settings[rid]
-            out.append((rid, passes, suction, water))
+            rs = dm.room_settings(m.cleanset.get(rid))
+            out.append((rid, rs["passes"], rs["suction"], rs["water"] + 1))   # eau gardée avec un cran de décalage
         return out
 
     # statuts du X20+ : 1 aspire, 7 lave le sol, 12 aspire et lave = nettoyage en cours ; 2 en attente, 6 en charge,

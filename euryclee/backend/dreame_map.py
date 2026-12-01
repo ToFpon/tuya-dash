@@ -283,6 +283,42 @@ def zone_clean_params(zones: list[tuple]) -> list[dict]:
             {"piid": 10, "value": json.dumps({"areas": areas}, separators=(",", ":"))}]
 
 
+# ------------------------------------------------ réglages par pièce (« cleanset »)
+# Gardés par l'aspirateur dans sa carte : {pièce: [aspiration, eau, passages, ordre, mode, …]} (X20+ de Tof :
+# [2, 4, 2, 1, 2, 0] = Fort, Niveau 3, 2 passages, 1re pièce, aspiration et lavage). Eau GARDÉE avec un cran de
+# décalage (niveau 1 → 2 … niveau 3 → 4, comme dreame-vacuum : water_volume + 1). Mode : 0 aspiration, 1 lavage,
+# 2 aspiration et lavage.
+DEFAULT_CLEANSET = [1, 3, 1, 99, 2, 0]
+
+
+def room_settings(cs: Optional[list]) -> dict:
+    """Valeurs lisibles d'un réglage : aspiration 0-3, eau 1-3, passages 1-2, mode 0-2."""
+    cs = list(cs) if isinstance(cs, list) and len(cs) >= 3 else list(DEFAULT_CLEANSET)
+    def pick(i, ok, default):
+        return cs[i] if len(cs) > i and isinstance(cs[i], int) and cs[i] in ok else default
+    return {"suction": pick(0, range(4), 1), "water": max(1, min(3, pick(1, range(1, 5), 3) - 1)),
+            "passes": pick(2, (1, 2), 1), "mode": pick(4, range(3), 2)}
+
+
+def set_room_setting(cs: Optional[list], key: str, value: int) -> list:
+    """Réglage modifié ; les valeurs qu'on ne comprend pas (ordre, la dernière) sont gardées telles quelles."""
+    cs = list(cs) if isinstance(cs, list) and len(cs) >= 5 else list(DEFAULT_CLEANSET)
+    index = {"suction": 0, "water": 1, "passes": 2, "mode": 4}[key]
+    cs[index] = value + 1 if key == "water" else value
+    return cs
+
+
+def cleanset_params(cleanset: dict) -> list[dict]:
+    """Tous les réglages par pièce → paramètres de l'action « update-map » (6.2) : {"customeClean": [[pièce,
+    aspiration, eau, passages, mode, …]]} — la forme envoyée n'a PAS l'ordre (dreame-vacuum, MapEditor.cleanset)."""
+    rows = []
+    for rid in sorted(cleanset):
+        cs = cleanset[rid]
+        if isinstance(cs, list) and len(cs) >= 3:
+            rows.append([rid, cs[0], cs[1], cs[2]] + list(cs[4:]))
+    return [{"piid": 4, "value": json.dumps({"customeClean": rows}, separators=(",", ":"))}]
+
+
 # ------------------------------------------------ nettoyage par pièce (local, action 4.1 de dreame-vacuum)
 def room_clean_params(selects: list[tuple[int, int, int, int]]) -> list[dict]:
     """[(pièce, passages, aspiration 0-3, eau 1-3)] → paramètres de l'action « start-clean » (4.1) : statut 18

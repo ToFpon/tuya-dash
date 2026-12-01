@@ -112,6 +112,15 @@ class MapTest(unittest.TestCase):
         self.assertEqual(p[0], {"piid": 1, "value": 19})
         self.assertEqual(json.loads(p[1]["value"]), {"areas": [[100, 400, 900, 1200, 2, 3, 4]]})
 
+    def test_cleanset(self):
+        rs = dm.room_settings([2, 4, 2, 1, 2, 0])                   # pièce C de Tof, lue dans Xiaomi Home
+        self.assertEqual(rs, {"suction": 2, "water": 3, "passes": 2, "mode": 2})
+        cs = dm.set_room_setting([2, 4, 2, 1, 2, 0], "water", 1)
+        self.assertEqual(cs, [2, 2, 2, 1, 2, 0])                      # niveau 1 gardé à 2, le reste intact
+        p = dm.cleanset_params({2: [1, 3, 1, 2, 2, 0], 1: cs})
+        self.assertEqual(json.loads(p[0]["value"]), {"customeClean": [[1, 2, 2, 2, 2, 0], [2, 1, 3, 1, 2, 0]]})
+        self.assertEqual(p[0]["piid"], 4)
+
     def test_room_clean_params(self):
         p = dm.room_clean_params([(3, 1, 2, 2), (5, 2, 0, 1)])
         self.assertEqual(p[0], {"piid": 1, "value": 18})
