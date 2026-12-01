@@ -69,8 +69,10 @@ class EurycleeApp(Adw.Application):
             comments=tr("Vos appareils Tuya et Smart Life, pilotés en local"),
             website="https://github.com/ToFpon/tuya-dash", issue_url="https://github.com/ToFpon/tuya-dash/issues")
         about.add_credit_section(tr("Protocole local"), [
-            "tinytuya (Jason A. Cox, MIT) https://github.com/jasonacox/tinytuya"])
+            "tinytuya (Jason A. Cox, MIT) https://github.com/jasonacox/tinytuya",
+            "dreame-vacuum (Tasshack, MIT) https://github.com/Tasshack/dreame-vacuum"])
         about.add_legal_section("tinytuya", "Copyright (c) 2024 Jason Cox", Gtk.License.MIT_X11, None)
+        about.add_legal_section("dreame-vacuum", "Copyright (c) 2022 Tasshack", Gtk.License.MIT_X11, None)
         about.add_credit_section(tr("Icônes"), [
             "Smart Home Icons — Darkwing https://ui8.net/darkwing"])
         about.add_credit_section(tr("Remerciements"), ["Ponce De Leon https://forum.zorin.com/u/Ponce-De-Leon"])

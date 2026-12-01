@@ -53,6 +53,9 @@ From the sources: `bin/euryclee` (needs python3-gi, python3-cryptography, GTK 4.
 The local Tuya protocol is [tinytuya](https://github.com/jasonacox/tinytuya) by Jason A. Cox (MIT), shipped
 in `euryclee/vendor/tinytuya` (no Ubuntu package).
 
+The Xiaomi account login and the robot vacuum map format are adapted from
+[dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) by Tasshack (MIT).
+
 The colour icons of the light, plug and gateway come from the free “Smart Home Icons” set by Darkwing
 (https://ui8.net/darkwing); the other device icons were drawn in the same style for Euryclée.
 

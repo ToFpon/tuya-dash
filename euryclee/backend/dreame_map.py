@@ -1,0 +1,227 @@
+"""Carte des aspirateurs Dreame (dont le Xiaomi X20+ de Tof, `xiaomi.vacuum.c102gl`) : décodage, pièces, image.
+
+Format repris du projet dreame-vacuum (Tasshack, licence MIT, crédité dans debian/copyright et le README) :
+texte base64 (variante « _ » / « - »), suivi éventuellement de « ,CLÉ » ; chiffré en AES-256-CBC — clé = les 32
+premiers caractères hexadécimaux du SHA-256 de CLÉ, vecteur = clé du MODÈLE (table de dreame-vacuum) ; puis zlib.
+En clair : en-tête de 27 octets (petit-boutiste : carte, image, type, robot x/y/angle, base x/y/angle, taille d'une
+case en mm, largeur, hauteur, gauche, haut), largeur × hauteur octets (une case chacun), puis du JSON (« seg_inf » :
+pièces, nom en base64, type).
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import struct
+import zlib
+from dataclasses import dataclass, field
+from typing import Optional
+
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+# vecteurs AES des cartes, par modèle (dreame-vacuum, const.DEVICE_INFO)
+MODEL_IV = {"xiaomi.vacuum.c102gl": "OFULk9To37qRdXY3"}
+HEADER = 27
+
+
+class MapError(ValueError):
+    pass
+
+
+@dataclass
+class Room:
+    id: int
+    name: str = ""                   # nom donné dans l'appli (vide : nommer d'après le type)
+    type: int = 0                    # 0 pièce, 1 salon, 2 chambre, 4 cuisine, 6 salle de bain…
+    cells: int = 0
+    center: tuple = (0, 0)           # case du milieu (image, y vers le bas)
+
+
+@dataclass
+class MapData:
+    map_id: int
+    frame_type: int
+    width: int
+    height: int
+    grid: int                        # mm par case
+    left: int
+    top: int
+    robot: tuple
+    charger: tuple
+    version: int
+    cells: bytes                     # classe de chaque case, ligne par ligne, y VERS LE BAS (image)
+    rooms: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)
+
+    def to_image(self, x_mm: int, y_mm: int) -> tuple:
+        x = (x_mm - self.left) / self.grid
+        y = (y_mm - self.top) / self.grid
+        return x, self.height - 1 - y
+
+
+# classes des cases (cells) : 0 dehors, 1 sol sans pièce, 2 mur, 10 + id = pièce
+OUTSIDE, FLOOR, WALL, ROOM = 0, 1, 2, 10
+
+
+def _classify(pixel: int, version: int) -> int:
+    if version == 3:
+        seg = pixel & 0x1F
+        if seg == 0:
+            return OUTSIDE
+        wall = (pixel >> 5) & 0x03
+        if seg == 31:
+            return WALL if wall else FLOOR
+        if wall == 3:
+            return ROOM + seg          # bord de la pièce : la pièce
+        if wall:
+            return WALL
+        return ROOM + seg
+    seg = pixel & 0x3F
+    if pixel >> 7:
+        return WALL
+    return ROOM + seg if seg else OUTSIDE
+
+
+def split_key(text: str) -> tuple[str, Optional[str]]:
+    text = text.strip()
+    if "," in text:
+        data, key = text.split(",", 1)
+        return data, key.strip() or None
+    return text, None
+
+
+def decrypt(raw: bytes, key: str, iv: str) -> bytes:
+    k = hashlib.sha256(key.encode()).hexdigest()[:32].encode()
+    dec = Cipher(algorithms.AES(k), modes.CBC(iv.encode()[:16])).decryptor()
+    return dec.update(raw) + dec.finalize()
+
+
+def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c102gl") -> MapData:
+    """Texte du fichier de carte (« base64[,CLÉ] ») → MapData. `key` : celle du nom du fichier, si le texte ne la
+    porte pas."""
+    data, own_key = split_key(text)
+    key = key or own_key
+    raw_b64 = data.replace("_", "/").replace("-", "+")
+    try:
+        raw = base64.b64decode(raw_b64 + "=" * (-len(raw_b64) % 4))
+    except (ValueError, TypeError):
+        raise MapError("base64") from None
+    iv = MODEL_IV.get(model)
+    if key and iv:
+        raw = decrypt(raw, key, iv)
+    try:
+        raw = zlib.decompressobj().decompress(raw)
+    except zlib.error:
+        raise MapError("zlib (chiffrement ?)") from None
+    if len(raw) < HEADER:
+        raise MapError("header")
+    map_id, _frame_id, frame_type = struct.unpack_from("<hhb", raw, 0)
+    rx, ry, ra, cx, cy, ca, grid, width, height, left, top = struct.unpack_from("<11h", raw, 5)
+    if width <= 0 or height <= 0 or grid <= 0 or len(raw) < HEADER + width * height:
+        raise MapError("size")
+    pixels = raw[HEADER:HEADER + width * height]
+    info = {}
+    try:
+        info = json.loads(raw[HEADER + width * height:].decode("utf-8", "replace") or "{}")
+    except ValueError:
+        info = {}
+    if not isinstance(info, dict):
+        info = {}
+    if isinstance(info.get("origin"), list) and len(info["origin"]) > 1:
+        left, top = int(info["origin"][0]), int(info["origin"][1])
+    version = 3 if any(k in info for k in ("saveMapId", "cover", "diff", "curtain")) else 1
+    # cases : de bas en haut dans le fichier, retournées pour l'image (y vers le bas)
+    cells = bytearray(width * height)
+    counts: dict = {}
+    sums: dict = {}
+    for y in range(height):
+        row = pixels[y * width:(y + 1) * width]
+        out_y = height - 1 - y
+        base = out_y * width
+        for x, p in enumerate(row):
+            c = _classify(p, version)
+            cells[base + x] = c
+            if c >= ROOM:
+                rid = c - ROOM
+                counts[rid] = counts.get(rid, 0) + 1
+                sx, sy = sums.get(rid, (0, 0))
+                sums[rid] = (sx + x, sy + out_y)
+    rooms = {}
+    seg_inf = info.get("seg_inf") if isinstance(info.get("seg_inf"), dict) else {}
+    for rid, n in counts.items():
+        room = Room(rid, cells=n, center=(sums[rid][0] / n, sums[rid][1] / n))
+        meta = seg_inf.get(str(rid)) if isinstance(seg_inf.get(str(rid)), dict) else {}
+        if meta.get("name"):
+            try:
+                room.name = base64.b64decode(meta["name"]).decode("utf-8")
+            except (ValueError, UnicodeDecodeError):
+                room.name = ""
+        if isinstance(meta.get("type"), int):
+            room.type = meta["type"]
+        rooms[rid] = room
+    return MapData(map_id, frame_type, width, height, grid, left, top, (rx, ry, ra), (cx, cy, ca), version,
+                   bytes(cells), rooms, info)
+
+
+# ------------------------------------------------ image
+PALETTE = [(0x8e, 0xc5, 0xfc), (0xf9, 0xc7, 0x8b), (0xa7, 0xe0, 0xa1), (0xf6, 0xa6, 0xb2), (0xc9, 0xb6, 0xf2),
+           (0xfd, 0xe6, 0x8a), (0x9e, 0xe0, 0xd8), (0xf4, 0xb6, 0x8e), (0xb8, 0xd8, 0x8f), (0xd5, 0xb3, 0xe6)]
+WALL_RGB = (0x55, 0x5a, 0x64)
+FLOOR_RGB = (0xc8, 0xcc, 0xd2)
+
+
+def room_color(rid: int) -> tuple:
+    return PALETTE[(rid - 1) % len(PALETTE)]
+
+
+def rgba(m: MapData, selected: frozenset = frozenset()) -> bytes:
+    """Image RGBA de la carte (une case = un point) ; pièces choisies plus vives, les autres pâlies si un choix
+    existe."""
+    out = bytearray(m.width * m.height * 4)
+    for i, c in enumerate(m.cells):
+        if c == OUTSIDE:
+            continue
+        if c == WALL:
+            r, g, b = WALL_RGB
+        elif c == FLOOR:
+            r, g, b = FLOOR_RGB
+        else:
+            rid = c - ROOM
+            r, g, b = room_color(rid)
+            if selected and rid not in selected:
+                r, g, b = (r + 2 * 235) // 3, (g + 2 * 235) // 3, (b + 2 * 235) // 3
+        out[i * 4:i * 4 + 4] = bytes((r, g, b, 255))
+    return bytes(out)
+
+
+def png(width: int, height: int, rgba_bytes: bytes) -> bytes:
+    """PNG minimal (RGBA, sans GTK : outil en ligne de commande, sauvegardes)."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+    rows = b"".join(b"\x00" + rgba_bytes[y * width * 4:(y + 1) * width * 4] for y in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
+def room_at(m: MapData, x: float, y: float) -> Optional[int]:
+    """Pièce sous la case (x, y) de l'image, ou dans les 4 cases autour (clic sur un mur fin)."""
+    xi, yi = int(x), int(y)
+    for r in range(0, 5):
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                xx, yy = xi + dx, yi + dy
+                if 0 <= xx < m.width and 0 <= yy < m.height:
+                    c = m.cells[yy * m.width + xx]
+                    if c >= ROOM:
+                        return c - ROOM
+    return None
+
+
+# ------------------------------------------------ nettoyage par pièce (local, action 4.1 de dreame-vacuum)
+def room_clean_params(selects: list[tuple[int, int, int, int]]) -> list[dict]:
+    """[(pièce, passages, aspiration 0-3, eau 1-3)] → paramètres de l'action « start-clean » (4.1) : statut 18
+    (nettoyage de pièces) + JSON {"selects": [[pièce, passages, aspiration, eau, ordre]]}."""
+    lst = [[rid, max(1, passes), suction, water, i + 1] for i, (rid, passes, suction, water) in enumerate(selects)]
+    return [{"piid": 1, "value": 18},
+            {"piid": 10, "value": json.dumps({"selects": lst}, separators=(",", ":"))}]

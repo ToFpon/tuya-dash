@@ -1,0 +1,92 @@
+"""Carte Dreame (Xiaomi X20+) et chiffrement du cloud Xiaomi : carte fabriquée au même format (chiffrée, zlib,
+en-tête, cases, JSON), RC4 contre un vecteur connu."""
+
+import base64
+import hashlib
+import json
+import os
+import struct
+import sys
+import unittest
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from cryptography.hazmat.primitives import padding  # noqa: E402
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes  # noqa: E402
+
+from euryclee.backend import dreame_map as dm  # noqa: E402
+from euryclee.backend import xiaomi_cloud as xc  # noqa: E402
+
+
+def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl"):
+    """Carte 6 × 4 : rangée du BAS (dans le fichier) = pièce 1, rangée du haut = mur, pièce 2 à droite."""
+    w, h = 6, 4
+    rows = [
+        [1, 1, 1, 2, 2, 2],          # y = 0 (bas)
+        [1, 1, 1, 2, 2, 2],
+        [0, 1, 1, 2, 2, 0],
+        [0x80] * 6,                  # y = 3 (haut) : mur
+    ]
+    pixels = bytes(v for row in rows for v in row)
+    info = {"seg_inf": {"1": {"name": base64.b64encode("Séjour".encode()).decode(), "type": 1},
+                        "2": {"type": 4}}}
+    head = struct.pack("<hhb", 7, 1, 73) + struct.pack("<11h", 100, 200, 90, 0, 0, 0, 50, w, h, -150, -100)
+    raw = zlib.compress(head + pixels + json.dumps(info).encode())
+    k = hashlib.sha256(key.encode()).hexdigest()[:32].encode()
+    padder = padding.PKCS7(128).padder()
+    data = padder.update(raw) + padder.finalize()
+    enc = Cipher(algorithms.AES(k), modes.CBC(dm.MODEL_IV[model].encode())).encryptor()
+    b64 = base64.b64encode(enc.update(data) + enc.finalize()).decode().replace("/", "_").replace("+", "-")
+    return f"{b64},{key}"
+
+
+class MapTest(unittest.TestCase):
+    def test_decode(self):
+        m = dm.decode(make_map())
+        self.assertEqual((m.width, m.height, m.grid, m.map_id), (6, 4, 50, 7))
+        self.assertEqual(sorted(m.rooms), [1, 2])
+        self.assertEqual(m.rooms[1].name, "Séjour")
+        self.assertEqual((m.rooms[2].name, m.rooms[2].type), ("", 4))
+        # retournée : le mur (haut du fichier) est la PREMIÈRE ligne de l'image
+        self.assertEqual(set(m.cells[0:6]), {dm.WALL})
+        self.assertEqual(m.cells[6 * 3], dm.ROOM + 1)              # bas gauche de l'image = pièce 1
+        self.assertEqual(dm.room_at(m, 4, 3), 2)
+        self.assertEqual(dm.room_at(m, 0, 1), 1)                    # case vide : pièce la plus proche
+
+    def test_wrong_key(self):
+        text, _key = dm.split_key(make_map())
+        with self.assertRaises(dm.MapError):
+            dm.decode(text, "mauvaise")
+
+    def test_png(self):
+        m = dm.decode(make_map())
+        data = dm.png(m.width, m.height, dm.rgba(m, frozenset({1})))
+        self.assertTrue(data.startswith(b"\x89PNG"))
+        self.assertEqual(struct.unpack(">II", data[16:24]), (6, 4))
+
+    def test_room_clean_params(self):
+        p = dm.room_clean_params([(3, 1, 2, 2), (5, 2, 0, 1)])
+        self.assertEqual(p[0], {"piid": 1, "value": 18})
+        self.assertEqual(json.loads(p[1]["value"]), {"selects": [[3, 1, 2, 2, 1], [5, 2, 0, 1, 2]]})
+
+
+class CloudCryptoTest(unittest.TestCase):
+    def test_rc4_vector(self):
+        self.assertEqual(xc.rc4(b"Key", b"Plaintext", drop=0).hex().upper(), "BBF316E8D940AF0AD3")
+
+    def test_params_roundtrip(self):
+        ssecurity = base64.b64encode(b"0123456789abcdef").decode()
+        nonce = xc.generate_nonce(1_700_000_000_000)
+        sn = xc.signed_nonce(ssecurity, nonce)
+        url = "https://de.api.io.mi.com/app/home/device_list"
+        out = xc.enc_params(url, "POST", sn, nonce, {"data": '{"a":1}'}, ssecurity)
+        self.assertEqual(xc.rc4(base64.b64decode(sn), base64.b64decode(out["data"])), b'{"a":1}')
+        self.assertEqual(set(out), {"data", "rc4_hash__", "signature", "ssecurity", "_nonce"})
+        answer = base64.b64encode(xc.rc4(base64.b64decode(sn), b'{"code":0}')).decode()
+        self.assertEqual(json.loads(xc.decrypt_answer(sn, answer)), {"code": 0})
+
+
+if __name__ == "__main__":
+    unittest.main()
