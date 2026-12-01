@@ -1,3 +1,12 @@
+euryclee (0.4.1~noble1) noble; urgency=medium
+
+  * Réglages par pièce (mode, aspiration, sortie d'eau, passages)
+    enregistrés dans l'aspirateur : Xiaomi Home les voit aussi.
+  * Carte : zoom à la molette et déplacement en glissant.
+  * Deux passages au plus et aspiration « Turbo », comme Xiaomi Home.
+
+ -- Tof <nourpon@gmail.com>  Tue, 01 Dec 2026 10:45:43 +0000
+
 euryclee (0.4.0~noble1) noble; urgency=medium
 
   * Carte de l'aspirateur par le compte Xiaomi (seulement à la demande) :
