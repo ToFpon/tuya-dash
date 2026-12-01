@@ -11,24 +11,17 @@ N'affiche ni le token, ni le mot de passe, ni la clé de session.
 from __future__ import annotations
 
 import getpass
-import json
 import os
 import sys
-import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from euryclee.backend import dreame_map, miio, vacuum  # noqa: E402
+from euryclee.backend import dreame_map, vacuum, vacuum_maps  # noqa: E402
 from euryclee.backend import xiaomi_cloud as xc  # noqa: E402
 
 TYPES = {0: "Pièce", 1: "Salon", 2: "Chambre principale", 3: "Bureau", 4: "Cuisine", 5: "Salle à manger",
          6: "Salle de bain", 7: "Balcon", 8: "Couloir", 9: "Buanderie", 10: "Dressing", 11: "Salle de réunion",
          12: "Bureau", 13: "Salle de sport", 14: "Salle de jeux", 15: "Chambre"}
-
-
-def maps_dir() -> str:
-    base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return os.path.join(base, "euryclee", "maps")
 
 
 def connect(country: str) -> xc.XiaomiCloud:
@@ -45,8 +38,8 @@ def connect(country: str) -> xc.XiaomiCloud:
     password = getpass.getpass("Mot de passe (pas affiché, jamais gardé) : ")
     state = cloud.login(user, password)
     while state == "captcha":
-        path = os.path.join(maps_dir(), "captcha.png")
-        os.makedirs(maps_dir(), exist_ok=True)
+        path = os.path.join(vacuum_maps.maps_dir(), "captcha.png")
+        os.makedirs(vacuum_maps.maps_dir(), exist_ok=True)
         with open(path, "wb") as fh:
             fh.write(cloud.captcha_png or b"")
         code = input(f"Xiaomi demande un captcha : ouvrez {path} et tapez les caractères : ").strip()
@@ -73,61 +66,23 @@ def main() -> int:
     c = configs[0]
     try:
         cloud = connect(args.get("pays", "de"))
-        dev = cloud.find_device(c.ip, c.model)
-        if dev is None:
-            print("Aspirateur introuvable dans le compte (autre pays ? essayez --pays=cn, us, ru, sg…).")
-            return 1
-        did, uid = str(dev.get("did")), str(dev.get("uid") or cloud.user_id)
-        print(f"Aspirateur trouvé dans le compte : « {dev.get('name')} » ({dev.get('model')}).")
-        # demande la carte à l'aspirateur (en local) : il la dépose sur le cloud
-        try:
-            miio.Device(c.ip, c.token, timeout=6).send("action", {
-                "did": "call-6-1", "siid": 6, "aiid": 1,
-                "in": [{"piid": 2, "value": json.dumps({"req_type": 1, "frame_type": "I", "force_type": 1},
-                                                       separators=(",", ":"))}]})
-            print("Carte demandée à l'aspirateur ; attente de son envoi…")
-            time.sleep(4)
-        except miio.MiioError as e:
-            print(f"Aspirateur pas joignable en local ({e.code}) : on prend la dernière carte du cloud.")
-        result = cloud.device_property(uid, did, "6.3")
-        object_name = ""
-        if isinstance(result, list) and result and isinstance(result[0], dict):
-            try:
-                object_name = json.loads(result[0].get("value") or "[]")[0]
-            except (ValueError, IndexError, TypeError):
-                object_name = ""
-        if not object_name:
-            object_name = f"{uid}/{did}/0"
-            print("Pas de nom de fichier annoncé : essai du nom par défaut.")
-        name, key = dreame_map.split_key(object_name)
-        url = cloud.interim_file_url(name)
-        if not url:
-            print("Le cloud ne donne pas d'adresse pour la carte.")
-            return 1
-        text = cloud.download(url).decode("utf-8", "replace")
+        m, backup = vacuum_maps.fetch(cloud, c.ip, c.token, c.model)
     except xc.CloudError as e:
         print(f"Erreur du cloud Xiaomi : {e}")
         return 1
-    os.makedirs(maps_dir(), mode=0o700, exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    backup = os.path.join(maps_dir(), f"carte-{stamp}.json")
-    with open(backup, "w", encoding="utf-8") as fh:
-        json.dump({"model": c.model, "object": name, "key": key, "data": text, "saved": stamp}, fh)
-    os.chmod(backup, 0o600)
-    print(f"Carte sauvegardée : {backup} ({len(text)} caractères)")
-    try:
-        m = dreame_map.decode(text, key, c.model)
     except dreame_map.MapError as e:
-        print(f"Décodage impossible : {e} (début du fichier : {text[:40]!r})")
+        print(f"Décodage impossible : {e}")
         return 1
+    print(f"Carte sauvegardée : {backup}")
     image = backup[:-5] + ".png"
     with open(image, "wb") as fh:
         fh.write(dreame_map.png(m.width, m.height, dreame_map.rgba(m)))
-    print(f"Image : {image} ({m.width} × {m.height} cases de {m.grid} mm, version {m.version})")
+    print(f"Image : {image} ({m.width} × {m.height} cases de {m.grid} mm, version {m.version}, "
+          f"{'carte enregistrée' if m.saved else 'image du moment'})")
     print(f"{len(m.rooms)} pièces :")
     for rid, r in sorted(m.rooms.items()):
         label = r.name or TYPES.get(r.type, f"type {r.type}")
-        print(f"  n° {rid} : {label} ({r.cells * m.grid * m.grid / 1e6:.1f} m²)")
+        print(f"  n° {rid} : {label} ({r.cells * m.grid * m.grid / 1e6:.1f} m²) réglages {m.cleanset.get(rid)}")
     print("Clés du JSON de la carte :", ", ".join(sorted(m.info)))
     return 0
 

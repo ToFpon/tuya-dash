@@ -3,7 +3,7 @@
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
-        [--vacuum] (faux aspirateur Xiaomi X20+ en local, onglet Aspirateur)
+        [--vacuum [--map] [--rooms=1,2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import os
@@ -30,6 +30,11 @@ if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux
     _fake_vac.props[(2, 1)] = 1
     os.environ["EURYCLEE_MIIO_PORT"] = str(_fake_vac.port)
     _vb.save_configs([_vb.VacuumConfig("Xiaomi X20+", "127.0.0.1", TOKEN, "xiaomi.vacuum.c102gl")])
+    if "map" in opts:                    # carte de démonstration (faux appartement) déjà sauvegardée
+        import demo_map
+        from euryclee.backend import vacuum_maps as _vm
+        _vm.save_backup("xiaomi.vacuum.c102gl", "demo", "demo",
+                        demo_map.map_text(english=os.environ.get("LANGUAGE", "").startswith("en")))
     opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
@@ -84,6 +89,21 @@ def ready(win):
         p.set_visible_page_name(opts["prefs"])
         p.present()
         app._shot_target = p
+    if "rooms" in opts:
+        def pick():
+            page = win.vacuum_page
+            if page is not None:
+                for card in page.cards.values():
+                    for rid in opts["rooms"].split(","):
+                        card.map_section.toggle(int(rid), True)
+            return False
+        GLib.timeout_add(1500, pick)
+    if "scroll" in opts:
+        def scroll():
+            if win.vacuum_page is not None:
+                win.vacuum_page.get_vadjustment().set_value(float(opts["scroll"]))
+            return False
+        GLib.timeout_add(int(opts.get("delay", "1800")) - 300, scroll)
     GLib.timeout_add(int(opts.get("delay", "1800")), shoot, win)
     return False
 

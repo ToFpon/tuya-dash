@@ -28,6 +28,7 @@ class FakeVacuum:
         self.start = time.time()
         self.silent = False
         self.calls: list = []
+        self.rooms = None
         self.props = {
             (2, 1): 6, (2, 2): 0, (2, 3): 1, (3, 1): 87, (3, 2): 1,
             (4, 2): 42, (4, 3): 3550, (4, 5): 2, (4, 6): 1, (4, 27): 0,
@@ -87,6 +88,9 @@ class FakeVacuum:
                 self.props[(2, 1)] = 1
             elif key == (2, 2):                  # stop-sweeping : en pause
                 self.props[(2, 1)] = 3
+            elif key == (4, 1):                  # start-clean (pièces : statut 18 + JSON « selects »)
+                self.rooms = params["in"]
+                self.props[(2, 1)] = 1
             elif key == (3, 1):                  # start-charge
                 self.props[(2, 1)] = 5
             return {"did": params["did"], "siid": key[0], "aiid": key[1], "code": 0, "out": []}

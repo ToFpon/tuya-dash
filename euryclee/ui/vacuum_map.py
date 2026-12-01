@@ -1,0 +1,495 @@
+"""Carte de l'aspirateur (cliquable : une pièce cliquée est choisie / retirée) et connexion au compte Xiaomi.
+
+La carte vient de la dernière sauvegarde (backend/vacuum_maps.py) : le nettoyage par pièce marche sans le cloud ;
+« Actualiser » la redemande par le compte Xiaomi (seul usage du cloud de Xiaomi, à la demande)."""
+
+from __future__ import annotations
+
+import datetime
+import os
+import threading
+from typing import Callable, Optional
+
+import cairo
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+from ..backend import dreame_map as dm  # noqa: E402
+from ..backend import xiaomi_cloud as xc  # noqa: E402
+from ..i18n import tr  # noqa: E402
+from .common import DialogWindow, combo_row  # noqa: E402
+
+
+def room_label(room: dm.Room) -> str:
+    if room.name:
+        return room.name
+    return {
+        0: tr("Pièce {n}"), 1: tr("Salon"), 2: tr("Chambre"), 3: tr("Bureau"), 4: tr("Cuisine"),
+        5: tr("Salle à manger"), 6: tr("Salle de bain"), 7: tr("Balcon"), 8: tr("Couloir"), 9: tr("Buanderie"),
+        10: tr("Dressing"), 12: tr("Bureau"), 15: tr("Chambre"),
+    }.get(room.type, tr("Pièce {n}")).format(n=room.id)
+
+
+def run_bg(fn: Callable, done: Callable):
+    def work():
+        try:
+            res, err = fn(), None
+        except Exception as e:      # noqa: BLE001 — rendu à l'interface
+            res, err = None, e
+        GLib.idle_add(lambda: (done(res, err), False)[1])
+    threading.Thread(target=work, daemon=True).start()
+
+
+class MapView(Gtk.DrawingArea):
+    """Carte dessinée (cairo), à la proportion de la carte ; pièces choisies vives, les autres pâlies."""
+
+    def __init__(self, on_toggle: Callable[[int], None]):
+        super().__init__(hexpand=True, content_height=380)
+        self.map: Optional[dm.MapData] = None
+        self.selected: set = set()
+        self._surface = None
+        self._surface_sel = None
+        self.on_toggle = on_toggle
+        self.set_draw_func(self._draw)
+        click = Gtk.GestureClick()
+        click.connect("released", self._clicked)
+        self.add_controller(click)
+        self.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+
+    def set_map(self, m: Optional[dm.MapData]):
+        self.map = m
+        self._surface = None
+        if m is not None:
+            self.set_content_height(max(240, min(520, int(560 * m.height / max(1, m.width)))))
+        self.queue_draw()
+
+    def set_selected(self, selected: set):
+        self.selected = set(selected)
+        self._surface = None
+        self.queue_draw()
+
+    def _make_surface(self):
+        m = self.map
+        rgba = dm.rgba(m, frozenset(self.selected))
+        bgra = bytearray(len(rgba))
+        bgra[0::4], bgra[1::4], bgra[2::4], bgra[3::4] = rgba[2::4], rgba[1::4], rgba[0::4], rgba[3::4]
+        stride = cairo.ImageSurface.format_stride_for_width(cairo.FORMAT_ARGB32, m.width)
+        if stride != m.width * 4:
+            rows = bytearray(stride * m.height)
+            for y in range(m.height):
+                rows[y * stride:y * stride + m.width * 4] = bgra[y * m.width * 4:(y + 1) * m.width * 4]
+            bgra = rows
+        self._surface = cairo.ImageSurface.create_for_data(bgra, cairo.FORMAT_ARGB32, m.width, m.height, stride)
+
+    def _layout(self, width, height):
+        m = self.map
+        scale = min(width / m.width, height / m.height)
+        ox = (width - m.width * scale) / 2
+        oy = (height - m.height * scale) / 2
+        return scale, ox, oy
+
+    def _draw(self, _area, cr, width, height):
+        m = self.map
+        if m is None:
+            return
+        if self._surface is None:
+            self._make_surface()
+        scale, ox, oy = self._layout(width, height)
+        cr.save()
+        cr.translate(ox, oy)
+        cr.scale(scale, scale)
+        cr.set_source_surface(self._surface, 0, 0)
+        cr.get_source().set_filter(cairo.FILTER_NEAREST)
+        cr.paint()
+        cr.restore()
+        # base et robot
+        for (x_mm, y_mm, _a), rgb, radius in ((m.charger, (0.25, 0.7, 0.35), 5), (m.robot, (0.95, 0.95, 0.95), 6)):
+            x, y = m.to_image(x_mm, y_mm)
+            if 0 <= x < m.width and 0 <= y < m.height:
+                cr.arc(ox + x * scale, oy + y * scale, radius, 0, 6.2832)
+                cr.set_source_rgb(*rgb)
+                cr.fill_preserve()
+                cr.set_source_rgb(0.2, 0.2, 0.22)
+                cr.set_line_width(1.5)
+                cr.stroke()
+        # noms des pièces
+        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_font_size(12)
+        for room in m.rooms.values():
+            if room.cells < 40:
+                continue
+            text = room_label(room)
+            ext = cr.text_extents(text)
+            cx, cy = ox + room.center[0] * scale, oy + room.center[1] * scale
+            x, y = cx - ext.width / 2 - ext.x_bearing, cy + ext.height / 2
+            cr.set_source_rgba(1, 1, 1, 0.75)
+            cr.rectangle(x + ext.x_bearing - 4, y + ext.y_bearing - 3, ext.width + 8, ext.height + 6)
+            cr.fill()
+            cr.set_source_rgb(0.12, 0.12, 0.14)
+            cr.move_to(x, y)
+            cr.show_text(text)
+
+    def _clicked(self, _gesture, _n, x, y):
+        m = self.map
+        if m is None:
+            return
+        scale, ox, oy = self._layout(self.get_width(), self.get_height())
+        rid = dm.room_at(m, (x - ox) / scale, (y - oy) / scale)
+        if rid is not None:
+            self.on_toggle(rid)
+
+
+class LoginDialog:
+    """Connexion au compte Xiaomi : identifiants, puis code de vérification ou captcha si Xiaomi les demande.
+    `on_done(cloud)` une fois connecté (session gardée dans un fichier privé, jamais le mot de passe)."""
+
+    SERVERS = [("de", "Europe"), ("cn", "中国 / China"), ("us", "United States"), ("ru", "Россия"),
+               ("sg", "Singapore"), ("in", "India")]
+
+    def __init__(self, parent, on_done: Callable[[xc.XiaomiCloud], None], cloud_class=xc.XiaomiCloud):
+        self.on_done = on_done
+        self.cloud_class = cloud_class
+        self.cloud: Optional[xc.XiaomiCloud] = None
+        self.step = "login"
+        self.win = DialogWindow(title=tr("Compte Xiaomi"), content_width=480, content_height=520,
+                                transient_for=parent)
+        view = Adw.ToolbarView()
+        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
+        cancel = Gtk.Button(label=tr("Annuler"))
+        cancel.connect("clicked", lambda *_: self.win.close())
+        header.pack_start(cancel)
+        self.go = Gtk.Button(label=tr("Se connecter"), css_classes=["suggested-action"])
+        self.go.connect("clicked", lambda *_: self.next())
+        header.pack_end(self.go)
+        self.spinner = Gtk.Spinner()
+        header.pack_end(self.spinner)
+        view.add_top_bar(header)
+        page = Adw.PreferencesPage()
+        g = Adw.PreferencesGroup(description=tr(
+            "Seulement pour la carte : l'aspirateur ne la donne pas en local. Le mot de passe n'est jamais gardé ; "
+            "Euryclée garde une clé de session dans un fichier privé."))
+        self.user = Adw.EntryRow(title=tr("Courriel, téléphone ou identifiant Xiaomi"))
+        self.password = Adw.PasswordEntryRow(title=tr("Mot de passe"))
+        self.server = combo_row(tr("Serveur"), [n for _c, n in self.SERVERS])
+        for row in (self.user, self.password, self.server):
+            g.add(row)
+        page.add(g)
+        self.code_group = Adw.PreferencesGroup(visible=False)
+        self.captcha = Gtk.Picture(can_shrink=False, halign=Gtk.Align.CENTER, visible=False, margin_bottom=8)
+        self.code_group.set_header_suffix(None)
+        self.code = Adw.EntryRow(title=tr("Code"))
+        self.code.connect("entry-activated", lambda *_: self.next())
+        self.code_group.add(self.code)
+        page.add(self.code_group)
+        self.error = Gtk.Label(css_classes=["error"], wrap=True, margin_start=12, margin_end=12, margin_bottom=12)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.set_vexpand(True)
+        box.append(page)
+        box.append(self.captcha)
+        box.append(self.error)
+        view.set_content(box)
+        self.win.set_child(view)
+
+    def present(self):
+        self.win.present()
+
+    def _busy(self, busy: bool):
+        self.go.set_sensitive(not busy)
+        self.spinner.set_spinning(busy)
+        if busy:
+            self.error.set_label("")
+
+    def _message(self, err) -> str:
+        if isinstance(err, xc.CloudError):
+            if err.code == "network":
+                return tr("Pas de connexion aux serveurs de Xiaomi ({msg})").format(msg=err.msg)
+            if err.code == "auth":
+                return tr("Compte ou mot de passe refusé")
+            if err.code == "2fa":
+                return tr("Code refusé ou expiré ({msg})").format(msg=err.msg)
+            return tr("Réponse inattendue de Xiaomi ({msg})").format(msg=err.msg)
+        return str(err)
+
+    def next(self):
+        if self.step == "login":
+            user, password = self.user.get_text().strip(), self.password.get_text()
+            if not user or not password:
+                self.error.set_label(tr("Donnez le compte et le mot de passe"))
+                return
+            self.cloud = self.cloud_class(self.SERVERS[self.server.get_selected()][0])
+            self._busy(True)
+            run_bg(lambda: self.cloud.login(user, password), self._logged)
+        elif self.step == "captcha":
+            code = self.code.get_text().strip()
+            self._busy(True)
+            run_bg(lambda: self.cloud.answer_captcha(self.user.get_text().strip(), self.password.get_text(), code),
+                   self._logged)
+        elif self.step == "2fa":
+            code = self.code.get_text().strip()
+            if not code:
+                return
+            self._busy(True)
+            run_bg(lambda: (self.cloud.verify_code(code), "ok")[1], self._logged)
+
+    def _logged(self, state, err):
+        self._busy(False)
+        if err is not None:
+            self.error.set_label(self._message(err))
+            return
+        if state == "ok":
+            try:
+                self.cloud.save_session()
+            except OSError:
+                pass
+            self.password.set_text("")
+            self.win.close()
+            self.on_done(self.cloud)
+        elif state == "captcha":
+            self.step = "captcha"
+            self.code_group.set_visible(True)
+            self.code_group.set_title(tr("Recopiez les caractères de l'image"))
+            self.code.set_text("")
+            try:
+                tex = Gdk.Texture.new_from_bytes(GLib.Bytes.new(self.cloud.captcha_png or b""))
+                self.captcha.set_paintable(tex)
+                self.captcha.set_visible(True)
+            except GLib.Error:
+                self.captcha.set_visible(False)
+            self.go.set_label(tr("Valider"))
+        elif state == "2fa":
+            self.step = "2fa"
+            self._busy(True)
+            run_bg(self.cloud.send_code, self._code_sent)
+
+    def _code_sent(self, dest, err):
+        self._busy(False)
+        self.code_group.set_visible(True)
+        self.captcha.set_visible(False)
+        self.go.set_label(tr("Valider"))
+        if err is not None:
+            self.error.set_label(self._message(err))
+            return
+        self.code_group.set_title(tr("Xiaomi a envoyé un code à {dest}").format(dest=dest))
+        self.code.set_text("")
+        self.code.grab_focus()
+
+
+class MapSection(Gtk.Box):
+    """Carte + pièces + « Nettoyer les pièces choisies » dans la carte d'un aspirateur."""
+
+    def __init__(self, page, card):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        from ..backend import vacuum_maps as vm
+        self.vm = vm
+        self.page, self.card = page, card
+        self.map: Optional[dm.MapData] = None
+        self.map_path = ""
+        self.selected: set = set()
+        self.settings: dict = {}           # pièce → [aspiration, passages]
+        self._quiet = False
+
+        self.group = Adw.PreferencesGroup(title=tr("Carte et pièces"))
+        tools = Gtk.Box(spacing=6)
+        self.spinner = Gtk.Spinner()
+        tools.append(self.spinner)
+        self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic", css_classes=["flat"],
+                                         tooltip_text=tr("Actualiser la carte (compte Xiaomi)"))
+        self.refresh_button.connect("clicked", lambda *_: self.refresh())
+        tools.append(self.refresh_button)
+        menu = Gtk.MenuButton(icon_name="view-more-symbolic", css_classes=["flat"], tooltip_text=tr("Plus"))
+        pop_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin_top=6, margin_bottom=6,
+                          margin_start=6, margin_end=6)
+        for label, fn in ((tr("Ouvrir le dossier des sauvegardes"), self.open_backups),
+                          (tr("Se déconnecter du compte Xiaomi"), self.logout)):
+            b = Gtk.Button(label=label, css_classes=["flat"])
+            b.get_child().set_xalign(0)
+            b.connect("clicked", lambda b, fn=fn: (menu.popdown(), fn()))
+            pop_box.append(b)
+        menu.set_popover(Gtk.Popover(child=pop_box))
+        tools.append(menu)
+        self.group.set_header_suffix(tools)
+        self.connect_row = Adw.ActionRow(
+            title=tr("Afficher la carte et nettoyer pièce par pièce"),
+            subtitle=tr("L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le nettoyage des "
+                        "pièces passe en local"))
+        b = Gtk.Button(label=tr("Se connecter…"), valign=Gtk.Align.CENTER)
+        b.connect("clicked", lambda *_: self.login())
+        self.connect_row.add_suffix(b)
+        self.group.add(self.connect_row)
+        self.append(self.group)
+
+        self.view = MapView(self.toggle)
+        frame = Gtk.Frame(child=self.view, css_classes=["card"])
+        self.map_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.map_box.append(frame)
+        self.date = Gtk.Label(css_classes=["dim-label", "caption"], xalign=0)
+        self.map_box.append(self.date)
+        self.append(self.map_box)
+
+        self.rooms_group = Adw.PreferencesGroup(
+            title=tr("Pièces"), description=tr("Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"))
+        self.append(self.rooms_group)
+        self.room_rows: dict = {}
+        self.clean_button = Gtk.Button(label=tr("Nettoyer les pièces choisies"), halign=Gtk.Align.CENTER,
+                                       css_classes=["pill", "suggested-action"])
+        self.clean_button.connect("clicked", lambda *_: self.clean())
+        self.append(self.clean_button)
+        found = vm.latest()
+        self.set_map(*(found if found else (None, "")))
+
+    # ------------------------------------------------ carte
+    def set_map(self, m: Optional[dm.MapData], path: str = ""):
+        self.map, self.map_path = m, path
+        has = m is not None and bool(m.rooms)
+        self.connect_row.set_visible(not has)
+        self.map_box.set_visible(has)
+        self.rooms_group.set_visible(has)
+        self.clean_button.set_visible(has)
+        self.refresh_button.set_visible(True)
+        self.view.set_map(m if has else None)
+        for row in self.room_rows.values():
+            self.rooms_group.remove(row[0])
+        self.room_rows = {}
+        if not has:
+            return
+        stamp = os.path.basename(path)[6:21] if path else ""
+        try:
+            when = datetime.datetime.strptime(stamp, "%Y%m%d-%H%M%S").strftime("%d/%m/%Y %H:%M")
+        except ValueError:
+            when = ""
+        self.date.set_label(tr("Carte du {when}").format(when=when) if when else "")
+        self.selected &= set(m.rooms)
+
+        def order(rid):
+            cs = m.cleanset.get(rid)
+            return (cs[3] if cs and len(cs) > 3 and isinstance(cs[3], int) else 99, rid)
+        for rid in sorted(m.rooms, key=order):
+            cs = m.cleanset.get(rid) or []
+            suction = cs[0] if cs and cs[0] in (0, 1, 2, 3) else 1
+            passes = cs[2] if len(cs) > 2 and cs[2] in (1, 2, 3) else 1
+            self.settings.setdefault(rid, [suction, passes])
+            row = Adw.ExpanderRow()
+            row.set_use_markup(False)
+            row.set_title(room_label(m.rooms[rid]))
+            check = Gtk.CheckButton(valign=Gtk.Align.CENTER, active=rid in self.selected)
+            check.connect("toggled", lambda c, rid=rid: None if self._quiet else self.toggle(rid, c.get_active()))
+            row.add_prefix(check)
+            from .vacuum import suction_labels
+            combo = combo_row(tr("Aspiration"), suction_labels(), self.settings[rid][0])
+            combo.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, 0, r.get_selected()))
+            row.add_row(combo)
+            spin = Adw.SpinRow.new_with_range(1, 3, 1)
+            spin.set_title(tr("Passages"))
+            spin.set_value(self.settings[rid][1])
+            spin.connect("notify::value", lambda r, *_, rid=rid: self._setting(rid, 1, int(r.get_value())))
+            row.add_row(spin)
+            self.rooms_group.add(row)
+            self.room_rows[rid] = (row, check)
+            self._summary(rid)
+        self._sync()
+
+    def _setting(self, rid, index, value):
+        self.settings[rid][index] = value
+        self._summary(rid)
+
+    def _summary(self, rid):
+        from .vacuum import suction_labels
+        suction, passes = self.settings[rid]
+        from ..i18n import ntr
+        self.room_rows[rid][0].set_subtitle(
+            suction_labels()[suction] + " · " + ntr("{n} passage", "{n} passages", passes).format(n=passes))
+
+    def toggle(self, rid: int, on: Optional[bool] = None):
+        on = (rid not in self.selected) if on is None else on
+        if on:
+            self.selected.add(rid)
+        else:
+            self.selected.discard(rid)
+        self._sync()
+
+    def _sync(self):
+        self._quiet = True
+        for rid, (_row, check) in self.room_rows.items():
+            check.set_active(rid in self.selected)
+        self._quiet = False
+        self.view.set_selected(self.selected)
+        n = len(self.selected)
+        from ..i18n import ntr
+        self.clean_button.set_sensitive(n > 0 and self.card.state.online is True)
+        self.clean_button.set_label(ntr("Nettoyer {n} pièce", "Nettoyer {n} pièces", n).format(n=n) if n
+                                    else tr("Nettoyer les pièces choisies"))
+
+    def selects(self) -> list:
+        m = self.map
+        out = []
+        for rid in [r for r in self.room_rows if r in self.selected]:     # ordre de la liste = ordre de l'appli
+            cs = m.cleanset.get(rid) or []
+            water = cs[1] if len(cs) > 1 and isinstance(cs[1], int) else self.card.state.values.get("mop_mode", 2)
+            suction, passes = self.settings[rid]
+            out.append((rid, passes, suction, water))
+        return out
+
+    def clean(self):
+        selects = self.selects()
+        if selects:
+            self.page.command(self.card, "rooms", selects)
+
+    # ------------------------------------------------ compte Xiaomi
+    def login(self, then_refresh: bool = True):
+        dlg = LoginDialog(self.get_root(), lambda cloud: self._logged(cloud, then_refresh),
+                          cloud_class=getattr(self.page, "cloud_class", xc.XiaomiCloud))
+        self.page.login_dialog = dlg
+        dlg.present()
+
+    def _logged(self, cloud, then_refresh):
+        self.page.cloud = cloud
+        if then_refresh:
+            self.refresh()
+
+    def refresh(self):
+        cloud = self.page.cloud or xc.XiaomiCloud.from_saved()
+        if cloud is None:
+            self.login()
+            return
+        self.page.cloud = cloud
+        c = self.card.config
+        port = int(os.environ.get("EURYCLEE_MIIO_PORT") or 54321)
+        self.spinner.set_spinning(True)
+        self.refresh_button.set_sensitive(False)
+        run_bg(lambda: self.vm.fetch(cloud, c.ip, c.token, c.model, port=port), self._fetched)
+
+    def _fetched(self, res, err):
+        from .common import toast
+        self.spinner.set_spinning(False)
+        self.refresh_button.set_sensitive(True)
+        if err is not None:
+            if isinstance(err, xc.CloudError) and err.code == "auth":
+                self.page.cloud = None
+                xc.XiaomiCloud.forget()
+                toast(self, tr("Session Xiaomi expirée : reconnectez-vous"))
+                self.login()
+            elif isinstance(err, xc.CloudError):
+                toast(self, tr("Carte pas reçue ({msg})").format(msg=err.msg or err.code))
+            else:
+                toast(self, tr("Carte illisible ({msg})").format(msg=str(err)))
+            return
+        m, path = res
+        self.set_map(m, path)
+        toast(self, tr("Carte à jour, sauvegardée"))
+
+    def logout(self):
+        from .common import toast
+        xc.XiaomiCloud.forget()
+        self.page.cloud = None
+        toast(self, tr("Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"))
+
+    def open_backups(self):
+        from gi.repository import Gio
+        os.makedirs(self.vm.maps_dir(), mode=0o700, exist_ok=True)
+        try:
+            Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.vm.maps_dir()).get_uri(), None)
+        except GLib.Error:
+            pass

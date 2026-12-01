@@ -53,6 +53,9 @@ class MapData:
     cells: bytes                     # classe de chaque case, ligne par ligne, y VERS LE BAS (image)
     rooms: dict = field(default_factory=dict)
     info: dict = field(default_factory=dict)
+    saved: bool = False              # carte ENREGISTRÉE (« rism »), pas l'image du moment
+    cleanset: dict = field(default_factory=dict)     # réglages par pièce de l'appli : {id: [aspiration, eau,
+    #                                                  passages, ordre, …]} (vu chez Tof : [2, 4, 2, 1, 2, 0])
 
     def to_image(self, x_mm: int, y_mm: int) -> tuple:
         x = (x_mm - self.left) / self.grid
@@ -97,23 +100,44 @@ def decrypt(raw: bytes, key: str, iv: str) -> bytes:
     return dec.update(raw) + dec.finalize()
 
 
-def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c102gl") -> MapData:
-    """Texte du fichier de carte (« base64[,CLÉ] ») → MapData. `key` : celle du nom du fichier, si le texte ne la
-    porte pas."""
-    data, own_key = split_key(text)
-    key = key or own_key
-    raw_b64 = data.replace("_", "/").replace("-", "+")
+def _unpack(data: str, key: Optional[str], iv: Optional[str]) -> bytes:
+    raw_b64 = data.strip().replace("_", "/").replace("-", "+")
     try:
         raw = base64.b64decode(raw_b64 + "=" * (-len(raw_b64) % 4))
     except (ValueError, TypeError):
         raise MapError("base64") from None
-    iv = MODEL_IV.get(model)
     if key and iv:
         raw = decrypt(raw, key, iv)
     try:
-        raw = zlib.decompressobj().decompress(raw)
+        return zlib.decompressobj().decompress(raw)
     except zlib.error:
         raise MapError("zlib (chiffrement ?)") from None
+
+
+def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c102gl") -> MapData:
+    """Texte du fichier de carte (« base64[,CLÉ] ») → MapData. `key` : celle du nom du fichier, si le texte ne la
+    porte pas. Vu chez Tof : robot sur sa base, l'image du moment est VIDE (toutes les cases à 0) ; la carte
+    enregistrée, avec ses pièces, est dans le champ « rism » (base64 + zlib, sans chiffrement) → c'est elle qui est
+    rendue, la position du robot vient de l'image du moment."""
+    data, own_key = split_key(text)
+    current = parse(_unpack(data, key or own_key, MODEL_IV.get(model)))
+    rism = current.info.get("rism")
+    if isinstance(rism, str) and rism:
+        try:
+            saved = parse(_unpack(rism, None, None))
+        except MapError:
+            saved = None
+        if saved is not None and (saved.rooms or not current.rooms):
+            saved.saved = True
+            saved.robot = current.robot
+            saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
+            saved.cleanset = current.cleanset
+            return saved
+    return current
+
+
+def parse(raw: bytes) -> MapData:
+    """Carte en clair (en-tête, cases, JSON) → MapData."""
     if len(raw) < HEADER:
         raise MapError("header")
     map_id, _frame_id, frame_type = struct.unpack_from("<hhb", raw, 0)
@@ -160,8 +184,16 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         if isinstance(meta.get("type"), int):
             room.type = meta["type"]
         rooms[rid] = room
+    cleanset = {}
+    try:
+        cs = info.get("cleanset")
+        cs = json.loads(cs) if isinstance(cs, str) else cs
+        if isinstance(cs, dict):
+            cleanset = {int(k): v for k, v in cs.items() if str(k).isdigit() and isinstance(v, list)}
+    except ValueError:
+        cleanset = {}
     return MapData(map_id, frame_type, width, height, grid, left, top, (rx, ry, ra), (cx, cy, ca), version,
-                   bytes(cells), rooms, info)
+                   bytes(cells), rooms, info, cleanset=cleanset)
 
 
 # ------------------------------------------------ image

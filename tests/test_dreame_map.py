@@ -20,8 +20,8 @@ from euryclee.backend import dreame_map as dm  # noqa: E402
 from euryclee.backend import xiaomi_cloud as xc  # noqa: E402
 
 
-def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl"):
-    """Carte 6 × 4 : rangée du BAS (dans le fichier) = pièce 1, rangée du haut = mur, pièce 2 à droite."""
+def saved_map_raw():
+    """Carte 6 × 4 en clair : rangée du BAS (dans le fichier) = pièce 1, rangée du haut = mur, pièce 2 à droite."""
     w, h = 6, 4
     rows = [
         [1, 1, 1, 2, 2, 2],          # y = 0 (bas)
@@ -33,7 +33,19 @@ def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl"):
     info = {"seg_inf": {"1": {"name": base64.b64encode("Séjour".encode()).decode(), "type": 1},
                         "2": {"type": 4}}}
     head = struct.pack("<hhb", 7, 1, 73) + struct.pack("<11h", 100, 200, 90, 0, 0, 0, 50, w, h, -150, -100)
-    raw = zlib.compress(head + pixels + json.dumps(info).encode())
+    return head + pixels + json.dumps(info).encode()
+
+
+def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False):
+    """Fichier de carte chiffré ; `rism` : comme chez Tof (robot sur sa base), image du moment VIDE et carte
+    enregistrée dans « rism » (base64 + zlib, sans chiffrement), réglages par pièce dans « cleanset »."""
+    if rism:
+        saved = base64.b64encode(zlib.compress(saved_map_raw())).decode().replace("/", "_").replace("+", "-")
+        info = {"rism": saved, "cleanset": json.dumps({"1": [2, 4, 2, 2, 2, 0], "2": [1, 3, 1, 1, 2, 0]})}
+        head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", -625, -391, 0, 0, 0, 0, 50, 3, 2, 0, 0)
+        raw = zlib.compress(head + bytes(6) + json.dumps(info).encode())
+    else:
+        raw = zlib.compress(saved_map_raw())
     k = hashlib.sha256(key.encode()).hexdigest()[:32].encode()
     padder = padding.PKCS7(128).padder()
     data = padder.update(raw) + padder.finalize()
@@ -54,6 +66,32 @@ class MapTest(unittest.TestCase):
         self.assertEqual(m.cells[6 * 3], dm.ROOM + 1)              # bas gauche de l'image = pièce 1
         self.assertEqual(dm.room_at(m, 4, 3), 2)
         self.assertEqual(dm.room_at(m, 0, 1), 1)                    # case vide : pièce la plus proche
+
+    def test_saved_map_in_rism(self):
+        m = dm.decode(make_map(rism=True))
+        self.assertTrue(m.saved)
+        self.assertEqual(sorted(m.rooms), [1, 2])
+        self.assertEqual(m.rooms[1].name, "Séjour")
+        self.assertEqual(m.cleanset[2], [1, 3, 1, 1, 2, 0])
+        self.assertEqual(m.robot, (-625, -391, 0))                  # position : image du moment
+
+    def test_backups(self):
+        import tempfile
+        from euryclee.backend import vacuum_maps as vm
+        old = os.environ.get("XDG_DATA_HOME")
+        os.environ["XDG_DATA_HOME"] = tempfile.mkdtemp()
+        try:
+            self.assertIsNone(vm.latest())
+            text, key = dm.split_key(make_map(rism=True))
+            path = vm.save_backup("xiaomi.vacuum.c102gl", "obj", key, text)
+            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+            m, found = vm.latest()
+            self.assertEqual((found, sorted(m.rooms)), (path, [1, 2]))
+        finally:
+            if old is None:
+                os.environ.pop("XDG_DATA_HOME", None)
+            else:
+                os.environ["XDG_DATA_HOME"] = old
 
     def test_wrong_key(self):
         text, _key = dm.split_key(make_map())

@@ -126,9 +126,30 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   nettoyage, 20 s sinon, commandes une à une). `ui/vacuum.py` : onglet « Aspirateur » (après les onglets Tuya, avant
   Scènes ; liens gardés entre deux reconstructions des onglets, `MainWindow._sync_vacuums`), Préférences →
   Appareils → « Aspirateurs Xiaomi » (Ajouter… : sortie de « Xiaomi Cloud Tokens Extractor » collée, champs vérifiés ;
-  Retirer). Pas de carte ni de nettoyage pièce par pièce (carte = cloud). Tests : `tests/fake_miio.py` (vrai
+  Retirer). Carte et pièces : voir plus bas. Tests : `tests/fake_miio.py` (vrai
   protocole, faux token), `test_vacuum`, étape `aspirateur` d'ui_smoke ; capture `--vacuum` ; `EURYCLEE_MIIO_PORT`.
   Pas d'aspirateur ici ; VALIDÉ chez Tof sur son vrai X20+ (0.3.0).
+- CARTE de l'aspirateur et nettoyage par pièce (demande de Tof, « le beurre et l'argent du beurre » ; X20+ = un
+  Dreame) : en local, `map-req` (6.1) renvoie des champs VIDES (vu chez Tof, `tools/vacuum_map.py`) — la carte passe
+  par le cloud de XIAOMI, deuxième exception au « tout en local », seulement à la demande (bouton « Actualiser » /
+  « Se connecter… »). Repris de dreame-vacuum (Tasshack, MIT : crédité À propos, README, debian/copyright), réécrit
+  sans requests / pycryptodome : `backend/xiaomi_cloud.py` (connexion account.xiaomi.com en 3 étapes, code de
+  vérification par SMS / courriel, captcha ; appels https://de.api.io.mi.com/app chiffrés en RC4 maison ; session
+  gardée dans xiaomi-cloud.json 0600, JAMAIS le mot de passe), `backend/vacuum_maps.py` (l'aspirateur dépose sa carte
+  sur demande locale, nom du fichier = propriété 6.3 lue au cloud, get_interim_file_url, téléchargement ; CHAQUE carte
+  sauvegardée dans ~/.local/share/euryclee/maps/carte-*.json, 0600 ; la dernière est relue au démarrage : le nettoyage
+  par pièce marche sans le cloud), `backend/dreame_map.py` (base64 « _ - », AES-256-CBC clé = sha256(clé du nom du
+  fichier)[:32], IV = clé du MODÈLE tirée de la table DEVICE_INFO de dreame-vacuum, zlib ; en-tête 27 octets, cases,
+  JSON). PIÈGE vu sur la vraie carte de Tof : robot sur sa base, image du moment TOUTE à 0 ; la carte enregistrée
+  est dans « rism » (base64 + zlib, sans chiffrement) avec « seg_inf » (noms en base64 : C, WC, Ch1, Entrée, SDB…) ;
+  réglages par pièce de l'appli dans « cleanset » ({id: [aspiration, eau, passages, ordre, …]}). Cases v1 : id de
+  pièce = p & 0x3F, mur = p >> 7 ; retournées verticalement pour l'image (sens à confirmer chez Tof). Nettoyage par
+  pièce LOCAL : action 4.1, [{piid 1: 18}, {piid 10: {"selects": [[pièce, passages, aspiration, eau, ordre]]}}].
+  `ui/vacuum_map.py` : `MapView` (cairo, clic = pièce choisie), `MapSection` (pièces dans l'ordre de l'appli,
+  aspiration / passages par pièce pour ce lancement, « Nettoyer N pièces », sauvegardes, déconnexion),
+  `LoginDialog`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
+  `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
+  (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.

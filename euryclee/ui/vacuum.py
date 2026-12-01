@@ -82,6 +82,9 @@ class VacuumCard(Gtk.Box):
             buttons.append(b)
             self.buttons[name_] = b
         self.append(buttons)
+        from .vacuum_map import MapSection
+        self.map_section = MapSection(page, self)
+        self.append(self.map_section)
 
         settings_g = Adw.PreferencesGroup(title=tr("Réglages"))
         self.suction = combo_row(tr("Aspiration"), suction_labels())
@@ -183,6 +186,9 @@ class VacuumCard(Gtk.Box):
                 self.total_lab.set_label("—")
         finally:
             self._quiet = False
+        section = getattr(self, "map_section", None)
+        if section is not None:
+            section._sync()                  # « Nettoyer les pièces » grisé si l'aspirateur ne répond pas
 
 
 class VacuumPage(Gtk.ScrolledWindow):
@@ -194,6 +200,8 @@ class VacuumPage(Gtk.ScrolledWindow):
         self.set_child(Adw.Clamp(maximum_size=640, child=self.box))
         self.cards: dict[str, VacuumCard] = {}
         self.links: dict[str, vb.VacuumLink] = {}
+        self.cloud = None                # compte Xiaomi (carte), ouvert à la demande
+        self.login_dialog = None
         self.reload()
 
     def reload(self):
@@ -231,6 +239,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             if card is not None and not ok:
                 toast(card, tr("« {name} » n'a pas répondu à la commande").format(name=shown(card.config.name)))
                 card.update(card.state)                  # remet les réglages comme avant
+            elif card is not None and name == "rooms":
+                toast(card, tr("Nettoyage des pièces lancé"))
             return False
         GLib.idle_add(show)
 
@@ -240,6 +250,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             return
         if kind == "action":
             link.action(arg)
+        elif kind == "rooms":
+            link.clean_rooms(arg)
         else:
             link.set(*arg)
 

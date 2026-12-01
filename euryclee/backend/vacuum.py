@@ -147,6 +147,10 @@ class VacuumLink(threading.Thread):
     def set(self, name: str, value):
         self.commands.put(("set", (name, value)))
 
+    def clean_rooms(self, selects: list):
+        """[(pièce, passages, aspiration, eau)] → nettoyage de ces pièces (action 4.1, local)."""
+        self.commands.put(("rooms", list(selects)))
+
     def _read(self):
         props = self.spec["props"]
         try:
@@ -166,6 +170,11 @@ class VacuumLink(threading.Thread):
         try:
             if kind == "action":
                 ok = self.dev.action(*self.spec["actions"][arg])
+            elif kind == "rooms":
+                from .dreame_map import room_clean_params
+                result = self.dev.send("action", {"did": "call-4-1", "siid": 4, "aiid": 1,
+                                                  "in": room_clean_params(arg)})
+                ok = isinstance(result, dict) and result.get("code", 0) == 0
             else:
                 name, value = arg
                 ok = self.dev.set_property(*self.spec["props"][name], value)
@@ -174,7 +183,7 @@ class VacuumLink(threading.Thread):
         except miio.MiioError as e:
             err = e.code
         if self.done is not None:
-            self.done(self.config.id, arg if kind == "action" else arg[0], ok, err)
+            self.done(self.config.id, arg if kind == "action" else "rooms" if kind == "rooms" else arg[0], ok, err)
 
     def run(self):
         while not self._stop.is_set():

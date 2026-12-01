@@ -1,5 +1,6 @@
 """Aspirateur Xiaomi en local : vrai protocole miIO contre un faux X20+ (tests/fake_miio.py), faux token."""
 
+import json
 import os
 import sys
 import tempfile
@@ -95,6 +96,12 @@ class VacuumTest(unittest.TestCase):
             self.assertEqual(results, [("start", True, ""), ("suction", True, "")])
             self.assertEqual(fake.props[(2, 1)], 1)
             self.assertEqual(fake.props[(2, 3)], 2)
+            link.clean_rooms([(3, 2, 1, 4), (1, 1, 2, 4)])
+            deadline = time.time() + 8
+            while fake.rooms is None and time.time() < deadline:
+                got.wait(0.2)
+            self.assertEqual(fake.rooms[0], {"piid": 1, "value": 18})
+            self.assertEqual(json.loads(fake.rooms[1]["value"]), {"selects": [[3, 2, 1, 4, 1], [1, 1, 2, 4, 2]]})
             fake.silent = True                     # aspirateur débranché
             got.clear()
             link.refresh()

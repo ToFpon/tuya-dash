@@ -12,11 +12,11 @@ msgstr ""
 msgid "Protocole local"
 msgstr "Lokales Protokoll"
 
-#: euryclee/app.py:74
+#: euryclee/app.py:76
 msgid "Icônes"
 msgstr "Symbole"
 
-#: euryclee/app.py:76
+#: euryclee/app.py:78
 msgid "Remerciements"
 msgstr "Dank"
 
@@ -188,7 +188,7 @@ msgstr "„Orientierungslicht“: Kontrollleuchte an, wenn das Licht aus ist"
 msgid "Dans Euryclée"
 msgstr "In Euryclée"
 
-#: euryclee/ui/detail.py:448 euryclee/ui/vacuum.py:282
+#: euryclee/ui/detail.py:448 euryclee/ui/vacuum.py:294
 msgid "Nom"
 msgstr "Name"
 
@@ -212,7 +212,7 @@ msgstr ""
 msgid "Informations"
 msgstr "Informationen"
 
-#: euryclee/ui/detail.py:466 euryclee/ui/vacuum.py:285
+#: euryclee/ui/detail.py:466 euryclee/ui/vacuum.py:297
 msgid "Modèle"
 msgstr "Modell"
 
@@ -300,7 +300,7 @@ msgstr "Kontrollleuchte an"
 msgid "Après une coupure de courant"
 msgstr "Nach einem Stromausfall"
 
-#: euryclee/ui/detail.py:434 euryclee/ui/vacuum.py:95
+#: euryclee/ui/detail.py:434 euryclee/ui/vacuum.py:98
 msgid "Verrouillage enfant"
 msgstr "Kindersicherung"
 
@@ -321,7 +321,7 @@ msgid "« {name} » n'est pas joignable"
 msgstr "„{name}“ ist nicht erreichbar"
 
 #: euryclee/ui/detail.py:389 euryclee/ui/scenes.py:223
-#: euryclee/ui/vacuum.py:106
+#: euryclee/ui/vacuum.py:109
 msgid "Lancer"
 msgstr "Ausführen"
 
@@ -523,7 +523,8 @@ msgstr "Noch nicht importiert (tinytuya.json)"
 msgid "Tuya prévient par courriel avant la fin ; notez la date ci-dessus"
 msgstr "Tuya schickt vor dem Ende eine E-Mail; tragen Sie das Datum oben ein"
 
-#: euryclee/ui/preferences.py:229 euryclee/ui/vacuum.py:261
+#: euryclee/ui/preferences.py:229 euryclee/ui/vacuum.py:273
+#: euryclee/ui/vacuum_map.py:161
 msgid "Annuler"
 msgstr "Abbrechen"
 
@@ -910,7 +911,7 @@ msgstr "Verbunden"
 msgid "Connexion…"
 msgstr "Verbinden …"
 
-#: euryclee/ui/texts.py:206 euryclee/ui/vacuum.py:146
+#: euryclee/ui/texts.py:206 euryclee/ui/vacuum.py:149
 msgid "Injoignable"
 msgstr "Nicht erreichbar"
 
@@ -964,7 +965,7 @@ msgstr[1] "{n} von {total} an"
 msgid "Allumée · {w} W"
 msgstr "An · {w} W"
 
-#: euryclee/ui/texts.py:188 euryclee/ui/vacuum.py:159
+#: euryclee/ui/texts.py:188 euryclee/ui/vacuum.py:162
 msgid "Pile {pct} %"
 msgstr "Batterie {pct} %"
 
@@ -1014,11 +1015,11 @@ msgstr "Hoch"
 msgid "{h} h {m:02d}"
 msgstr "{h} Std. {m:02d}"
 
-#: euryclee/ui/vacuum.py:87
+#: euryclee/ui/vacuum.py:90 euryclee/ui/vacuum_map.py:381
 msgid "Aspiration"
 msgstr "Saugkraft"
 
-#: euryclee/ui/vacuum.py:91
+#: euryclee/ui/vacuum.py:94
 msgid "Débit d'eau de la serpillière"
 msgstr "Wassermenge des Wischmopps"
 
@@ -1110,75 +1111,75 @@ msgstr "Pause"
 msgid "Localiser"
 msgstr "Orten"
 
-#: euryclee/ui/vacuum.py:86
+#: euryclee/ui/vacuum.py:89
 msgid "Réglages"
 msgstr "Einstellungen"
 
-#: euryclee/ui/vacuum.py:96
+#: euryclee/ui/vacuum.py:99
 msgid "Les boutons de l'aspirateur ne répondent plus"
 msgstr "Die Tasten des Saugroboters reagieren nicht mehr"
 
-#: euryclee/ui/vacuum.py:102
+#: euryclee/ui/vacuum.py:105
 msgid "Station"
 msgstr "Station"
 
-#: euryclee/ui/vacuum.py:103
+#: euryclee/ui/vacuum.py:106
 msgid "Vider le bac à poussière"
 msgstr "Staubbehälter leeren"
 
-#: euryclee/ui/vacuum.py:103
+#: euryclee/ui/vacuum.py:106
 msgid "Laver la serpillière"
 msgstr "Mopp waschen"
 
-#: euryclee/ui/vacuum.py:104
+#: euryclee/ui/vacuum.py:107
 msgid "Sécher la serpillière"
 msgstr "Mopp trocknen"
 
-#: euryclee/ui/vacuum.py:113
+#: euryclee/ui/vacuum.py:116
 msgid "Entretien"
 msgstr "Wartung"
 
-#: euryclee/ui/vacuum.py:113
+#: euryclee/ui/vacuum.py:116
 msgid "Durée de vie restante des pièces"
 msgstr "Restlebensdauer der Teile"
 
-#: euryclee/ui/vacuum.py:115
+#: euryclee/ui/vacuum.py:118
 msgid "Brosse principale"
 msgstr "Hauptbürste"
 
-#: euryclee/ui/vacuum.py:115
+#: euryclee/ui/vacuum.py:118
 msgid "Brosse latérale"
 msgstr "Seitenbürste"
 
-#: euryclee/ui/vacuum.py:116
+#: euryclee/ui/vacuum.py:119
 msgid "Filtre"
 msgstr "Filter"
 
-#: euryclee/ui/vacuum.py:116
+#: euryclee/ui/vacuum.py:119
 msgid "Serpillière"
 msgstr "Wischmopp"
 
-#: euryclee/ui/vacuum.py:128
+#: euryclee/ui/vacuum.py:131
 msgid "Nettoyages"
 msgstr "Reinigungen"
 
-#: euryclee/ui/vacuum.py:129
+#: euryclee/ui/vacuum.py:132
 msgid "Dernier nettoyage"
 msgstr "Letzte Reinigung"
 
-#: euryclee/ui/vacuum.py:133
+#: euryclee/ui/vacuum.py:136
 msgid "Depuis la mise en service"
 msgstr "Seit Inbetriebnahme"
 
-#: euryclee/ui/vacuum.py:257
+#: euryclee/ui/vacuum.py:269
 msgid "Ajouter un aspirateur Xiaomi"
 msgstr "Xiaomi-Saugroboter hinzufügen"
 
-#: euryclee/ui/vacuum.py:264
+#: euryclee/ui/vacuum.py:276
 msgid "Ajouter"
 msgstr "Hinzufügen"
 
-#: euryclee/ui/vacuum.py:271
+#: euryclee/ui/vacuum.py:283
 msgid ""
 "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
 "Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
@@ -1188,27 +1189,27 @@ msgstr ""
 "„Xiaomi Cloud Tokens Extractor“. Danach läuft alles lokal. Geben Sie dem "
 "Saugroboter eine feste IP-Adresse in Ihrem Router."
 
-#: euryclee/ui/vacuum.py:274
+#: euryclee/ui/vacuum.py:286
 msgid "Coller la sortie de l'extracteur"
 msgstr "Ausgabe des Extractors einfügen"
 
-#: euryclee/ui/vacuum.py:275
+#: euryclee/ui/vacuum.py:287
 msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
 msgstr "Die Zeilen NAME, IP, TOKEN und MODEL füllen die Felder aus"
 
-#: euryclee/ui/vacuum.py:277
+#: euryclee/ui/vacuum.py:289
 msgid "Coller"
 msgstr "Einfügen"
 
-#: euryclee/ui/vacuum.py:283
+#: euryclee/ui/vacuum.py:295
 msgid "Adresse IP"
 msgstr "IP-Adresse"
 
-#: euryclee/ui/vacuum.py:284
+#: euryclee/ui/vacuum.py:296
 msgid "Token (32 caractères)"
 msgstr "Token (32 Zeichen)"
 
-#: euryclee/ui/vacuum.py:309
+#: euryclee/ui/vacuum.py:321
 msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
 msgstr "Keine Zeile NAME, IP, TOKEN oder MODEL in der Zwischenablage"
 
@@ -1216,48 +1217,245 @@ msgstr "Keine Zeile NAME, IP, TOKEN oder MODEL in der Zwischenablage"
 msgid "État {code}"
 msgstr "Zustand {code}"
 
-#: euryclee/ui/vacuum.py:147
+#: euryclee/ui/vacuum.py:150
 msgid "Le token est refusé : récupérez-le de nouveau"
 msgstr "Das Token wird abgelehnt: rufen Sie es erneut ab"
 
-#: euryclee/ui/vacuum.py:330
+#: euryclee/ui/vacuum.py:243
+msgid "Nettoyage des pièces lancé"
+msgstr "Raumreinigung gestartet"
+
+#: euryclee/ui/vacuum.py:342
 msgid "Donnez-lui un nom"
 msgstr "Geben Sie ihm einen Namen"
 
-#: euryclee/ui/vacuum.py:331
+#: euryclee/ui/vacuum.py:343
 msgid "Adresse IP invalide (par exemple 192.168.0.40)"
 msgstr "Ungültige IP-Adresse (zum Beispiel 192.168.0.40)"
 
-#: euryclee/ui/vacuum.py:332
+#: euryclee/ui/vacuum.py:344
 msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
 msgstr "Das Token hat 32 Zeichen (Ziffern und Buchstaben a bis f)"
 
-#: euryclee/ui/vacuum.py:333
+#: euryclee/ui/vacuum.py:345
 msgid ""
 "Modèle pas encore pris en charge : seul le Xiaomi X20+ (xiaomi.vacuum."
 "c102gl) l'est"
 msgstr ""
 "Modell noch nicht unterstützt: nur der Xiaomi X20+ (xiaomi.vacuum.c102gl)"
 
-#: euryclee/ui/vacuum.py:156
+#: euryclee/ui/vacuum.py:159
 msgid "Erreur n° {n}"
 msgstr "Fehler Nr. {n}"
 
-#: euryclee/ui/vacuum.py:232
+#: euryclee/ui/vacuum.py:240
 msgid "« {name} » n'a pas répondu à la commande"
 msgstr "„{name}“ hat auf den Befehl nicht reagiert"
 
-#: euryclee/ui/vacuum.py:148
+#: euryclee/ui/vacuum.py:151
 msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
 msgstr ""
 "Prüfen Sie, ob er eingeschaltet ist und seine Adresse ({ip}) sich nicht "
 "geändert hat"
 
-#: euryclee/ui/vacuum.py:180
+#: euryclee/ui/vacuum.py:183
 msgid "{n} nettoyage"
 msgid_plural "{n} nettoyages"
 msgstr[0] "{n} Reinigung"
 msgstr[1] "{n} Reinigungen"
+
+#: euryclee/ui/vacuum_map.py:176
+msgid "Serveur"
+msgstr "Server"
+
+#: euryclee/ui/vacuum_map.py:271 euryclee/ui/vacuum_map.py:261
+msgid "Valider"
+msgstr "Bestätigen"
+
+#: euryclee/ui/vacuum_map.py:481
+msgid "Carte à jour, sauvegardée"
+msgstr "Karte aktualisiert und gesichert"
+
+#: euryclee/ui/vacuum_map.py:487
+msgid "Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"
+msgstr "Vom Xiaomi-Konto abgemeldet (gesicherte Karten bleiben)"
+
+#: euryclee/ui/vacuum_map.py:33 euryclee/ui/vacuum_map.py:30
+msgid "Pièce {n}"
+msgstr "Raum {n}"
+
+#: euryclee/ui/vacuum_map.py:157
+msgid "Compte Xiaomi"
+msgstr "Xiaomi-Konto"
+
+#: euryclee/ui/vacuum_map.py:164
+msgid "Se connecter"
+msgstr "Anmelden"
+
+#: euryclee/ui/vacuum_map.py:171
+msgid ""
+"Seulement pour la carte : l'aspirateur ne la donne pas en local. Le mot de "
+"passe n'est jamais gardé ; Euryclée garde une clé de session dans un fichier "
+"privé."
+msgstr "Nur für die Karte: Der Saugroboter gibt sie nicht lokal heraus. Das Passwort wird nie gespeichert; Euryclée behält einen Sitzungsschlüssel in einer privaten Datei."
+
+#: euryclee/ui/vacuum_map.py:174
+msgid "Courriel, téléphone ou identifiant Xiaomi"
+msgstr "Xiaomi-E-Mail, Telefon oder ID"
+
+#: euryclee/ui/vacuum_map.py:175
+msgid "Mot de passe"
+msgstr "Passwort"
+
+#: euryclee/ui/vacuum_map.py:183
+msgid "Code"
+msgstr "Code"
+
+#: euryclee/ui/vacuum_map.py:210
+msgid "Compte ou mot de passe refusé"
+msgstr "Konto oder Passwort abgelehnt"
+
+#: euryclee/ui/vacuum_map.py:294
+msgid "Carte et pièces"
+msgstr "Karte und Räume"
+
+#: euryclee/ui/vacuum_map.py:299
+msgid "Actualiser la carte (compte Xiaomi)"
+msgstr "Karte aktualisieren (Xiaomi-Konto)"
+
+#: euryclee/ui/vacuum_map.py:302
+msgid "Plus"
+msgstr "Mehr"
+
+#: euryclee/ui/vacuum_map.py:305
+msgid "Ouvrir le dossier des sauvegardes"
+msgstr "Sicherungsordner öffnen"
+
+#: euryclee/ui/vacuum_map.py:306
+msgid "Se déconnecter du compte Xiaomi"
+msgstr "Vom Xiaomi-Konto abmelden"
+
+#: euryclee/ui/vacuum_map.py:315
+msgid "Afficher la carte et nettoyer pièce par pièce"
+msgstr "Karte anzeigen und Raum für Raum reinigen"
+
+#: euryclee/ui/vacuum_map.py:316
+msgid ""
+"L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le "
+"nettoyage des pièces passe en local"
+msgstr "Der Saugroboter gibt seine Karte nur über Ihr Xiaomi-Konto heraus; die Raumreinigung läuft danach lokal"
+
+#: euryclee/ui/vacuum_map.py:318
+msgid "Se connecter…"
+msgstr "Anmelden…"
+
+#: euryclee/ui/vacuum_map.py:333
+msgid "Pièces"
+msgstr "Räume"
+
+#: euryclee/ui/vacuum_map.py:333
+msgid "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"
+msgstr "Haken Sie die zu reinigenden Räume an oder klicken Sie sie auf der Karte an"
+
+#: euryclee/ui/vacuum_map.py:336 euryclee/ui/vacuum_map.py:423
+msgid "Nettoyer les pièces choisies"
+msgstr "Gewählte Räume reinigen"
+
+#: euryclee/ui/vacuum_map.py:385
+msgid "Passages"
+msgstr "Durchgänge"
+
+#: euryclee/ui/vacuum_map.py:213
+msgid "Réponse inattendue de Xiaomi ({msg})"
+msgstr "Unerwartete Antwort von Xiaomi ({msg})"
+
+#: euryclee/ui/vacuum_map.py:220
+msgid "Donnez le compte et le mot de passe"
+msgstr "Geben Sie Konto und Passwort ein"
+
+#: euryclee/ui/vacuum_map.py:253
+msgid "Recopiez les caractères de l'image"
+msgstr "Geben Sie die Zeichen des Bildes ein"
+
+#: euryclee/ui/vacuum_map.py:275
+msgid "Xiaomi a envoyé un code à {dest}"
+msgstr "Xiaomi hat einen Code an {dest} gesendet"
+
+#: euryclee/ui/vacuum_map.py:472
+msgid "Session Xiaomi expirée : reconnectez-vous"
+msgstr "Xiaomi-Sitzung abgelaufen: Melden Sie sich erneut an"
+
+#: euryclee/ui/vacuum_map.py:30
+msgid "Salon"
+msgstr "Wohnzimmer"
+
+#: euryclee/ui/vacuum_map.py:30 euryclee/ui/vacuum_map.py:32
+msgid "Chambre"
+msgstr "Schlafzimmer"
+
+#: euryclee/ui/vacuum_map.py:30 euryclee/ui/vacuum_map.py:32
+msgid "Bureau"
+msgstr "Arbeitszimmer"
+
+#: euryclee/ui/vacuum_map.py:30
+msgid "Cuisine"
+msgstr "Küche"
+
+#: euryclee/ui/vacuum_map.py:31
+msgid "Salle à manger"
+msgstr "Esszimmer"
+
+#: euryclee/ui/vacuum_map.py:31
+msgid "Salle de bain"
+msgstr "Badezimmer"
+
+#: euryclee/ui/vacuum_map.py:31
+msgid "Balcon"
+msgstr "Balkon"
+
+#: euryclee/ui/vacuum_map.py:31
+msgid "Couloir"
+msgstr "Flur"
+
+#: euryclee/ui/vacuum_map.py:31
+msgid "Buanderie"
+msgstr "Hauswirtschaftsraum"
+
+#: euryclee/ui/vacuum_map.py:32
+msgid "Dressing"
+msgstr "Ankleide"
+
+#: euryclee/ui/vacuum_map.py:208
+msgid "Pas de connexion aux serveurs de Xiaomi ({msg})"
+msgstr "Keine Verbindung zu den Xiaomi-Servern ({msg})"
+
+#: euryclee/ui/vacuum_map.py:212
+msgid "Code refusé ou expiré ({msg})"
+msgstr "Code abgelehnt oder abgelaufen ({msg})"
+
+#: euryclee/ui/vacuum_map.py:363
+msgid "Carte du {when}"
+msgstr "Karte vom {when}"
+
+#: euryclee/ui/vacuum_map.py:403
+msgid "{n} passage"
+msgid_plural "{n} passages"
+msgstr[0] "{n} Durchgang"
+msgstr[1] "{n} Durchgänge"
+
+#: euryclee/ui/vacuum_map.py:422
+msgid "Nettoyer {n} pièce"
+msgid_plural "Nettoyer {n} pièces"
+msgstr[0] "{n} Raum reinigen"
+msgstr[1] "{n} Räume reinigen"
+
+#: euryclee/ui/vacuum_map.py:475
+msgid "Carte pas reçue ({msg})"
+msgstr "Karte nicht empfangen ({msg})"
+
+#: euryclee/ui/vacuum_map.py:477
+msgid "Carte illisible ({msg})"
+msgstr "Karte nicht lesbar ({msg})"
 
 #: euryclee/ui/window.py:185
 msgid "À propos d'Euryclée"

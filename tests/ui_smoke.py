@@ -4,6 +4,7 @@
     LANGUAGE=en xvfb-run -a python3.12 tests/ui_smoke.py
 """
 
+import json
 import os
 import shutil
 import sys
@@ -444,6 +445,68 @@ def aspirateur(win):
         yield Wait(15, until=lambda: card.state.online is False)
         check(card.status.get_label() == uiw.tr("Injoignable") and not card.buttons["start"].get_sensitive(),
               "aspirateur débranché : injoignable, boutons grisés")
+        # carte et pièces : sans carte, proposition de connexion ; faux compte Xiaomi (code de vérification)
+        sec = card.map_section
+        check(sec.connect_row.get_visible() and not sec.map_box.get_visible(),
+              "carte : connexion au compte Xiaomi proposée")
+        from test_dreame_map import make_map
+        from euryclee.backend import dreame_map as dmap, vacuum_maps
+
+        class FakeCloud:
+            def __init__(self, country="de"):
+                self.country, self.codes = country, []
+
+            def login(self, user, password):
+                return "2fa"
+
+            def send_code(self):
+                return "t***@exemple.fr"
+
+            def verify_code(self, code):
+                self.codes.append(code)
+
+            def save_session(self):
+                pass
+
+        def fake_fetch(cloud, ip, token, model, wait=0, port=0):
+            text, key = dmap.split_key(make_map(rism=True))
+            path = vacuum_maps.save_backup(model, "obj", key, text)
+            return dmap.decode(text, key, model), path
+        old_fetch = vacuum_maps.fetch
+        vacuum_maps.fetch = fake_fetch
+        try:
+            win.vacuum_page.cloud_class = FakeCloud
+            sec.login()
+            dlg = win.vacuum_page.login_dialog
+            dlg.user.set_text("tof@exemple.fr")
+            dlg.password.set_text("secret")
+            dlg.next()
+            yield Wait(3, until=lambda: dlg.step == "2fa" and dlg.code_group.get_visible())
+            check(dlg.step == "2fa" and "t***@" in (dlg.code_group.get_title() or ""),
+                  "connexion : code de vérification demandé")
+            dlg.code.set_text("123456")
+            dlg.next()
+            yield Wait(5, until=lambda: sec.map_box.get_visible())
+            check(sec.map_box.get_visible() and len(sec.room_rows) == 2 and dlg.cloud.codes == ["123456"],
+                  "connexion validée : carte reçue, 2 pièces")
+        finally:
+            vacuum_maps.fetch = old_fetch
+        check(vacuum_maps.latest() is not None, "carte sauvegardée (relue au prochain démarrage)")
+        check([r for r in sec.room_rows][0] == 2, "pièces dans l'ordre de l'appli (cleanset)")
+        check(sec.room_rows[1][0].get_title() == "Séjour" and sec.room_rows[2][0].get_title() == uiw.tr("Cuisine"),
+              "pièces : nom de l'appli, sinon d'après le type")
+        fake.silent = False
+        win.vacuum_page.links[card.config.id].refresh()
+        yield Wait(8, until=lambda: card.state.online is True)
+        sec.toggle(1)
+        sec.room_rows[2][1].set_active(True)
+        yield Wait(0.2)
+        check(sec.selected == {1, 2} and sec.clean_button.get_sensitive(), "pièces choisies (carte et cases)")
+        sec.clean_button.emit("clicked")
+        yield Wait(6, until=lambda: fake.rooms is not None)
+        sel = json.loads(fake.rooms[1]["value"])["selects"] if fake.rooms else None
+        check(fake.rooms and fake.rooms[0]["value"] == 18 and sel == [[2, 1, 1, 3, 1], [1, 2, 2, 4, 2]],
+              f"nettoyage par pièce envoyé en local ({sel})")
         p._remove_vacuum(card.config)
         yield Wait(0.3)
         check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,
