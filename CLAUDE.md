@@ -215,6 +215,10 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof), 0.4.0 (carte par le compte Xiaomi, nettoyage par pièce et par zone, validés chez Tof), puis 0.4.1 (réglages par pièce dans les deux sens, zoom et déplacement de la carte, validés chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
+   SOUS LE COUDE (idée de Tof, par curiosité, pas pressé) : assistant vocal pour piloter la maison depuis le PC.
+   Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
+   comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,
+   commandes simples (« allume le salon », « lance l'aspirateur dans la cuisine ») vers les appareils d'Euryclée.
    ABANDONNÉ (choix de Tof) : les seuils de charge du portable dans Euryclée — son service « Lola » (systemd
    utilisateur + tinytuya 1.17.6 installé par pip, à ne pas toucher) reste tel quel : Euryclée n'est pas ouverte en
    permanence. Piles : pourcentages gardés (choix de Tof ; Smart Life ne montre qu'une icône pleine / vide).
