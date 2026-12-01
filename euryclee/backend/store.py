@@ -131,7 +131,8 @@ def load() -> Optional[list[catalog.Device]]:
 
 
 def forget_devices():
-    for p in (devices_path(), addresses_path(), state_path(), cloud_path()):
+    for p in (devices_path(), addresses_path(), state_path(), cloud_path(),
+              os.path.join(config_dir(), "xiaomi.json")):
         try:
             os.unlink(p)
         except OSError:

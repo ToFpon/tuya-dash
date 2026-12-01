@@ -16,6 +16,9 @@ alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4
 - **Optional Scenes tab** (off by default, the only part that uses the Internet): run your Smart Life scenes and
   turn your automations on or off, through the Tuya cloud API, with the keys of the `tinytuya.json` made by the
   same wizard.
+- **Xiaomi robot vacuum, locally** (Xiaomi X20+, `xiaomi.vacuum.c102gl`): state, battery, clean / stop / back to
+  dock / locate, suction, mop water flow, dock actions, parts life. Needs the vacuum's token, fetched once with your
+  Xiaomi account (for example with “Xiaomi Cloud Tokens Extractor”); after that, everything stays on your network.
 
 Website: https://tofmicro.pages-perso.free.fr/Euryclee/
 
@@ -73,6 +76,10 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
 - **Alertes** : fumée, SOS, sirène, piles faibles, et (en option) chaque ouverture.
 - **Onglet Scènes, en option** (coupé par défaut, la seule partie qui passe par Internet) : lancer vos scènes Smart
   Life, activer ou couper vos automatisations, par l'API cloud de Tuya (clés du `tinytuya.json`).
+- **Aspirateur robot Xiaomi, en local** (Xiaomi X20+, `xiaomi.vacuum.c102gl`) : état, pile, nettoyer / arrêter /
+  retour à la base / localiser, aspiration, débit d'eau, actions de la station, usure des pièces. Il faut le token de
+  l'aspirateur, récupéré une fois avec votre compte Xiaomi (par exemple avec « Xiaomi Cloud Tokens Extractor ») ;
+  ensuite, tout reste sur votre réseau.
 
 Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
 iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.

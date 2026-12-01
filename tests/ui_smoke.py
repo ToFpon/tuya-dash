@@ -399,6 +399,63 @@ def preferences_et_fenetres(win):
 
 
 @step
+def aspirateur(win):
+    """Aspirateur Xiaomi en local : vrai protocole miIO contre un faux X20+, faux token."""
+    from fake_miio import TOKEN, FakeVacuum
+    from euryclee.backend import vacuum as vb
+    from euryclee.ui.preferences import PreferencesWindow
+    check(win.vacuum_page is None, "aspirateur : pas d'onglet sans aspirateur déclaré")
+    fake = FakeVacuum()
+    os.environ["EURYCLEE_MIIO_PORT"] = str(fake.port)
+    try:
+        p = PreferencesWindow(win)
+        p.present()
+        yield Wait(0.3)
+        p._add_vacuum()
+        dlg = p.add_vacuum_dialog
+        dlg.fill("   NAME:     Xiaomi X20+\n   ID:   1\n   IP:       127.0.0.1\n"
+                 f"   TOKEN:    {TOKEN}\n   MODEL:    xiaomi.vacuum.c102gl\n")
+        check(dlg.name.get_text() == "Xiaomi X20+" and dlg.token.get_text() == TOKEN,
+              "aspirateur : sortie de l'extracteur collée dans les champs")
+        dlg.ip.set_text("127.0.0.300")
+        check(not dlg.save() and dlg.error.get_label(), "aspirateur : adresse IP invalide refusée")
+        dlg.ip.set_text("127.0.0.1")
+        check(dlg.save(), "aspirateur : ajouté")
+        yield Wait(0.3)
+        check(os.stat(vb.xiaomi_path()).st_mode & 0o777 == 0o600, "aspirateur : token dans un fichier privé (0600)")
+        check(win.vacuum_page is not None and win.views.get_child_by_name("vacuum") is not None,
+              "aspirateur : onglet présent")
+        names = [pg.get_name() for pg in list(win.views.get_pages())]
+        check(names.index("vacuum") == len(names) - 1 or names[-1] == "scenes", "aspirateur : onglet après les autres")
+        win.views.set_visible_child_name("vacuum")
+        card = next(iter(win.vacuum_page.cards.values()))
+        yield Wait(6, until=lambda: card.state.online is True)
+        check(card.status.get_label() == uiw.tr("En charge") and "87" in card.sub.get_label(),
+              f"aspirateur : état et pile lus ({card.status.get_label()} / {card.sub.get_label()})")
+        check(card.levels["filter"][2].get_label() == "88 %", "aspirateur : entretien (filtre)")
+        card.buttons["start"].emit("clicked")
+        yield Wait(6, until=lambda: fake.props[(2, 1)] == 1 and card.state.values.get("status") == 1)
+        check(card.status.get_label() == uiw.tr("Aspire"), "aspirateur : « Nettoyer » envoyé, état relu")
+        card.suction.set_selected(3)
+        yield Wait(6, until=lambda: fake.props[(2, 3)] == 3)
+        check(fake.props[(2, 3)] == 3, "aspirateur : aspiration « Maximum » envoyée")
+        fake.silent = True
+        win.vacuum_page.links[card.config.id].refresh()
+        yield Wait(15, until=lambda: card.state.online is False)
+        check(card.status.get_label() == uiw.tr("Injoignable") and not card.buttons["start"].get_sensitive(),
+              "aspirateur débranché : injoignable, boutons grisés")
+        p._remove_vacuum(card.config)
+        yield Wait(0.3)
+        check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,
+              "aspirateur retiré : onglet retiré")
+        p.close()
+    finally:
+        os.environ.pop("EURYCLEE_MIIO_PORT", None)
+        fake.close()
+    yield Wait(0.2)
+
+
+@step
 def import_et_accueil(win):
     store.forget_devices()
     win.load()

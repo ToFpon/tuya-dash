@@ -3,6 +3,7 @@
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
+        [--vacuum] (faux aspirateur Xiaomi X20+ en local, onglet Aspirateur)
 """
 
 import os
@@ -22,6 +23,14 @@ tmp, gw = demo.make()
 if "welcome" in opts:
     from euryclee.backend import store
     store.forget_devices()
+if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux token
+    from fake_miio import TOKEN, FakeVacuum
+    from euryclee.backend import vacuum as _vb
+    _fake_vac = FakeVacuum()
+    _fake_vac.props[(2, 1)] = 1
+    os.environ["EURYCLEE_MIIO_PORT"] = str(_fake_vac.port)
+    _vb.save_configs([_vb.VacuumConfig("Xiaomi X20+", "127.0.0.1", TOKEN, "xiaomi.vacuum.c102gl")])
+    opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
 with open(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee", "settings.json"), "w") as _fh:

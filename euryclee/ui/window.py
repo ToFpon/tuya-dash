@@ -153,6 +153,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.home: Optional[Home] = None
         self.pages: dict[str, TabPage] = {}
         self.scenes_page = None
+        self.vacuum_page = None
         self.details: dict[str, Gtk.Window] = {}
         self.notifier = None
 
@@ -323,6 +324,7 @@ class MainWindow(Adw.ApplicationWindow):
         except catalog.DevicesFileError:
             devices = None
         if not devices:
+            self._sync_vacuums()
             self._sync_scenes()
             self.stack.set_visible_child_name("welcome")
             self.link_button.set_visible(False)
@@ -360,11 +362,37 @@ class MainWindow(Adw.ApplicationWindow):
             sp = self.views.add_titled_with_icon(page, tab, texts.tab_title(tab), texts.tab_icon(tab))
             self.pages[tab] = page
             sp.set_needs_attention(False)
+        self._sync_vacuums()
         self._sync_scenes()
-        if current in self.pages or (current == "scenes" and self.scenes_page is not None):
+        if current in self.pages or (current == "scenes" and self.scenes_page is not None) or (
+                current == "vacuum" and self.vacuum_page is not None):
             self.views.set_visible_child_name(current)
         self._sync_attention()
         self._refilter()
+
+    def _sync_vacuums(self, reload: bool = False):
+        """Onglet « Aspirateur » (Xiaomi, local) : présent si xiaomi.json en contient, après les onglets des
+        appareils Tuya et avant Scènes ; les liens (fils) survivent aux reconstructions des onglets."""
+        from ..backend import vacuum as vb
+        want = self.home is not None and any(vb.supported(c.model) for c in vb.load_configs())
+        if want and self.vacuum_page is None:
+            from .vacuum import VacuumPage
+            self.vacuum_page = VacuumPage(self)
+        elif want:
+            self.views.remove(self.vacuum_page)
+            if reload:
+                self.vacuum_page.reload()
+        elif self.vacuum_page is not None:
+            self.vacuum_page.stop()
+            self.views.remove(self.vacuum_page)
+            self.vacuum_page = None
+        if want:
+            self.views.add_titled_with_icon(self.vacuum_page, "vacuum", tr("Aspirateur"), "euryclee-vacuum-symbolic")
+
+    def reload_vacuums(self):
+        """Après un ajout / retrait dans les Préférences."""
+        self._sync_vacuums(reload=True)
+        self._sync_scenes()
 
     def _sync_scenes(self):
         """Onglet « Scènes » (cloud) : présent seulement fonctionnalité activée, toujours en dernier."""
@@ -417,7 +445,8 @@ class MainWindow(Adw.ApplicationWindow):
             settings["tab"] = name
 
     def _goto_tab(self, index: int):
-        names = [t for t in texts.TAB_ORDER if t in self.pages] + (["scenes"] if self.scenes_page else [])
+        names = [t for t in texts.TAB_ORDER if t in self.pages] + (["vacuum"] if self.vacuum_page else []) + (
+            ["scenes"] if self.scenes_page else [])
         if 0 <= index < len(names):
             self.views.set_visible_child_name(names[index])
 
@@ -667,6 +696,8 @@ class MainWindow(Adw.ApplicationWindow):
         settings.disconnect(self._setting)
         for win in list(self.details.values()):
             win.close()
+        if self.vacuum_page is not None:
+            self.vacuum_page.stop()
         if self.home is not None:
             self.home.stop()
             self.home = None
