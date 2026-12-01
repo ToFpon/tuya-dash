@@ -104,6 +104,14 @@ class MapTest(unittest.TestCase):
         self.assertTrue(data.startswith(b"\x89PNG"))
         self.assertEqual(struct.unpack(">II", data[16:24]), (6, 4))
 
+    def test_zones(self):
+        m = dm.decode(make_map())
+        x, y = m.to_image(-150 + 3 * 50, -100 + 1 * 50)
+        self.assertEqual(dm.image_to_mm(m, x, y), (0.0, -50.0))          # aller-retour image ↔ millimètres
+        p = dm.zone_clean_params([(900, 400, 100, 1200, 2, 3, 4)])
+        self.assertEqual(p[0], {"piid": 1, "value": 19})
+        self.assertEqual(json.loads(p[1]["value"]), {"areas": [[100, 400, 900, 1200, 2, 3, 4]]})
+
     def test_room_clean_params(self):
         p = dm.room_clean_params([(3, 1, 2, 2), (5, 2, 0, 1)])
         self.assertEqual(p[0], {"piid": 1, "value": 18})

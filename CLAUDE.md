@@ -150,7 +150,12 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Tof : le WC lancé comme depuis Xiaomi Home ; pièces lancées DÉCOCHÉES toutes seules quand le robot a nettoyé
   (statut 1 / 7 / 12) puis est revenu (2 / 6 / 8 / 13), `state_changed` ; choisies = couleur saturée et assombrie
   (`dreame_map.vivid`), les autres presque effacées (`faded`) — demande de Tof, l'écart doit sauter aux yeux),
-  `LoginDialog`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
+  `LoginDialog`. ZONES (demande de Tof) : bouton Pièces / Zones au-dessus de la carte ; en mode Zones, glisser =
+  rectangle (`MapView._drag_*`, 30 cm au moins : `dreame_map.MIN_ZONE_MM`, 10 au plus), liste « Zone N · l × h m » avec
+  corbeille, aspiration et passages communs, eau = la valeur la plus courante du cleanset ; action 4.1 statut 19 +
+  {"areas": [[x1, y1, x2, y2 en mm, passages, aspiration, eau]]} (`zone_clean_params`, `image_to_mm` = inverse de
+  `to_image`) ; zones effacées toutes seules à la fin comme les pièces ; zones oubliées si la carte change de cadre.
+  Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =

@@ -3,7 +3,7 @@
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
-        [--vacuum [--map] [--rooms=1,2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
+        [--vacuum [--map] [--rooms=1,2 | --zones] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import os
@@ -89,6 +89,16 @@ def ready(win):
         p.set_visible_page_name(opts["prefs"])
         p.present()
         app._shot_target = p
+    if "zones" in opts:                  # mode Zones avec deux rectangles (carte de démonstration)
+        def zones():
+            page = win.vacuum_page
+            if page is not None:
+                for card in page.cards.values():
+                    card.map_section.zones_mode.set_active(True)
+                    card.map_section.add_zone((8, 8, 40, 30))
+                    card.map_section.add_zone((66, 6, 92, 26))
+            return False
+        GLib.timeout_add(1500, zones)
     if "rooms" in opts:
         def pick():
             page = win.vacuum_page

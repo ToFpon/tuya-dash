@@ -518,6 +518,38 @@ def aspirateur(win):
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
         check(not sec.selected and not sec.clean_button.get_sensitive(), "nettoyage fini : pièces décochées toutes seules")
+        # zones : rectangle tracé à la souris (glisser simulé), nettoyage envoyé en millimètres
+        sec.zones_mode.set_active(True)
+        yield Wait(0.3)
+        check(sec.zones_group.get_visible() and not sec.rooms_group.get_visible() and sec.view.mode == "zones",
+              "mode Zones : groupe des zones, pas de pièces")
+        view = sec.view
+        old_min, dmap.MIN_ZONE_MM = dmap.MIN_ZONE_MM, 100      # carte d'essai de 30 × 20 cm : zone de 10 cm au moins
+        scale, ox, oy = view._layout(view.get_width(), view.get_height())
+        view._drag_begin(None, ox + 0.2 * scale, oy + 0.2 * scale)
+        view._drag_end(None, 5.6 * scale, 3.6 * scale)
+        view._drag_begin(None, ox + 1 * scale, oy + 1 * scale)
+        view._drag_end(None, 1 * scale, 1 * scale)            # trop petit (50 mm) : ignoré
+        dmap.MIN_ZONE_MM = old_min
+        yield Wait(0.2)
+        check(len(sec.zones) == 1 and len(sec.zone_rows) == 1 and sec.clean_button.get_sensitive(),
+              f"zone tracée à la souris, la trop petite ignorée ({len(sec.zones)})")
+        fake.rooms = None
+        fake.props[(2, 1)] = 6
+        link.refresh()
+        yield Wait(6, until=lambda: card.state.values.get("status") == 6)
+        sec.clean_button.emit("clicked")
+        yield Wait(6, until=lambda: fake.rooms is not None)
+        areas = json.loads(fake.rooms[1]["value"])["areas"] if fake.rooms else None
+        check(fake.rooms and fake.rooms[0]["value"] == 19 and areas and len(areas[0]) == 7
+              and areas[0][0] < areas[0][2] and areas[0][1] < areas[0][3],
+              f"nettoyage de zone envoyé en local ({areas})")
+        yield Wait(6, until=lambda: card.state.values.get("status") == 1)
+        fake.props[(2, 1)] = 6
+        link.refresh()
+        yield Wait(6, until=lambda: not sec.zones)
+        check(not sec.zones, "nettoyage fini : zones effacées toutes seules")
+        sec.rooms_mode.set_active(True)
         p._remove_vacuum(card.config)
         yield Wait(0.3)
         check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,

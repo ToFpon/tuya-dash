@@ -242,6 +242,8 @@ class VacuumPage(Gtk.ScrolledWindow):
                 card.update(card.state)                  # remet les réglages comme avant
             elif card is not None and name == "rooms":
                 toast(card, tr("Nettoyage des pièces lancé"))
+            elif card is not None and name == "zones":
+                toast(card, tr("Nettoyage des zones lancé"))
             return False
         GLib.idle_add(show)
 
@@ -253,6 +255,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             link.action(arg)
         elif kind == "rooms":
             link.clean_rooms(arg)
+        elif kind == "zones":
+            link.clean_zones(arg)
         else:
             link.set(*arg)
 

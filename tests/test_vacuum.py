@@ -102,6 +102,13 @@ class VacuumTest(unittest.TestCase):
                 got.wait(0.2)
             self.assertEqual(fake.rooms[0], {"piid": 1, "value": 18})
             self.assertEqual(json.loads(fake.rooms[1]["value"]), {"selects": [[3, 2, 1, 4, 1], [1, 1, 2, 4, 2]]})
+            fake.rooms = None
+            link.clean_zones([(100, 200, 900, 1200, 1, 2, 4)])
+            deadline = time.time() + 8
+            while fake.rooms is None and time.time() < deadline:
+                got.wait(0.2)
+            self.assertEqual(fake.rooms[0], {"piid": 1, "value": 19})
+            self.assertEqual(json.loads(fake.rooms[1]["value"]), {"areas": [[100, 200, 900, 1200, 1, 2, 4]]})
             fake.silent = True                     # aspirateur débranché
             got.clear()
             link.refresh()

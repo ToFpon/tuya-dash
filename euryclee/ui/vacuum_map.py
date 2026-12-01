@@ -19,7 +19,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 from ..backend import dreame_map as dm  # noqa: E402
 from ..backend import xiaomi_cloud as xc  # noqa: E402
-from ..i18n import tr  # noqa: E402
+from ..i18n import decimal, tr  # noqa: E402
 from .common import DialogWindow, combo_row  # noqa: E402
 
 
@@ -46,18 +46,67 @@ def run_bg(fn: Callable, done: Callable):
 class MapView(Gtk.DrawingArea):
     """Carte dessinée (cairo), à la proportion de la carte ; pièces choisies vives, les autres pâlies."""
 
-    def __init__(self, on_toggle: Callable[[int], None]):
+    def __init__(self, on_toggle: Callable[[int], None], on_zone: Optional[Callable[[tuple], None]] = None):
         super().__init__(hexpand=True, content_height=380)
         self.map: Optional[dm.MapData] = None
         self.selected: set = set()
+        self.mode = "rooms"              # « rooms » : clic = pièce ; « zones » : glisser = rectangle
+        self.zones: list = []            # rectangles (x1, y1, x2, y2) en cases de l'image
+        self._drag = None                # rectangle en cours de tracé
         self._surface = None
-        self._surface_sel = None
         self.on_toggle = on_toggle
+        self.on_zone = on_zone
         self.set_draw_func(self._draw)
         click = Gtk.GestureClick()
         click.connect("released", self._clicked)
         self.add_controller(click)
+        drag = Gtk.GestureDrag()
+        drag.connect("drag-begin", self._drag_begin)
+        drag.connect("drag-update", self._drag_update)
+        drag.connect("drag-end", self._drag_end)
+        self.add_controller(drag)
         self.set_cursor(Gdk.Cursor.new_from_name("pointer"))
+
+    def set_mode(self, mode: str):
+        self.mode = mode
+        self._drag = None
+        self.set_cursor(Gdk.Cursor.new_from_name("crosshair" if mode == "zones" else "pointer"))
+        self._surface = None
+        self.queue_draw()
+
+    def set_zones(self, zones: list):
+        self.zones = list(zones)
+        self.queue_draw()
+
+    def _to_cells(self, x, y) -> tuple:
+        scale, ox, oy = self._layout(self.get_width(), self.get_height())
+        m = self.map
+        return (max(0.0, min(m.width, (x - ox) / scale)), max(0.0, min(m.height, (y - oy) / scale)))
+
+    def _drag_begin(self, gesture, x, y):
+        if self.mode != "zones" or self.map is None:
+            return
+        cx, cy = self._to_cells(x, y)
+        self._drag = [cx, cy, cx, cy]
+        self._drag_start = (x, y)
+
+    def _drag_update(self, gesture, dx, dy):
+        if self._drag is None:
+            return
+        x0, y0 = self._drag_start
+        self._drag[2], self._drag[3] = self._to_cells(x0 + dx, y0 + dy)
+        self.queue_draw()
+
+    def _drag_end(self, gesture, dx, dy):
+        if self._drag is None:
+            return
+        self._drag_update(gesture, dx, dy)
+        x1, y1, x2, y2 = self._drag
+        self._drag = None
+        self.queue_draw()
+        min_cells = dm.MIN_ZONE_MM / self.map.grid
+        if abs(x2 - x1) >= min_cells and abs(y2 - y1) >= min_cells and self.on_zone is not None:
+            self.on_zone((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
 
     def set_map(self, m: Optional[dm.MapData]):
         self.map = m
@@ -73,7 +122,7 @@ class MapView(Gtk.DrawingArea):
 
     def _make_surface(self):
         m = self.map
-        rgba = dm.rgba(m, frozenset(self.selected))
+        rgba = dm.rgba(m, frozenset(self.selected) if self.mode == "rooms" else frozenset())
         bgra = bytearray(len(rgba))
         bgra[0::4], bgra[1::4], bgra[2::4], bgra[3::4] = rgba[2::4], rgba[1::4], rgba[0::4], rgba[3::4]
         stride = cairo.ImageSurface.format_stride_for_width(cairo.FORMAT_ARGB32, m.width)
@@ -115,6 +164,31 @@ class MapView(Gtk.DrawingArea):
                 cr.set_source_rgb(0.2, 0.2, 0.22)
                 cr.set_line_width(1.5)
                 cr.stroke()
+        # zones tracées (et celle en cours)
+        rects = [(z, str(i + 1)) for i, z in enumerate(self.zones)] if self.mode == "zones" else []
+        if self._drag is not None:
+            rects.append((self._drag, ""))
+        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        for (x1, y1, x2, y2), label in rects:
+            rx, ry = ox + min(x1, x2) * scale, oy + min(y1, y2) * scale
+            rw, rh = abs(x2 - x1) * scale, abs(y2 - y1) * scale
+            cr.rectangle(rx, ry, rw, rh)
+            cr.set_source_rgba(0.21, 0.52, 0.89, 0.28)
+            cr.fill_preserve()
+            cr.set_source_rgb(0.21, 0.52, 0.89)
+            cr.set_line_width(2)
+            cr.set_dash([6, 4] if not label else [])
+            cr.stroke()
+            cr.set_dash([])
+            if label:
+                cr.set_font_size(14)
+                ext = cr.text_extents(label)
+                cr.arc(rx + 12, ry + 12, 10, 0, 6.2832)
+                cr.set_source_rgb(0.21, 0.52, 0.89)
+                cr.fill()
+                cr.set_source_rgb(1, 1, 1)
+                cr.move_to(rx + 12 - ext.width / 2 - ext.x_bearing, ry + 12 + ext.height / 2)
+                cr.show_text(label)
         # noms des pièces
         cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(12)
@@ -134,7 +208,7 @@ class MapView(Gtk.DrawingArea):
 
     def _clicked(self, _gesture, _n, x, y):
         m = self.map
-        if m is None:
+        if m is None or self.mode != "rooms":
             return
         scale, ox, oy = self._layout(self.get_width(), self.get_height())
         rid = dm.room_at(m, (x - ox) / scale, (y - oy) / scale)
@@ -321,9 +395,17 @@ class MapSection(Gtk.Box):
         self.group.add(self.connect_row)
         self.append(self.group)
 
-        self.view = MapView(self.toggle)
+        self.view = MapView(self.toggle, self.add_zone)
         frame = Gtk.Frame(child=self.view, css_classes=["card"])
         self.map_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER, margin_bottom=6)
+        self.rooms_mode = Gtk.ToggleButton(label=tr("Pièces"), active=True)
+        self.zones_mode = Gtk.ToggleButton(label=tr("Zones"), group=self.rooms_mode)
+        self.rooms_mode.connect("toggled", lambda b: b.get_active() and self.set_mode("rooms"))
+        self.zones_mode.connect("toggled", lambda b: b.get_active() and self.set_mode("zones"))
+        modes.append(self.rooms_mode)
+        modes.append(self.zones_mode)
+        self.map_box.append(modes)
         self.map_box.append(frame)
         self.date = Gtk.Label(css_classes=["dim-label", "caption"], xalign=0)
         self.map_box.append(self.date)
@@ -333,6 +415,22 @@ class MapSection(Gtk.Box):
             title=tr("Pièces"), description=tr("Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"))
         self.append(self.rooms_group)
         self.room_rows: dict = {}
+        self.mode = "rooms"
+        self.zones: list = []            # rectangles en cases de l'image
+        self.zone_rows: list = []
+        self.zones_group = Adw.PreferencesGroup(
+            title=tr("Zones"), description=tr("Tracez des rectangles sur la carte en glissant ({n} au plus)").format(
+                n=dm.MAX_ZONES), visible=False)
+        clear = Gtk.Button(label=tr("Tout effacer"), css_classes=["flat"], valign=Gtk.Align.CENTER)
+        clear.connect("clicked", lambda *_: self.clear_zones())
+        self.zones_group.set_header_suffix(clear)
+        from .vacuum import suction_labels
+        self.zone_suction = combo_row(tr("Aspiration"), suction_labels(), 1)
+        self.zones_group.add(self.zone_suction)
+        self.zone_passes = Adw.SpinRow.new_with_range(1, 3, 1)
+        self.zone_passes.set_title(tr("Passages"))
+        self.zones_group.add(self.zone_passes)
+        self.append(self.zones_group)
         self.clean_button = Gtk.Button(label=tr("Nettoyer les pièces choisies"), halign=Gtk.Align.CENTER,
                                        css_classes=["pill", "suggested-action"])
         self.clean_button.connect("clicked", lambda *_: self.clean())
@@ -346,7 +444,13 @@ class MapSection(Gtk.Box):
         has = m is not None and bool(m.rooms)
         self.connect_row.set_visible(not has)
         self.map_box.set_visible(has)
-        self.rooms_group.set_visible(has)
+        self.rooms_group.set_visible(has and self.mode == "rooms")
+        self.zones_group.set_visible(has and self.mode == "zones")
+        if self.zones and (m is None or (m.left, m.top, m.width, m.height) != getattr(self, "_zones_frame", None)):
+            self.zones = []                  # tracées sur une autre carte : elles ne veulent plus rien dire
+            self._fill_zones()
+        if m is not None:
+            self._zones_frame = (m.left, m.top, m.width, m.height)
         self.clean_button.set_visible(has)
         self.refresh_button.set_visible(True)
         self.view.set_map(m if has else None)
@@ -416,11 +520,77 @@ class MapSection(Gtk.Box):
             check.set_active(rid in self.selected)
         self._quiet = False
         self.view.set_selected(self.selected)
-        n = len(self.selected)
+        self.view.set_zones(self.zones)
         from ..i18n import ntr
+        if self.mode == "zones":
+            n = len(self.zones)
+            label = ntr("Nettoyer {n} zone", "Nettoyer {n} zones", n).format(n=n) if n else tr("Nettoyer les zones")
+        else:
+            n = len(self.selected)
+            label = (ntr("Nettoyer {n} pièce", "Nettoyer {n} pièces", n).format(n=n) if n
+                     else tr("Nettoyer les pièces choisies"))
         self.clean_button.set_sensitive(n > 0 and self.card.state.online is True)
-        self.clean_button.set_label(ntr("Nettoyer {n} pièce", "Nettoyer {n} pièces", n).format(n=n) if n
-                                    else tr("Nettoyer les pièces choisies"))
+        self.clean_button.set_label(label)
+
+    # ------------------------------------------------ zones
+    def set_mode(self, mode: str):
+        self.mode = mode
+        self.view.set_mode(mode)
+        self.rooms_group.set_visible(mode == "rooms" and bool(self.room_rows))
+        self.zones_group.set_visible(mode == "zones")
+        self._sync()
+
+    def add_zone(self, rect: tuple):
+        from .common import toast
+        if len(self.zones) >= dm.MAX_ZONES:
+            toast(self, tr("{n} zones au plus").format(n=dm.MAX_ZONES))
+            return
+        self.zones.append(rect)
+        self._fill_zones()
+
+    def remove_zone(self, index: int):
+        if 0 <= index < len(self.zones):
+            del self.zones[index]
+            self._fill_zones()
+
+    def clear_zones(self):
+        self.zones = []
+        self._fill_zones()
+
+    def _fill_zones(self):
+        for row in self.zone_rows:
+            self.zones_group.remove(row)
+        self.zone_rows = []
+        m = self.map
+        for i, (x1, y1, x2, y2) in enumerate(self.zones):
+            w, h = (x2 - x1) * m.grid / 1000, (y2 - y1) * m.grid / 1000
+            row = Adw.ActionRow(title=tr("Zone {n}").format(n=i + 1),
+                                subtitle=tr("{w} × {h} m").format(w=decimal(w, 1), h=decimal(h, 1)))
+            b = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["flat"], valign=Gtk.Align.CENTER,
+                           tooltip_text=tr("Retirer cette zone"))
+            b.connect("clicked", lambda b, i=i: self.remove_zone(i))
+            row.add_suffix(b)
+            self.zones_group.add(row)
+            self.zone_rows.append(row)
+        self._sync()
+
+    def default_water(self) -> int:
+        """Eau des zones : la valeur la plus courante des réglages par pièce de l'appli, sinon le débit choisi."""
+        values = [cs[1] for cs in (self.map.cleanset.values() if self.map else []) if len(cs) > 1
+                  and isinstance(cs[1], int)]
+        if values:
+            return max(set(values), key=values.count)
+        return self.card.state.values.get("mop_mode", 2)
+
+    def zone_list(self) -> list:
+        m = self.map
+        out = []
+        for x1, y1, x2, y2 in self.zones:
+            ax, ay = dm.image_to_mm(m, x1, y2)        # coin bas gauche (y du robot vers le haut)
+            bx, by = dm.image_to_mm(m, x2, y1)
+            out.append((ax, ay, bx, by, int(self.zone_passes.get_value()), self.zone_suction.get_selected(),
+                        self.default_water()))
+        return out
 
     def selects(self) -> list:
         m = self.map
@@ -438,9 +608,16 @@ class MapSection(Gtk.Box):
     BACK = {2, 6, 8, 13}
 
     def clean(self):
+        if self.mode == "zones":
+            zones = self.zone_list()
+            if zones:
+                self.launched = ("zones", list(self.zones))
+                self.seen_cleaning = False
+                self.page.command(self.card, "zones", zones)
+            return
         selects = self.selects()
         if selects:
-            self.launched = set(self.selected)
+            self.launched = ("rooms", set(self.selected))
             self.seen_cleaning = False
             self.page.command(self.card, "rooms", selects)
 
@@ -453,7 +630,12 @@ class MapSection(Gtk.Box):
         if status in self.CLEANING:
             self.seen_cleaning = True
         elif status in self.BACK and self.seen_cleaning:
-            self.selected -= launched
+            kind, what = launched
+            if kind == "rooms":
+                self.selected -= what
+            else:
+                self.zones = [z for z in self.zones if z not in what]
+                self._fill_zones()
             self.launched = None
             self._sync()
 

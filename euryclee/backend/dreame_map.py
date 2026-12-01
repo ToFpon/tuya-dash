@@ -263,6 +263,26 @@ def room_at(m: MapData, x: float, y: float) -> Optional[int]:
     return None
 
 
+def image_to_mm(m: MapData, x: float, y: float) -> tuple:
+    """Case de l'image (y vers le bas) → millimètres du robot (inverse de `MapData.to_image`)."""
+    return m.left + x * m.grid, m.top + (m.height - 1 - y) * m.grid
+
+
+MIN_ZONE_MM = 300        # dreame-vacuum refuse moins de 2 cases de 50 mm ; une zone de moins de 30 cm n'a pas de sens
+MAX_ZONES = 10
+
+
+def zone_clean_params(zones: list[tuple]) -> list[dict]:
+    """[(x1, y1, x2, y2 en mm, passages, aspiration, eau)] → paramètres de l'action « start-clean » (4.1) : statut
+    19 (nettoyage de zone) + JSON {"areas": [[x1, y1, x2, y2, passages, aspiration, eau]]} (coins triés)."""
+    areas = []
+    for x1, y1, x2, y2, passes, suction, water in zones:
+        xs, ys = sorted((int(round(x1)), int(round(x2)))), sorted((int(round(y1)), int(round(y2))))
+        areas.append([xs[0], ys[0], xs[1], ys[1], max(1, passes), suction, water])
+    return [{"piid": 1, "value": 19},
+            {"piid": 10, "value": json.dumps({"areas": areas}, separators=(",", ":"))}]
+
+
 # ------------------------------------------------ nettoyage par pièce (local, action 4.1 de dreame-vacuum)
 def room_clean_params(selects: list[tuple[int, int, int, int]]) -> list[dict]:
     """[(pièce, passages, aspiration 0-3, eau 1-3)] → paramètres de l'action « start-clean » (4.1) : statut 18
