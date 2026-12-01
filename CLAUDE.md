@@ -142,7 +142,10 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   fichier)[:32], IV = clé du MODÈLE tirée de la table DEVICE_INFO de dreame-vacuum, zlib ; en-tête 27 octets, cases,
   JSON). PIÈGE vu sur la vraie carte de Tof : robot sur sa base, image du moment TOUTE à 0 ; la carte enregistrée
   est dans « rism » (base64 + zlib, sans chiffrement) avec « seg_inf » (noms en base64 : C, WC, Ch1, Entrée, SDB…) ;
-  réglages par pièce de l'appli dans « cleanset » ({id: [aspiration, eau, passages, ordre, …]}). Cases v1 : id de
+  réglages par pièce de l'appli dans « cleanset » ({id: [aspiration, eau, passages, ordre, mode, ?]}) — décodé
+  grâce à une capture de Xiaomi Home chez Tof (pièce C = [2, 4, 2, 1, 2, 0] : Fort, eau « Niveau 3 », 2 passages,
+  1re, « Aspiration et lavage ») : aspiration 0-3 = Silencieux / Standard / Fort / Turbo, eau 2-4 = Niveau 1-3 (à
+  confirmer), mode 2 = aspiration et lavage ; X20+ : 2 PASSAGES AU PLUS (Xiaomi Home n'en propose pas 3). Cases v1 : id de
   pièce = p & 0x3F, mur = p >> 7 ; retournées verticalement pour l'image (sens VALIDÉ chez Tof). Nettoyage par
   pièce LOCAL : action 4.1, [{piid 1: 18}, {piid 10: {"selects": [[pièce, passages, aspiration, eau, ordre]]}}].
   `ui/vacuum_map.py` : `MapView` (cairo, clic = pièce choisie), `MapSection` (pièces dans l'ordre de l'appli,

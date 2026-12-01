@@ -31,7 +31,7 @@ def status_text(code) -> str:
 
 
 def suction_labels() -> list[str]:
-    return [tr("Silencieux"), tr("Standard"), tr("Fort"), tr("Maximum")]
+    return [tr("Silencieux"), tr("Standard"), tr("Fort"), tr("Turbo")]
 
 
 def mop_labels() -> list[str]:

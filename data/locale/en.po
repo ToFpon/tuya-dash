@@ -992,8 +992,8 @@ msgid "Standard"
 msgstr "Standard"
 
 #: euryclee/ui/vacuum.py:34
-msgid "Maximum"
-msgstr "Maximum"
+msgid "Turbo"
+msgstr "Turbo"
 
 #: euryclee/ui/vacuum.py:38
 msgid "Élevé"
@@ -1734,3 +1734,4 @@ msgstr "{ok} of {n} connections"
 #: euryclee/ui/window.py:631
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"
+

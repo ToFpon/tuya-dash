@@ -930,7 +930,7 @@ msgid "Standard"
 msgstr ""
 
 #: euryclee/ui/vacuum.py:34
-msgid "Maximum"
+msgid "Turbo"
 msgstr ""
 
 #: euryclee/ui/vacuum.py:38

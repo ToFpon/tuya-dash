@@ -427,7 +427,7 @@ class MapSection(Gtk.Box):
         from .vacuum import suction_labels
         self.zone_suction = combo_row(tr("Aspiration"), suction_labels(), 1)
         self.zones_group.add(self.zone_suction)
-        self.zone_passes = Adw.SpinRow.new_with_range(1, 3, 1)
+        self.zone_passes = Adw.SpinRow.new_with_range(1, 2, 1)       # X20+ : 2 au plus, comme Xiaomi Home
         self.zone_passes.set_title(tr("Passages"))
         self.zones_group.add(self.zone_passes)
         self.append(self.zones_group)
@@ -473,7 +473,7 @@ class MapSection(Gtk.Box):
         for rid in sorted(m.rooms, key=order):
             cs = m.cleanset.get(rid) or []
             suction = cs[0] if cs and cs[0] in (0, 1, 2, 3) else 1
-            passes = cs[2] if len(cs) > 2 and cs[2] in (1, 2, 3) else 1
+            passes = cs[2] if len(cs) > 2 and cs[2] in (1, 2) else 1
             self.settings.setdefault(rid, [suction, passes])
             row = Adw.ExpanderRow()
             row.set_use_markup(False)
@@ -485,7 +485,7 @@ class MapSection(Gtk.Box):
             combo = combo_row(tr("Aspiration"), suction_labels(), self.settings[rid][0])
             combo.connect("notify::selected", lambda r, *_, rid=rid: self._setting(rid, 0, r.get_selected()))
             row.add_row(combo)
-            spin = Adw.SpinRow.new_with_range(1, 3, 1)
+            spin = Adw.SpinRow.new_with_range(1, 2, 1)
             spin.set_title(tr("Passages"))
             spin.set_value(self.settings[rid][1])
             spin.connect("notify::value", lambda r, *_, rid=rid: self._setting(rid, 1, int(r.get_value())))
