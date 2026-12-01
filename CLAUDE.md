@@ -128,7 +128,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Appareils → « Aspirateurs Xiaomi » (Ajouter… : sortie de « Xiaomi Cloud Tokens Extractor » collée, champs vérifiés ;
   Retirer). Pas de carte ni de nettoyage pièce par pièce (carte = cloud). Tests : `tests/fake_miio.py` (vrai
   protocole, faux token), `test_vacuum`, étape `aspirateur` d'ui_smoke ; capture `--vacuum` ; `EURYCLEE_MIIO_PORT`.
-  Pas d'aspirateur ici : l'essai réel est chez Tof.
+  Pas d'aspirateur ici ; VALIDÉ chez Tof sur son vrai X20+ (0.3.0).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
@@ -168,7 +168,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 
 ## Feuille de route
 
-1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), puis 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
+1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), puis 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
    ABANDONNÉ (choix de Tof) : les seuils de charge du portable dans Euryclée — son service « Lola » (systemd
