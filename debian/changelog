@@ -1,3 +1,13 @@
+euryclee (0.4.0~noble1) noble; urgency=medium
+
+  * Carte de l'aspirateur par le compte Xiaomi (seulement à la demande) :
+    carte cliquable avec les noms des pièces, chaque carte sauvegardée.
+  * Nettoyage par pièce et par zone lancé en local, aspiration et
+    passages au choix ; pièces et zones effacées à la fin.
+  * Bouton « Arrêter » de l'aspirateur renommé « Pause ».
+
+ -- Tof <nourpon@gmail.com>  Tue, 01 Dec 2026 10:15:39 +0000
+
 euryclee (0.3.0~noble1) noble; urgency=medium
 
   * Aspirateur robot Xiaomi X20+ en local (protocole miIO) : onglet

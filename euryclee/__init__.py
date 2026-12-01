@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.euryclee.Euryclee"
 APP_NAME = "Euryclée"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 __version__ = VERSION

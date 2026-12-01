@@ -155,7 +155,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   corbeille, aspiration et passages communs, eau = la valeur la plus courante du cleanset ; action 4.1 statut 19 +
   {"areas": [[x1, y1, x2, y2 en mm, passages, aspiration, eau]]} (`zone_clean_params`, `image_to_mm` = inverse de
   `to_image`) ; zones effacées toutes seules à la fin comme les pièces ; zones oubliées si la carte change de cadre.
-  Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
+  VALIDÉ chez Tof (« plus précis qu'avec les doigts »). Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
@@ -197,7 +197,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 
 ## Feuille de route
 
-1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), puis 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
+1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof), puis 0.4.0 (carte par le compte Xiaomi, nettoyage par pièce et par zone, validés chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
    ABANDONNÉ (choix de Tof) : les seuils de charge du portable dans Euryclée — son service « Lola » (systemd

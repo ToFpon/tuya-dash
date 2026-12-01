@@ -19,6 +19,8 @@ alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4
 - **Xiaomi robot vacuum, locally** (Xiaomi X20+, `xiaomi.vacuum.c102gl`): state, battery, clean / stop / back to
   dock / locate, suction, mop water flow, dock actions, parts life. Needs the vacuum's token, fetched once with your
   Xiaomi account (for example with “Xiaomi Cloud Tokens Extractor”); after that, everything stays on your network.
+- **Vacuum map, rooms and zones**: the map comes through your Xiaomi account (the vacuum does not give it locally),
+  only when you ask; it is backed up on your computer, then room cleaning and zones drawn on the map are sent locally.
 
 Website: https://tofmicro.pages-perso.free.fr/Euryclee/
 
@@ -83,6 +85,9 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
   retour à la base / localiser, aspiration, débit d'eau, actions de la station, usure des pièces. Il faut le token de
   l'aspirateur, récupéré une fois avec votre compte Xiaomi (par exemple avec « Xiaomi Cloud Tokens Extractor ») ;
   ensuite, tout reste sur votre réseau.
+- **Carte de l'aspirateur, pièces et zones** : la carte vient de votre compte Xiaomi (l'aspirateur ne la donne pas en
+  local), seulement quand vous le demandez ; elle est sauvegardée sur votre ordinateur, puis le nettoyage des pièces
+  et des zones tracées sur la carte part en local.
 
 Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
 iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.
