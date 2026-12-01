@@ -1103,8 +1103,8 @@ msgid "Nettoyer"
 msgstr "Reinigen"
 
 #: euryclee/ui/vacuum.py:73
-msgid "Arrêter"
-msgstr "Anhalten"
+msgid "Pause"
+msgstr "Pause"
 
 #: euryclee/ui/vacuum.py:75
 msgid "Localiser"
@@ -1183,7 +1183,10 @@ msgid ""
 "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
 "Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
 "l'aspirateur une adresse IP fixe dans votre box."
-msgstr "Das Token wird einmalig mit Ihrem Xiaomi-Konto abgerufen, zum Beispiel mit „Xiaomi Cloud Tokens Extractor“. Danach läuft alles lokal. Geben Sie dem Saugroboter eine feste IP-Adresse in Ihrem Router."
+msgstr ""
+"Das Token wird einmalig mit Ihrem Xiaomi-Konto abgerufen, zum Beispiel mit "
+"„Xiaomi Cloud Tokens Extractor“. Danach läuft alles lokal. Geben Sie dem "
+"Saugroboter eine feste IP-Adresse in Ihrem Router."
 
 #: euryclee/ui/vacuum.py:274
 msgid "Coller la sortie de l'extracteur"
@@ -1233,7 +1236,8 @@ msgstr "Das Token hat 32 Zeichen (Ziffern und Buchstaben a bis f)"
 msgid ""
 "Modèle pas encore pris en charge : seul le Xiaomi X20+ (xiaomi.vacuum."
 "c102gl) l'est"
-msgstr "Modell noch nicht unterstützt: nur der Xiaomi X20+ (xiaomi.vacuum.c102gl)"
+msgstr ""
+"Modell noch nicht unterstützt: nur der Xiaomi X20+ (xiaomi.vacuum.c102gl)"
 
 #: euryclee/ui/vacuum.py:156
 msgid "Erreur n° {n}"
@@ -1245,7 +1249,9 @@ msgstr "„{name}“ hat auf den Befehl nicht reagiert"
 
 #: euryclee/ui/vacuum.py:148
 msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
-msgstr "Prüfen Sie, ob er eingeschaltet ist und seine Adresse ({ip}) sich nicht geändert hat"
+msgstr ""
+"Prüfen Sie, ob er eingeschaltet ist und seine Adresse ({ip}) sich nicht "
+"geändert hat"
 
 #: euryclee/ui/vacuum.py:180
 msgid "{n} nettoyage"
@@ -1499,3 +1505,6 @@ msgstr "{ok} von {n} Verbindungen"
 #: euryclee/ui/window.py:631
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"
+
+#~ msgid "Arrêter"
+#~ msgstr "Anhalten"

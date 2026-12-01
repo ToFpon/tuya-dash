@@ -121,7 +121,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   15 au plus, set_properties, action ; token faux = SILENCE, pas d'erreur → « Injoignable »). `backend/vacuum.py` :
   spécification MIoT du X20+ (miot-spec.org, lue le 01/12/2026 : statut 2.1, défaut 2.2, aspiration 2.3, pile 3.1,
   durée 4.2, serpillière 4.5, verrouillage 4.27, brosses 9.2 / 10.2, filtre 11.1, mop 18.1, totaux 12.2 / 12.3 ;
-  actions nettoyer 2.1, arrêter 2.2, base 3.1, localiser 7.1, vider 2.4, laver 2.6, sécher 2.8), `xiaomi.json`
+  actions nettoyer 2.1 (reprend aussi), pause 2.2 (stop-sweeping = PAUSE, vu chez Tof), base 3.1, localiser 7.1, vider 2.4, laver 2.6, sécher 2.8), `xiaomi.json`
   privé (0600, token = SECRET ; effacé par « Oublier les appareils »), `VacuumLink` (fil : relecture 5 s en
   nettoyage, 20 s sinon, commandes une à une). `ui/vacuum.py` : onglet « Aspirateur » (après les onglets Tuya, avant
   Scènes ; liens gardés entre deux reconstructions des onglets, `MainWindow._sync_vacuums`), Préférences →

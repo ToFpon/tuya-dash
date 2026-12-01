@@ -70,7 +70,7 @@ class VacuumCard(Gtk.Box):
         self.buttons = {}
         for name_, label, icon, classes in (
                 ("start", tr("Nettoyer"), "media-playback-start-symbolic", ["suggested-action"]),
-                ("stop", tr("Arrêter"), "media-playback-pause-symbolic", []),
+                ("stop", tr("Pause"), "media-playback-pause-symbolic", []),
                 ("dock", tr("Retour à la base"), "go-home-symbolic", []),
                 ("locate", tr("Localiser"), "find-location-symbolic", [])):
             b = Gtk.Button(css_classes=["pill"] + classes)

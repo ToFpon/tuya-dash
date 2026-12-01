@@ -1091,8 +1091,8 @@ msgid "Nettoyer"
 msgstr "Clean"
 
 #: euryclee/ui/vacuum.py:73
-msgid "Arrêter"
-msgstr "Stop"
+msgid "Pause"
+msgstr "Pause"
 
 #: euryclee/ui/vacuum.py:75
 msgid "Localiser"
@@ -1171,7 +1171,10 @@ msgid ""
 "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
 "Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
 "l'aspirateur une adresse IP fixe dans votre box."
-msgstr "Get the token once with your Xiaomi account, for example with “Xiaomi Cloud Tokens Extractor”. After that, everything stays local. Give the vacuum a fixed IP address in your router."
+msgstr ""
+"Get the token once with your Xiaomi account, for example with “Xiaomi Cloud "
+"Tokens Extractor”. After that, everything stays local. Give the vacuum a "
+"fixed IP address in your router."
 
 #: euryclee/ui/vacuum.py:274
 msgid "Coller la sortie de l'extracteur"
@@ -1221,7 +1224,8 @@ msgstr "The token is 32 characters long (digits and letters a to f)"
 msgid ""
 "Modèle pas encore pris en charge : seul le Xiaomi X20+ (xiaomi.vacuum."
 "c102gl) l'est"
-msgstr "Model not supported yet: only the Xiaomi X20+ (xiaomi.vacuum.c102gl) is"
+msgstr ""
+"Model not supported yet: only the Xiaomi X20+ (xiaomi.vacuum.c102gl) is"
 
 #: euryclee/ui/vacuum.py:156
 msgid "Erreur n° {n}"
@@ -1485,3 +1489,6 @@ msgstr "{ok} of {n} connections"
 #: euryclee/ui/window.py:631
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"
+
+#~ msgid "Arrêter"
+#~ msgstr "Stop"

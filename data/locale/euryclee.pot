@@ -1030,7 +1030,7 @@ msgid "Nettoyer"
 msgstr ""
 
 #: euryclee/ui/vacuum.py:73
-msgid "Arrêter"
+msgid "Pause"
 msgstr ""
 
 #: euryclee/ui/vacuum.py:75
