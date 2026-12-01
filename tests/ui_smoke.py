@@ -498,6 +498,9 @@ def aspirateur(win):
         fake.silent = False
         win.vacuum_page.links[card.config.id].refresh()
         yield Wait(8, until=lambda: card.state.online is True)
+        fake.props[(2, 1)] = 6                       # sur sa base avant le lancement
+        win.vacuum_page.links[card.config.id].refresh()
+        yield Wait(6, until=lambda: card.state.values.get("status") == 6)
         sec.toggle(1)
         sec.room_rows[2][1].set_active(True)
         yield Wait(0.2)
@@ -507,6 +510,14 @@ def aspirateur(win):
         sel = json.loads(fake.rooms[1]["value"])["selects"] if fake.rooms else None
         check(fake.rooms and fake.rooms[0]["value"] == 18 and sel == [[2, 1, 1, 3, 1], [1, 2, 2, 4, 2]],
               f"nettoyage par pièce envoyé en local ({sel})")
+        link = win.vacuum_page.links[card.config.id]
+        yield Wait(6, until=lambda: card.state.values.get("status") == 1)
+        check(sec.selected == {1, 2} and card.state.values.get("status") == 1,
+              "pièces restées cochées pendant le nettoyage")
+        fake.props[(2, 1)] = 6                       # revenu à la base, en charge
+        link.refresh()
+        yield Wait(6, until=lambda: not sec.selected)
+        check(not sec.selected and not sec.clean_button.get_sensitive(), "nettoyage fini : pièces décochées toutes seules")
         p._remove_vacuum(card.config)
         yield Wait(0.3)
         check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,

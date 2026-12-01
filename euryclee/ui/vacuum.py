@@ -189,6 +189,7 @@ class VacuumCard(Gtk.Box):
         section = getattr(self, "map_section", None)
         if section is not None:
             section._sync()                  # « Nettoyer les pièces » grisé si l'aspirateur ne répond pas
+            section.state_changed(state.values.get("status"))
 
 
 class VacuumPage(Gtk.ScrolledWindow):

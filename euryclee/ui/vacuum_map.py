@@ -432,10 +432,30 @@ class MapSection(Gtk.Box):
             out.append((rid, passes, suction, water))
         return out
 
+    # statuts du X20+ : 1 aspire, 7 lave le sol, 12 aspire et lave = nettoyage en cours ; 2 en attente, 6 en charge,
+    # 8 sèche la serpillière, 13 chargé = de retour, nettoyage fini
+    CLEANING = {1, 7, 12}
+    BACK = {2, 6, 8, 13}
+
     def clean(self):
         selects = self.selects()
         if selects:
+            self.launched = set(self.selected)
+            self.seen_cleaning = False
             self.page.command(self.card, "rooms", selects)
+
+    def state_changed(self, status):
+        """Pièces décochées toutes seules quand le nettoyage lancé d'ici est fini (demande de Tof) : le robot a
+        nettoyé puis est revenu (en charge, séchage, en attente)."""
+        launched = getattr(self, "launched", None)
+        if not launched:
+            return
+        if status in self.CLEANING:
+            self.seen_cleaning = True
+        elif status in self.BACK and self.seen_cleaning:
+            self.selected -= launched
+            self.launched = None
+            self._sync()
 
     # ------------------------------------------------ compte Xiaomi
     def login(self, then_refresh: bool = True):

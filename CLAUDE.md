@@ -143,10 +143,13 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   JSON). PIÈGE vu sur la vraie carte de Tof : robot sur sa base, image du moment TOUTE à 0 ; la carte enregistrée
   est dans « rism » (base64 + zlib, sans chiffrement) avec « seg_inf » (noms en base64 : C, WC, Ch1, Entrée, SDB…) ;
   réglages par pièce de l'appli dans « cleanset » ({id: [aspiration, eau, passages, ordre, …]}). Cases v1 : id de
-  pièce = p & 0x3F, mur = p >> 7 ; retournées verticalement pour l'image (sens à confirmer chez Tof). Nettoyage par
+  pièce = p & 0x3F, mur = p >> 7 ; retournées verticalement pour l'image (sens VALIDÉ chez Tof). Nettoyage par
   pièce LOCAL : action 4.1, [{piid 1: 18}, {piid 10: {"selects": [[pièce, passages, aspiration, eau, ordre]]}}].
   `ui/vacuum_map.py` : `MapView` (cairo, clic = pièce choisie), `MapSection` (pièces dans l'ordre de l'appli,
-  aspiration / passages par pièce pour ce lancement, « Nettoyer N pièces », sauvegardes, déconnexion),
+  aspiration / passages par pièce pour ce lancement, « Nettoyer N pièces », sauvegardes, déconnexion ; VALIDÉ chez
+  Tof : le WC lancé comme depuis Xiaomi Home ; pièces lancées DÉCOCHÉES toutes seules quand le robot a nettoyé
+  (statut 1 / 7 / 12) puis est revenu (2 / 6 / 8 / 13), `state_changed` ; choisies = couleur saturée et assombrie
+  (`dreame_map.vivid`), les autres presque effacées (`faded`) — demande de Tof, l'écart doit sauter aux yeux),
   `LoginDialog`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).

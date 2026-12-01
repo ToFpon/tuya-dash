@@ -207,10 +207,22 @@ def room_color(rid: int) -> tuple:
     return PALETTE[(rid - 1) % len(PALETTE)]
 
 
+def vivid(rgb: tuple) -> tuple:
+    """Pièce choisie : couleur plus saturée et plus sombre (demande de Tof : la différence doit sauter aux yeux)."""
+    gray = sum(rgb) / 3
+    return tuple(max(0, min(255, int((gray + (c - gray) * 2.2) * 0.78))) for c in rgb)
+
+
+def faded(rgb: tuple) -> tuple:
+    """Pièce NON choisie quand d'autres le sont : presque effacée (gris très clair)."""
+    return tuple((c + 5 * 228) // 6 for c in rgb)
+
+
 def rgba(m: MapData, selected: frozenset = frozenset()) -> bytes:
-    """Image RGBA de la carte (une case = un point) ; pièces choisies plus vives, les autres pâlies si un choix
-    existe."""
+    """Image RGBA de la carte (une case = un point) ; si des pièces sont choisies, elles sont vives et les autres
+    presque effacées."""
     out = bytearray(m.width * m.height * 4)
+    colors = {}
     for i, c in enumerate(m.cells):
         if c == OUTSIDE:
             continue
@@ -220,9 +232,10 @@ def rgba(m: MapData, selected: frozenset = frozenset()) -> bytes:
             r, g, b = FLOOR_RGB
         else:
             rid = c - ROOM
-            r, g, b = room_color(rid)
-            if selected and rid not in selected:
-                r, g, b = (r + 2 * 235) // 3, (g + 2 * 235) // 3, (b + 2 * 235) // 3
+            if rid not in colors:
+                base = room_color(rid)
+                colors[rid] = base if not selected else vivid(base) if rid in selected else faded(base)
+            r, g, b = colors[rid]
         out[i * 4:i * 4 + 4] = bytes((r, g, b, 255))
     return bytes(out)
 
