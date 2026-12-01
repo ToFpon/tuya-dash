@@ -3,7 +3,7 @@
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
-        [--vacuum [--map] [--rooms=1,2 | --zones] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
+        [--vacuum [--map] [--rooms=1,2 | --zones] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import os
@@ -99,6 +99,15 @@ def ready(win):
                     card.map_section.add_zone((66, 6, 92, 26))
             return False
         GLib.timeout_add(1500, zones)
+    if "mapzoom" in opts:               # carte zoomée (×N autour du milieu)
+        def mapzoom():
+            page = win.vacuum_page
+            if page is not None:
+                for card in page.cards.values():
+                    sec = card.map_section
+                    sec.view.zoom_at(sec._center(), float(opts["mapzoom"]))
+            return False
+        GLib.timeout_add(int(opts.get("delay", "1800")) - 500, mapzoom)
     if "rooms" in opts:
         def pick():
             page = win.vacuum_page

@@ -533,6 +533,25 @@ def aspirateur(win):
         yield Wait(0.2)
         check(not widgets["water"].get_visible() and uiw.tr("Aspiration") in sec.room_rows[1][0].get_subtitle(),
               "aspiration seule : pas de réglage d'eau")
+        # zoom à la molette autour du pointeur, déplacement en glissant, retour à la carte entière
+        view = sec.view
+        w, h = view.get_width(), view.get_height()
+        s0, ox0, oy0 = view._layout(w, h)
+        px, py = ox0 + 2 * s0, oy0 + 1 * s0                # case (2, 1) sous le pointeur
+        view._pointer = (px, py)
+        view._scrolled(None, 0, -2)
+        s1, ox1, oy1 = view._layout(w, h)
+        check(view.zoom > 1.4 and abs((px - ox1) / s1 - 2) < 0.01 and abs((py - oy1) / s1 - 1) < 0.01,
+              f"zoom à la molette autour du pointeur (×{view.zoom:.2f})")
+        view._drag_begin(None, px, py)
+        view._drag_update(None, 30, -20)
+        view._drag_end(None, 30, -20)
+        view._clicked(None, 1, px + 30, py - 20)            # fin du glisser : pas un clic sur une pièce
+        s2, ox2, oy2 = view._layout(w, h)
+        check(abs(ox2 - ox1 - 30) < 0.01 and abs(oy2 - oy1 + 20) < 0.01 and sec.selected == set(),
+              "carte déplacée en glissant, sans choisir de pièce")
+        view.reset_view()
+        check(view.zoom == 1.0 and view._layout(w, h) == (s0, ox0, oy0), "retour à la carte entière")
         # zones : rectangle tracé à la souris (glisser simulé), nettoyage envoyé en millimètres
         sec.zones_mode.set_active(True)
         yield Wait(0.3)

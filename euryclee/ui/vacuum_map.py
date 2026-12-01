@@ -64,11 +64,26 @@ class MapView(Gtk.DrawingArea):
         self._surface = None
         self.on_toggle = on_toggle
         self.on_zone = on_zone
+        self.on_view_changed: Optional[Callable[[], None]] = None
         self.set_draw_func(self._draw)
         click = Gtk.GestureClick()
         click.connect("released", self._clicked)
         self.add_controller(click)
-        drag = Gtk.GestureDrag()
+        # zoom à la molette (autour du pointeur) et déplacement en glissant (demande de Tof) : bouton gauche en mode
+        # Pièces, bouton du milieu ou droit dans les deux modes (en mode Zones, le gauche trace les rectangles)
+        self.zoom = 1.0
+        self.pan = [0.0, 0.0]
+        self._pointer = (0.0, 0.0)
+        self._panning = None
+        self._moved = False
+        scroll = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        scroll.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        scroll.connect("scroll", self._scrolled)
+        self.add_controller(scroll)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("motion", lambda _c, x, y: setattr(self, "_pointer", (x, y)))
+        self.add_controller(motion)
+        drag = Gtk.GestureDrag(button=0)
         drag.connect("drag-begin", self._drag_begin)
         drag.connect("drag-update", self._drag_update)
         drag.connect("drag-end", self._drag_end)
@@ -91,14 +106,61 @@ class MapView(Gtk.DrawingArea):
         m = self.map
         return (max(0.0, min(m.width, (x - ox) / scale)), max(0.0, min(m.height, (y - oy) / scale)))
 
+    MAX_ZOOM = 8.0
+
+    def _scrolled(self, _controller, _dx, dy):
+        if self.map is None or not dy:
+            return False
+        self.zoom_at(self._pointer, 1.25 ** (-dy))
+        return True                       # la page ne défile pas pendant qu'on zoome sur la carte
+
+    def zoom_at(self, point: tuple, factor: float):
+        old = self.zoom
+        new = max(1.0, min(self.MAX_ZOOM, old * factor))
+        if new == old:
+            return
+        width, height = self.get_width(), self.get_height()
+        scale, ox, oy = self._layout(width, height)
+        x, y = point
+        cx, cy = (x - ox) / scale, (y - oy) / scale           # case sous le pointeur : elle y reste
+        self.zoom = new
+        if new == 1.0:
+            self.pan = [0.0, 0.0]
+        else:
+            base, bx, by = self._layout(width, height, raw=True)
+            self.pan = [x - cx * base * new - bx, y - cy * base * new - by]
+        self.queue_draw()
+        if self.on_view_changed is not None:
+            self.on_view_changed()
+
+    def reset_view(self):
+        self.zoom, self.pan = 1.0, [0.0, 0.0]
+        self.queue_draw()
+        if self.on_view_changed is not None:
+            self.on_view_changed()
+
     def _drag_begin(self, gesture, x, y):
-        if self.mode != "zones" or self.map is None:
+        if self.map is None:
+            return
+        button = gesture.get_current_button() if gesture is not None else 1
+        self._moved = False
+        if self.mode != "zones" or button != 1:
+            if self.zoom > 1.0:
+                self._panning = (x, y, list(self.pan))
+                self.set_cursor(Gdk.Cursor.new_from_name("grabbing"))
             return
         cx, cy = self._to_cells(x, y)
         self._drag = [cx, cy, cx, cy]
         self._drag_start = (x, y)
 
     def _drag_update(self, gesture, dx, dy):
+        if abs(dx) + abs(dy) > 4:
+            self._moved = True
+        if self._panning is not None:
+            _x, _y, pan = self._panning
+            self.pan = [pan[0] + dx, pan[1] + dy]
+            self.queue_draw()
+            return
         if self._drag is None:
             return
         x0, y0 = self._drag_start
@@ -106,6 +168,10 @@ class MapView(Gtk.DrawingArea):
         self.queue_draw()
 
     def _drag_end(self, gesture, dx, dy):
+        if self._panning is not None:
+            self._panning = None
+            self.set_cursor(Gdk.Cursor.new_from_name("crosshair" if self.mode == "zones" else "pointer"))
+            return
         if self._drag is None:
             return
         self._drag_update(gesture, dx, dy)
@@ -119,6 +185,7 @@ class MapView(Gtk.DrawingArea):
     def set_map(self, m: Optional[dm.MapData]):
         self.map = m
         self._surface = None
+        self.zoom, self.pan = 1.0, [0.0, 0.0]
         if m is not None:
             self.set_content_height(max(240, min(520, int(560 * m.height / max(1, m.width)))))
         self.queue_draw()
@@ -141,12 +208,15 @@ class MapView(Gtk.DrawingArea):
             bgra = rows
         self._surface = cairo.ImageSurface.create_for_data(bgra, cairo.FORMAT_ARGB32, m.width, m.height, stride)
 
-    def _layout(self, width, height):
+    def _layout(self, width, height, raw: bool = False):
+        """(échelle, décalage x, décalage y) ; `raw` : sans le zoom ni le déplacement (carte entière centrée)."""
         m = self.map
         scale = min(width / m.width, height / m.height)
         ox = (width - m.width * scale) / 2
         oy = (height - m.height * scale) / 2
-        return scale, ox, oy
+        if raw or self.zoom == 1.0:
+            return scale, ox, oy
+        return scale * self.zoom, ox + self.pan[0], oy + self.pan[1]
 
     def _draw(self, _area, cr, width, height):
         m = self.map
@@ -216,7 +286,8 @@ class MapView(Gtk.DrawingArea):
 
     def _clicked(self, _gesture, _n, x, y):
         m = self.map
-        if m is None or self.mode != "rooms":
+        if m is None or self.mode != "rooms" or self._moved:      # fin d'un déplacement : pas un clic
+            self._moved = False
             return
         scale, ox, oy = self._layout(self.get_width(), self.get_height())
         rid = dm.room_at(m, (x - ox) / scale, (y - oy) / scale)
@@ -404,7 +475,18 @@ class MapSection(Gtk.Box):
         self.append(self.group)
 
         self.view = MapView(self.toggle, self.add_zone)
-        frame = Gtk.Frame(child=self.view, css_classes=["card"])
+        overlay = Gtk.Overlay(child=self.view)
+        zoom_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.END,
+                           valign=Gtk.Align.START, margin_top=8, margin_end=8)
+        for icon, tip, fn in (
+                ("zoom-in-symbolic", tr("Zoomer (molette)"), lambda: self.view.zoom_at(self._center(), 1.5)),
+                ("zoom-out-symbolic", tr("Dézoomer"), lambda: self.view.zoom_at(self._center(), 1 / 1.5)),
+                ("zoom-fit-best-symbolic", tr("Carte entière"), lambda: self.view.reset_view())):
+            zb = Gtk.Button(icon_name=icon, tooltip_text=tip, css_classes=["circular", "osd"])
+            zb.connect("clicked", lambda _b, fn=fn: fn())
+            zoom_box.append(zb)
+        overlay.add_overlay(zoom_box)
+        frame = Gtk.Frame(child=overlay, css_classes=["card"])
         self.map_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER, margin_bottom=6)
         self.rooms_mode = Gtk.ToggleButton(label=tr("Pièces"), active=True)
@@ -445,6 +527,9 @@ class MapSection(Gtk.Box):
         self.append(self.clean_button)
         found = vm.latest()
         self.set_map(*(found if found else (None, "")))
+
+    def _center(self) -> tuple:
+        return self.view.get_width() / 2, self.view.get_height() / 2
 
     # ------------------------------------------------ carte
     def set_map(self, m: Optional[dm.MapData], path: str = ""):

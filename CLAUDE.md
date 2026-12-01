@@ -166,7 +166,11 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   corbeille, aspiration et passages communs, eau = la valeur la plus courante du cleanset ; action 4.1 statut 19 +
   {"areas": [[x1, y1, x2, y2 en mm, passages, aspiration, eau]]} (`zone_clean_params`, `image_to_mm` = inverse de
   `to_image`) ; zones effacées toutes seules à la fin comme les pièces ; zones oubliées si la carte change de cadre.
-  VALIDÉ chez Tof (« plus précis qu'avec les doigts »). Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
+  VALIDÉ chez Tof (« plus précis qu'avec les doigts »). Réglages par pièce dans les deux sens VALIDÉS chez Tof (pris en compte par
+  Xiaomi Home). ZOOM (demande de Tof) : molette sur la carte = zoom autour du pointeur (×1 à ×8, contrôleur en
+  CAPTURE : la page ne défile pas), glisser = déplacer (bouton gauche en mode Pièces, milieu / droit dans les deux
+  modes ; un glisser n'est pas un clic sur une pièce : `_moved`), boutons +, −, carte entière en surimpression ;
+  `MapView.zoom` / `pan`, `_layout(raw=)`, `zoom_at`, `reset_view` ; capture `--mapzoom=2`. Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
