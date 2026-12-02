@@ -1,7 +1,7 @@
 # Euryclée
 
 A modern dashboard for your Tuya and Smart Life devices, **100 % local**: lights, switches, plugs, sensors,
-alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4 / libadwaita, for GNOME.
+alarms and buttons, plus a Xiaomi robot vacuum, controlled on your own network, without the Tuya cloud. GTK4 / libadwaita, for GNOME.
 
 ![Euryclée](docs/captures/lumieres.png)
 
@@ -12,15 +12,20 @@ alarms and buttons, controlled on your own network, without the Tuya cloud. GTK4
 - **Plugs**: live power, voltage, current, total consumption.
 - **Sensors**: doors and windows, temperature and humidity, smoke, siren, alarm remotes, buttons (last press).
 - **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
+- **Settings stored in the device** (in its details, when it has them): indicator light, state after a power cut,
+  child lock.
 - Rename devices and multi-gang switch buttons, hide tiles, search, light and dark themes.
 - **Optional Scenes tab** (off by default, the only part that uses the Internet): run your Smart Life scenes and
   turn your automations on or off, through the Tuya cloud API, with the keys of the `tinytuya.json` made by the
-  same wizard.
+  same wizard. Each device's details then list the scenes and automations it is part of.
 - **Xiaomi robot vacuum, locally** (Xiaomi X20+, `xiaomi.vacuum.c102gl`): state, battery, clean / stop / back to
   dock / locate, suction, mop water flow, dock actions, parts life. Needs the vacuum's token, fetched once with your
   Xiaomi account (for example with “Xiaomi Cloud Tokens Extractor”); after that, everything stays on your network.
 - **Vacuum map, rooms and zones**: the map comes through your Xiaomi account (the vacuum does not give it locally),
   only when you ask; it is backed up on your computer, then room cleaning and zones drawn on the map are sent locally.
+  Settings per room (mode, suction, water, passes) are saved in the vacuum, as in Xiaomi Home; zoom with the wheel.
+
+![The vacuum: map and chosen rooms](docs/captures/aspirateur.png)
 
 Website: https://tofmicro.pages-perso.free.fr/Euryclee/
 
@@ -70,7 +75,7 @@ GPL-3.0-or-later.
 # Euryclée (français)
 
 Un tableau de bord moderne pour vos appareils Tuya et Smart Life, **100 % local** : lumières, interrupteurs,
-prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud de Tuya.
+prises, capteurs, alarmes et boutons, plus un aspirateur robot Xiaomi, pilotés sur votre réseau, sans le cloud de Tuya.
 
 - **Un onglet par sorte d'appareil** : Lumières, Interrupteurs, Prises, Capteurs, Sécurité, Boutons.
 - **Passerelles Zigbee et appareils Wi-Fi** (protocoles 3.1 à 3.5) : une connexion par passerelle, gardée
@@ -79,15 +84,19 @@ prises, capteurs, alarmes et boutons, pilotés sur votre réseau, sans le cloud 
 - **Prises** : puissance en direct, tension, courant, consommation totale.
 - **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
 - **Alertes** : fumée, SOS, sirène, batteries faibles, et (en option) chaque ouverture.
+- **Réglages enregistrés dans l'appareil** (dans ses détails, s'il les a) : voyant, état après une coupure de
+  courant, verrouillage enfant.
 - **Onglet Scènes, en option** (coupé par défaut, la seule partie qui passe par Internet) : lancer vos scènes Smart
-  Life, activer ou couper vos automatisations, par l'API cloud de Tuya (clés du `tinytuya.json`).
+  Life, activer ou couper vos automatisations, par l'API cloud de Tuya (clés du `tinytuya.json`). Les détails de
+  chaque appareil montrent alors les scènes et automatisations où il apparaît.
 - **Aspirateur robot Xiaomi, en local** (Xiaomi X20+, `xiaomi.vacuum.c102gl`) : état, batterie, nettoyer / arrêter /
   retour à la base / localiser, aspiration, débit d'eau, actions de la station, usure des pièces. Il faut le token de
   l'aspirateur, récupéré une fois avec votre compte Xiaomi (par exemple avec « Xiaomi Cloud Tokens Extractor ») ;
   ensuite, tout reste sur votre réseau.
 - **Carte de l'aspirateur, pièces et zones** : la carte vient de votre compte Xiaomi (l'aspirateur ne la donne pas en
   local), seulement quand vous le demandez ; elle est sauvegardée sur votre ordinateur, puis le nettoyage des pièces
-  et des zones tracées sur la carte part en local.
+  et des zones tracées sur la carte part en local. Les réglages par pièce (mode, aspiration, eau, passages) sont
+  enregistrés dans l'aspirateur, comme dans Xiaomi Home ; zoom à la molette.
 
 Le fichier `devices.json` se fait une fois avec tinytuya (`python3 -m tinytuya wizard`, compte gratuit sur
 iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos appareils.
@@ -95,6 +104,8 @@ iot.tuya.com). **Ne jamais le publier** : il contient les clés locales de vos a
 | Capteurs | Détails d'un bandeau RGB | Accueil |
 |---|---|---|
 | ![Capteurs](docs/captures/capteurs.png) | ![Détails](docs/captures/details.png) | ![Accueil](docs/captures/accueil.png) |
+
+![L'aspirateur : carte, pièces choisies](docs/captures/aspirateur.png)
 
 ```sh
 sudo add-apt-repository ppa:nourpon/euryclee

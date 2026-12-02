@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Euryclée — local dashboard for Tuya and Smart Life devices</title>
-<meta name="description" content="Euryclée controls your Tuya and Smart Life devices on your own network, without the Tuya cloud: lights, switches, plugs, sensors, alarms, one tab per kind. GTK4 and libadwaita, a plain Debian package.">
+<meta name="description" content="Euryclée controls your Tuya and Smart Life devices on your own network, without the Tuya cloud: lights, switches, plugs, sensors, alarms, a Xiaomi robot vacuum, one tab per kind. GTK4 and libadwaita, a plain Debian package.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +138,7 @@
     <span class="eyebrow"><span class="dot"></span>Version 0.4.2 — for Ubuntu 24.04, Zorin OS 18, Debian 13</span>
     <h1>Your home,<br><span class="accent">without the cloud.</span></h1>
     <p class="lede">Euryclée controls your Tuya and Smart Life devices directly on your own network — lights,
-      switches, plugs, sensors, alarms — in a native GTK4 and libadwaita window that follows your desktop theme.
+      switches, plugs, sensors, alarms, and a Xiaomi robot vacuum — in a native GTK4 and libadwaita window that follows your desktop theme.
       No account, no Flatpak: a plain Debian package.</p>
     <div class="cta">
       <a class="btn btn-primary" href="#install">Install Euryclée</a>
@@ -182,6 +182,7 @@
         <ul>
           <li>Values sent a quarter of a second after you stop moving, not a flood of commands</li>
           <li>Hue, saturation and colour presets for RGB strips</li>
+          <li>Settings stored in the device: indicator light, state after a power cut, child lock</li>
           <li>Last time the device was heard from, its gateway and its connection</li>
         </ul>
       </div>
@@ -211,7 +212,29 @@
   </div>
 </section>
 
-<section id="local" style="background:var(--surface)">
+<section id="vacuum" style="background:var(--surface)">
+  <div class="wrap">
+    <span class="kicker">Robot vacuum</span>
+    <h2>The Xiaomi vacuum, on your network</h2>
+    <p class="sub">A Xiaomi X20+ driven locally: state, battery, clean, pause, back to the dock, locate, suction,
+      mop water, dock actions and parts life. Its token is fetched once with your Xiaomi account; after that,
+      commands stay on your network.</p>
+    <div class="row flip">
+      <div class="text">
+        <h3>Room by room, or a zone you draw</h3>
+        <ul>
+          <li>The map comes from your Xiaomi account, only when you ask, and is kept on your computer</li>
+          <li>Tick rooms on the map or in the list, or draw zones; the cleaning is sent locally</li>
+          <li>Settings per room (mode, suction, water, passes), saved in the vacuum, read back both ways</li>
+          <li>Zoom with the wheel, drag to move around the map</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/vacuum.png" alt="The Vacuum tab: map of the flat, living room and bedroom ticked, list of rooms" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="local">
   <div class="wrap">
     <span class="kicker">Local</span>
     <h2>Nothing goes through the Internet</h2>
@@ -226,7 +249,8 @@
           <li>Euryclée keeps a private copy, readable by you only</li>
           <li>One connection per gateway, kept open, back on its own after a cut</li>
           <li>Wi-Fi devices found on the network, even when their address changes</li>
-          <li>Optional Scenes tab, off by default and the only part using the Tuya cloud: run your Smart Life scenes, turn automations on or off</li>
+          <li>Optional Scenes tab, off by default and the only part using the Tuya cloud: run your Smart Life scenes, turn automations on or off, and see in each device's details the scenes and automations it is part of</li>
+          <li>The vacuum map is the other exception: fetched from your Xiaomi account only when you ask</li>
         </ul>
       </div>
       <div class="shot" style="max-width:600px"><img src="img/welcome.png" alt="Welcome page: choose the devices.json file made by tinytuya" loading="lazy"></div>
