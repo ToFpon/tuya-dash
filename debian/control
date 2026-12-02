@@ -13,6 +13,7 @@ Package: euryclee
 Architecture: all
 Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi,
  python3-cryptography, gir1.2-gtk-4.0 (>= 4.14), gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0
+Recommends: gnome-shell-extension-appindicator
 Description: local dashboard for Tuya and Smart Life devices
  Euryclée controls Tuya and Smart Life devices directly on the local network,
  without the Tuya cloud: Zigbee gateways and their devices, and Wi-Fi devices

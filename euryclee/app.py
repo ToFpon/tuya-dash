@@ -1,4 +1,9 @@
-"""Point d'entrée d'Euryclée : une seule instance, une seule fenêtre."""
+"""Point d'entrée d'Euryclée : une seule instance, une seule fenêtre.
+
+Arrière-plan (fonctionnalité « background », pour Mentor et les alertes) : icône dans la barre du haut (`tray.py`,
+repris de Sirène), fermer la fenêtre la CACHE (`hold()` : connexions, alertes, aspirateur continuent), `--background`
+démarre avec la fenêtre cachée (lancement à l'ouverture de session, `autostart.py`). Commandes D-Bus pour Mentor :
+`control.py`."""
 
 from __future__ import annotations
 
@@ -20,9 +25,15 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 class EurycleeApp(Adw.Application):
     def __init__(self):
-        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         GLib.set_application_name(APP_NAME)
+        self.add_main_option("background", ord("b"), GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+                             tr("Démarrer sans fenêtre, dans la barre du haut"), None)
         self.window = None
+        self.tray = None
+        self.control = None
+        self._held = False
+        self._quitting = False
 
     def do_startup(self):
         Adw.Application.do_startup(self)
@@ -45,18 +56,125 @@ class EurycleeApp(Adw.Application):
             self.add_action(a)
             if accels:
                 self.set_accels_for_action(f"app.{name}", accels)
+        from .settings import settings
+        settings.connect(self._on_setting)
+        self._sync_tray()
+        conn = self.get_dbus_connection()
+        if conn is not None:
+            from .control import Control
+            self.control = Control(self)
+            self.control.register(conn)
+
+    def do_command_line(self, cmd):
+        from . import features
+        if cmd.get_options_dict().contains("background") and self.window is None \
+                and features.enabled("background"):
+            self.ensure_window()                 # ouverture de session : connexions ouvertes, fenêtre cachée
+            self._hold()
+        else:
+            self.activate()
+        return 0
 
     def do_activate(self):
+        self.show_window()
+
+    def ensure_window(self):
+        """La fenêtre porte les connexions (Home), l'aspirateur et les alertes : elle existe, même cachée."""
         if self.window is None:
             from .ui.window import MainWindow
             self.window = MainWindow(self)
             self.window.connect("destroy", lambda *_: setattr(self, "window", None))
-        self.window.present()
+        return self.window
+
+    def show_window(self):
+        self.ensure_window().present()
+        self._release()
+
+    def window_closing(self) -> bool:
+        """Fenêtre fermée : True = cachée, Euryclée reste en arrière-plan (s'il y a une barre pour l'icône)."""
+        from . import features
+        from .tray import bar_present
+        if self._quitting or not features.enabled("background"):
+            return False
+        if not (self.tray is not None and self.tray.registered or bar_present()):
+            return False
+        self.window.set_visible(False)
+        self._hold()
+        return True
+
+    def _hold(self):
+        if not self._held:
+            self.hold()
+            self._held = True
+
+    def _release(self):
+        if self._held:
+            self.release()
+            self._held = False
 
     def _quit(self):
+        self._quitting = True
         if self.window is not None:
             self.window.close()
+        self._release()
         self.quit()
+
+    def do_shutdown(self):
+        if self.tray is not None:
+            self.tray.hide()
+        if self.control is not None:
+            self.control.unregister()
+        Adw.Application.do_shutdown(self)
+
+    # ------------------------------------------------ icône de la barre
+    TRAY_STATE, TRAY_LIGHTS_OFF, TRAY_SHOW, TRAY_QUIT = 1, 2, 3, 4
+
+    def _on_setting(self, key, _value):
+        if key == "features":
+            self._sync_tray()
+
+    def _sync_tray(self):
+        from . import features
+        if features.enabled("background"):
+            if self.tray is None:
+                from .tray import Tray
+                self.tray = Tray(self)
+            self.tray.show()
+        elif self.tray is not None:
+            self.tray.hide()
+            self.tray = None
+            if self.window is None or not self.window.get_visible():
+                self._quitting = True           # plus d'icône : rien ne retient Euryclée cachée
+                self._release()
+
+    def tray_changed(self):
+        if self.tray is not None:
+            self.tray.update()
+
+    def tray_text(self) -> str:
+        win = self.window
+        if win is None or win.home is None:
+            return tr("Aucun appareil")
+        return win.summary_text()
+
+    def tray_items(self):
+        from .tray import SEPARATOR, item
+        win = self.window
+        lights = win is not None and win.home is not None and "lights" in win.pages
+        out = [(self.TRAY_STATE, item(self.tray_text(), enabled=False)), (10, SEPARATOR)]
+        if lights:
+            out.append((self.TRAY_LIGHTS_OFF, item(tr("Éteindre toutes les lumières"))))
+        out += [(self.TRAY_SHOW, item(tr("Afficher Euryclée"))), (11, SEPARATOR),
+                (self.TRAY_QUIT, item(tr("Quitter")))]
+        return out
+
+    def tray_activate(self, i):
+        if i == self.TRAY_SHOW:
+            self.show_window()
+        elif i == self.TRAY_QUIT:
+            self._quit()
+        elif i == self.TRAY_LIGHTS_OFF and self.window is not None and self.window.home is not None:
+            self.window.home.set_tab_power("lights", False)
 
     def _prefs(self):
         from .ui.preferences import PreferencesWindow

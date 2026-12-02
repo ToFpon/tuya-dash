@@ -45,6 +45,12 @@ FEATURES = [
             "battery-caution-symbolic"),
 ]
 
+FEATURES.append(Feature(
+    "background", tr("Arrière-plan"),
+    tr("Une icône dans la barre du haut ; fermer la fenêtre la cache seulement : connexions, alertes et commandes "
+       "vocales (Mentor) continuent. Quitter : menu de l'icône ou Ctrl+Q"),
+    "euryclee-device-symbolic"))
+
 BY_ID = {f.id: f for f in FEATURES}
 
 

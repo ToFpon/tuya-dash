@@ -10,7 +10,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
-from .. import features  # noqa: E402
+from .. import autostart, features  # noqa: E402
 from ..backend import store  # noqa: E402
 from ..i18n import LANGUAGE_NAMES, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
@@ -52,6 +52,13 @@ class PreferencesWindow(Adw.PreferencesWindow):
         look.add(_choice(tr("Langue"), "language", [tr("Comme le système")] + [LANGUAGE_NAMES[c] for c in codes[1:]],
                          codes, tr("Appliquée au prochain démarrage")))
         page.add(look)
+        start = Adw.PreferencesGroup(title=tr("Démarrage"))
+        auto = Adw.SwitchRow(title=tr("Lancer à l'ouverture de session"), active=autostart.enabled(),
+                             subtitle=tr("Sans fenêtre, avec son icône dans la barre du haut : les alertes arrivent "
+                                         "et Mentor peut piloter la maison"))
+        auto.connect("notify::active", lambda r, *_: autostart.set_enabled(r.get_active()))
+        start.add(auto)
+        page.add(start)
         bat = Adw.PreferencesGroup(title=tr("Batteries"))
         spin = Adw.SpinRow.new_with_range(5, 50, 5)
         spin.set_title(tr("Batterie faible en dessous de"))

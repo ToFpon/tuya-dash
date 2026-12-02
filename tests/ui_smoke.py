@@ -143,6 +143,50 @@ def commandes(win):
 
 
 @step
+def commandes_mentor(win):
+    """Commandes D-Bus de Mentor (control.py) : appareils par nom (casse et accents ignorés) ou identifiant."""
+    import unicodedata
+    ctl = app.control
+    check(ctl is not None, "commandes D-Bus enregistrées")
+    desc = ctl.describe()
+    names = {d["id"]: d["name"] for d in desc["devices"]}
+    L2, SW1 = sample.dev_id_of("c-light-2"), sample.dev_id_of("c-sw-1")
+    check(L2 in names and "outlets" in next(d for d in desc["devices"] if d["id"] == SW1),
+          "Describe : appareils, touches des interrupteurs multiples")
+    bedside = names[L2]
+    shout = "".join(c for c in unicodedata.normalize("NFKD", bedside.upper()) if not unicodedata.combining(c))
+    ok, msg = ctl.set_power(shout, True)
+    yield Wait(4, until=lambda: received("c-light-2", {"1": True}))
+    check(ok and received("c-light-2", {"1": True}), f"allumer par le nom, sans casse ni accents ({msg})")
+    ok, msg = ctl.set_brightness(L2, 50)
+    yield Wait(4, until=lambda: any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received))
+    check(ok and any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received),
+          f"luminosité à 50 % ({msg})")
+    ok, _msg = ctl.set_power(SW1, True, 1)
+    yield Wait(4, until=lambda: received("c-sw-1", {"2": True}))
+    check(ok and received("c-sw-1", {"2": True}), "une touche d'un interrupteur double")
+    check(ctl.set_power("Grille-pain", True) == (False, uiw.tr("Appareil inconnu : « {0} »").format("Grille-pain")),
+          "appareil inconnu : message clair")
+    check(ctl.vacuum("", "start")[0] is False, "aspirateur absent : refusé")
+    conn = app.get_dbus_connection()
+    if conn is None:
+        print("(pas de bus de session : appel D-Bus réel sauté)")
+        return
+    from euryclee import control
+    got = []
+    conn.call(app.get_application_id(), control.PATH, control.IFACE, "SetPower",
+              GLib.Variant("(sb)", (L2, False)), GLib.VariantType("(bs)"), 0, 3000, None,
+              lambda c, res: got.append(c.call_finish(res).unpack()))
+    yield Wait(4, until=lambda: got and received("c-light-2", {"1": False}))
+    check(got and got[0][0] and received("c-light-2", {"1": False}), f"appel D-Bus réel : SetPower ({got})")
+    got.clear()
+    conn.call(app.get_application_id(), control.PATH, control.IFACE, "Describe", None, GLib.VariantType("(s)"),
+              0, 3000, None, lambda c, res: got.append(json.loads(c.call_finish(res).unpack()[0])))
+    yield Wait(4, until=lambda: got)
+    check(got and len(got[0]["devices"]) == len(desc["devices"]), "appel D-Bus réel : Describe (JSON)")
+
+
+@step
 def evenements(win):
     GW.push("c-light-3", {"1": True, "3": 250})          # allumée à l'interrupteur mural
     yield Wait(4, until=lambda: tile(win, "c-light-3").switch.get_active())
@@ -584,6 +628,16 @@ def aspirateur(win):
         yield Wait(6, until=lambda: not sec.zones)
         check(not sec.zones, "nettoyage fini : zones effacées toutes seules")
         sec.rooms_mode.set_active(True)
+        # Mentor : nettoyer une pièce désignée par son nom
+        fake.rooms = None
+        ok, msg = app.control.vacuum_rooms("", ["sejour"])
+        yield Wait(6, until=lambda: fake.rooms is not None)
+        sel = json.loads(fake.rooms[1]["value"])["selects"] if fake.rooms else None
+        check(ok and sel and [x[0] for x in sel] == [1], f"Mentor : « séjour » nettoyé par son nom ({msg}, {sel})")
+        check(app.control.vacuum_rooms("", ["Garage"])[0] is False, "Mentor : pièce inconnue refusée")
+        fake.props[(2, 1)] = 6
+        link.refresh()
+        yield Wait(6, until=lambda: not sec.selected)
         p._remove_vacuum(card.config)
         yield Wait(0.3)
         check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,
@@ -593,6 +647,41 @@ def aspirateur(win):
         os.environ.pop("EURYCLEE_MIIO_PORT", None)
         fake.close()
     yield Wait(0.2)
+
+
+@step
+def arriere_plan(win):
+    from euryclee import tray
+    check(features.enabled("background") and app.tray is not None, "arrière-plan : icône préparée")
+    items = dict(app.tray_items())
+    check(items[app.TRAY_STATE]["label"].unpack() == app.tray_text() and app.TRAY_LIGHTS_OFF in items,
+          f"menu de l'icône : « {app.tray_text()} », Éteindre les lumières, Afficher, Quitter")
+    old = tray.bar_present
+    tray.bar_present = lambda: True                       # pas de barre AppIndicator sous Xvfb
+    try:
+        win.close()
+        yield Wait(0.3)
+        check(app.window is win and not win.get_visible() and win.home is not None,
+              "fermer = cacher : fenêtre gardée, connexions ouvertes")
+        app.tray_activate(app.TRAY_LIGHTS_OFF)
+        yield Wait(4, until=lambda: received("c-light-1", {"1": False}))
+        check(received("c-light-1", {"1": False}), "icône : « Éteindre toutes les lumières » fenêtre cachée")
+        app.show_window()
+        yield Wait(0.3)
+        check(win.get_visible(), "« Afficher Euryclée » : la fenêtre revient")
+        features.set_enabled("background", False)
+        yield Wait(0.1)
+        check(app.tray is None and not app.window_closing(), "fonctionnalité coupée : fermer = quitter")
+        features.set_enabled("background", True)
+        app._quitting = False
+    finally:
+        tray.bar_present = old
+    from euryclee import autostart
+    autostart.set_enabled(True)
+    text = open(autostart.path(), encoding="utf-8").read()
+    check("--background" in text and "Exec=" in text, "lancement à l'ouverture de session : --background")
+    autostart.set_enabled(False)
+    check(not os.path.exists(autostart.path()), "lancement à l'ouverture de session retiré")
 
 
 @step

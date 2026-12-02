@@ -31,7 +31,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   @error_bg_color, @warning_bg_color) ; seules exceptions : l'arc-en-ciel du curseur « Teinte » et le dégradé chaud
   → froid du curseur « Blanc » (ils montrent la couleur de la lampe), et les pastilles de couleur.
 - Fonctionnalités dans `euryclee/features.py` (discovery, alerts, door_alerts — coupée —, cloud_scenes — coupée —,
-  battery_alerts).
+  battery_alerts, background).
 - Toute fonction passée à `idle_add` / `timeout_add` renvoie False (sauf répétition voulue).
 
 ## Architecture
@@ -173,6 +173,20 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   `MapView.zoom` / `pan`, `_layout(raw=)`, `zoom_at`, `reset_view` ; capture `--mapzoom=2`. Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
+- Arrière-plan et commandes pour Mentor (étape 1 de l'assistant vocal de Tof ; Mentor = appli à part, dépôt
+  ToFpon/mentor) : fonctionnalité `background` (active par défaut) — icône de la barre (`euryclee/tray.py`, copie de
+  celle de Sirène + `bar_present`), menu : état (`MainWindow.summary_text` : alerte, sinon lumières allumées),
+  « Éteindre toutes les lumières », « Afficher Euryclée », « Quitter » ; fermer la fenêtre la CACHE (`app.window_closing`,
+  seulement s'il y a une barre AppIndicator ; `hold()`) : la fenêtre porte Home, l'aspirateur et les alertes, elle
+  n'est jamais détruite en arrière-plan (moins risqué que de sortir le moteur de la fenêtre). `--background`
+  (HANDLES_COMMAND_LINE) : fenêtre créée cachée (`ensure_window`). Ctrl+Q / « Quitter » : `_quitting`. Lancement à
+  l'ouverture de session : `euryclee/autostart.py` (copie de Sirène), Préférences → Général → Démarrage, PAS coché
+  d'office. Commandes D-Bus (`euryclee/control.py`, objet `/io/github/euryclee/Euryclee/Control`, interface
+  `io.github.euryclee.Control`, sur le nom de l'application) : Describe (JSON), SetPower, SetOutlet, SetBrightness,
+  TabPower, Vacuum (start / stop / dock / locate), VacuumRooms (noms de la carte), RunScene (réponse au retour du
+  cloud), ShowWindow ; appareils / pièces / scènes par identifiant OU nom (`folded` : casse, accents, espaces).
+  Raison d'être : beaucoup d'appareils Tuya en Wi-Fi n'acceptent qu'UNE connexion locale — Euryclée seule les tient.
+  Testé : `commandes_mentor` (vrais appels D-Bus sous dbus-run-session), `arriere_plan`, fin d'`aspirateur` d'ui_smoke.
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
@@ -182,6 +196,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
 ```sh
 python3.12 -m unittest discover -s tests            # moteur : vrai tinytuya contre de faux appareils
 xvfb-run -a python3.12 tests/ui_smoke.py             # doit finir par « Aucune erreur. »
+dbus-run-session -- xvfb-run -a python3.12 tests/ui_smoke.py   # + vrais appels D-Bus (commandes de Mentor)
 LANGUAGE=en … ; LANGUAGE=de …
 python3 -m pyflakes euryclee/*.py euryclee/backend euryclee/ui tests tools
 ```
@@ -215,7 +230,9 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof), 0.4.0 (carte par le compte Xiaomi, nettoyage par pièce et par zone, validés chez Tof), puis 0.4.1 (réglages par pièce dans les deux sens, zoom et déplacement de la carte, validés chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
-   SOUS LE COUDE (idée de Tof, par curiosité, pas pressé) : assistant vocal pour piloter la maison depuis le PC.
+   EN COURS : Mentor, l'assistant vocal (appli à part, ToFpon/mentor). Étape 1 FAITE ici (à essayer chez Tof) :
+   arrière-plan + icône + commandes D-Bus. Étape 2 : Mentor (écoute, mot d'activation, commandes vers Euryclée).
+   Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,
    commandes simples (« allume le salon », « lance l'aspirateur dans la cuisine ») vers les appareils d'Euryclée.

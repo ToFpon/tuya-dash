@@ -486,6 +486,20 @@ class MainWindow(Adw.ApplicationWindow):
             alarm = any(texts.status(t.device, self.home.dps(t.device.id), self.home.is_online(t.device.id))[1]
                         == "alarm" for t in page.tiles.values())
             self.views.get_page(page).set_needs_attention(alarm)
+        self.get_application().tray_changed()
+
+    def summary_text(self) -> str:
+        """Bulle et première ligne du menu de l'icône : une alerte d'abord, sinon les lumières allumées."""
+        home = self.home
+        devs = self.visible_devices()
+        if any(texts.status(d, home.dps(d.id), home.is_online(d.id))[1] == "alarm" for d in devs):
+            return tr("Alerte !")
+        lights = [d for d in devs if d.tab == "lights"]
+        on = sum(1 for d in lights if d.is_on(home.dps(d.id)))
+        if lights:
+            return (ntr("{n} lumière allumée", "{n} lumières allumées", on).format(n=on) if on
+                    else tr("Toutes les lumières sont éteintes"))
+        return ntr("{n} appareil", "{n} appareils", len(devs)).format(n=len(devs))
 
     def _tick(self):
         if self.home is not None:
@@ -693,6 +707,8 @@ class MainWindow(Adw.ApplicationWindow):
         if not maximized:
             settings["window_width"], settings["window_height"] = w, h
         settings["window_maximized"] = maximized
+        if self.get_application().window_closing():
+            return True                          # cachée : Euryclée continue en arrière-plan
         settings.disconnect(self._setting)
         for win in list(self.details.values()):
             win.close()

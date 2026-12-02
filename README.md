@@ -12,6 +12,10 @@ alarms and buttons, plus a Xiaomi robot vacuum, controlled on your own network, 
 - **Plugs**: live power, voltage, current, total consumption.
 - **Sensors**: doors and windows, temperature and humidity, smoke, siren, alarm remotes, buttons (last press).
 - **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
+- **In the background**: an icon in the top bar (turn off all lights, show the window, quit); closing the window
+  only hides it, so alerts keep coming. Optionally started when you log in (Preferences → General).
+- **D-Bus commands** for scripts and for Mentor, the voice assistant: switch a device on or off, set a brightness,
+  start the vacuum or clean rooms by name, run a scene (`io.github.euryclee.Control`, see `euryclee/control.py`).
 - **Settings stored in the device** (in its details, when it has them): indicator light, state after a power cut,
   child lock.
 - Rename devices and multi-gang switch buttons, hide tiles, search, light and dark themes.
@@ -84,6 +88,12 @@ prises, capteurs, alarmes et boutons, plus un aspirateur robot Xiaomi, pilotés 
 - **Prises** : puissance en direct, tension, courant, consommation totale.
 - **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
 - **Alertes** : fumée, SOS, sirène, batteries faibles, et (en option) chaque ouverture.
+- **En arrière-plan** : une icône dans la barre du haut (éteindre toutes les lumières, afficher la fenêtre,
+  quitter) ; fermer la fenêtre la cache seulement, les alertes continuent d'arriver. Lancement à l'ouverture de
+  session au choix (Préférences → Général).
+- **Commandes D-Bus** pour vos scripts et pour Mentor, l'assistant vocal : allumer ou éteindre un appareil, régler
+  une luminosité, lancer l'aspirateur ou nettoyer des pièces par leur nom, lancer une scène
+  (`io.github.euryclee.Control`, voir `euryclee/control.py`).
 - **Réglages enregistrés dans l'appareil** (dans ses détails, s'il les a) : voyant, état après une coupure de
   courant, verrouillage enfant.
 - **Onglet Scènes, en option** (coupé par défaut, la seule partie qui passe par Internet) : lancer vos scènes Smart
