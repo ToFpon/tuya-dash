@@ -230,8 +230,8 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 1. FAIT et publié en 0.1.0, 0.1.1, 0.2.0 (onglet Scènes par le cloud), 0.2.1 (réglages de l'appareil, tuiles masquées signalées, télécommandes de lampes), 0.2.2 (scènes et automatisations liées dans les détails, pile sans scale), 0.3.0 (aspirateur Xiaomi X20+ en local, validé chez Tof), 0.4.0 (carte par le compte Xiaomi, nettoyage par pièce et par zone, validés chez Tof), puis 0.4.1 (réglages par pièce dans les deux sens, zoom et déplacement de la carte, validés chez Tof) (icônes couleur, tuiles agrandies, piles, notifications) : import du devices.json, connexions locales, six onglets, tuiles, détails,
    alertes, préférences, traductions.
 2. Ensuite : paquet / PPA / site (sur « on publie »).
-   EN COURS : Mentor, l'assistant vocal (appli à part, ToFpon/mentor). Étape 1 FAITE ici (à essayer chez Tof) :
-   arrière-plan + icône + commandes D-Bus. Étape 2 : Mentor (écoute, mot d'activation, commandes vers Euryclée).
+   FAIT et publié en 0.5.0 (validé par Tof, avec Mentor 0.1.0) : arrière-plan + icône + commandes D-Bus pour
+   Mentor, l'assistant vocal (appli à part, ToFpon/mentor).
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

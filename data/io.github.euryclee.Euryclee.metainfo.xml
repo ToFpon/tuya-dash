@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.0" date="2026-12-02">
+      <description>
+        <ul>
+          <li>In the background: an icon in the top bar (turn off all lights, show, quit); closing the window only hides it, alerts keep coming; optionally started when you log in</li>
+          <li>D-Bus commands for scripts and for Mentor, the voice assistant: switch devices, set a brightness, start the vacuum or clean rooms by name, run a scene</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.2" date="2026-12-01">
       <description>
         <ul>

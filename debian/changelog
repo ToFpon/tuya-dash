@@ -1,3 +1,13 @@
+euryclee (0.5.0~noble1) noble; urgency=medium
+
+  * En arrière-plan : icône dans la barre du haut (éteindre toutes les
+    lumières, afficher, quitter) ; fermer la fenêtre la cache, les alertes
+    continuent ; lancement à l'ouverture de session au choix.
+  * Commandes D-Bus pour les scripts et pour Mentor, l'assistant vocal :
+    allumer, éteindre, luminosité, aspirateur et pièces, scènes.
+
+ -- Tof <nourpon@gmail.com>  Wed, 02 Dec 2026 12:44:31 +0000
+
 euryclee (0.4.2~noble1) noble; urgency=medium
 
   * En français, « pile » devient « batterie » partout (tuiles, détails,
