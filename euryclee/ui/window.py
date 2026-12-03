@@ -93,13 +93,15 @@ class TabPage(Gtk.ScrolledWindow):
         return flow
 
     def fill(self, devices: list[catalog.Device]):
+        # toutes les tuiles de TOUS les onglets à la même taille (demande de Tof) : `win.tile_sizes`, un seul
+        # Gtk.SizeGroup ; sans lui, la tuile d'un capteur (grand « 23,6 °C ») voulait plus de largeur, sa section
+        # comptait moins de colonnes et sortait plus large et plus haute ; d'un onglet à l'autre, pareil
+        self.sizes = self.win.tile_sizes
+        for t in list(self.tiles.values()) + list(self.group_tiles.values()):
+            self.sizes.remove_widget(t)                  # tuiles d'avant : plus dans le gabarit commun
         for w in self.flows + self.titles:
             self.box.remove(w)
         self.flows, self.titles, self.tiles, self.group_tiles = [], [], {}, {}
-        # toutes les tuiles de l'onglet à la même taille, d'une section à l'autre (demande de Tof) : sans ça, la
-        # tuile d'un capteur (grand « 23,6 °C ») voulait plus de largeur, sa section comptait moins de colonnes
-        # et la tuile sortait plus large et plus haute que les autres
-        self.sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.BOTH)
         gs = self.win.group_list() if self.tab == "groups" else []
         groups: list[tuple[Optional[str], list]] = []
         if self.tab in SECTIONS:
@@ -199,6 +201,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.scenes_page = None
         self.vacuum_page = None
         self.details: dict[str, Gtk.Window] = {}
+        self.tile_sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.BOTH)   # même taille pour toutes les tuiles
         self.notifier = None
 
         self.toast_overlay = Adw.ToastOverlay()
@@ -394,6 +397,8 @@ class MainWindow(Adw.ApplicationWindow):
     def build_tabs(self):
         current = self.views.get_visible_child_name() or settings["tab"]
         for page in list(self.pages.values()):
+            for t in list(page.tiles.values()) + list(page.group_tiles.values()):
+                self.tile_sizes.remove_widget(t)         # onglet reconstruit : ses tuiles quittent le gabarit
             self.views.remove(page)
         self.pages = {}
         devs = self.visible_devices()

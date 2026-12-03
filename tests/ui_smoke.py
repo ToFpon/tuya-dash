@@ -272,7 +272,7 @@ def groupes(win):
 @step
 def tuiles_meme_taille(win):
     """Demande de Tof : la tuile du capteur de température (grand « 23,6 °C ») était plus large et plus haute que
-    les tuiles des portes, sa section comptant moins de colonnes. Toutes les tuiles d'un onglet : même taille."""
+    les tuiles des portes, sa section comptant moins de colonnes ; puis : même taille sur TOUS les onglets."""
     win.views.set_visible_child_name("sensors")
     w0, h0 = win.get_default_size()
     gs = Gtk.Settings.get_default()
@@ -285,13 +285,20 @@ def tuiles_meme_taille(win):
             yield Wait(0.25)
             page = win.pages["sensors"]
             sizes = [(t.get_width(), t.get_height()) for t in page.tiles.values() if t.get_mapped()]
+            # et d'un onglet à l'autre (demande de Tof) : la taille demandée est la même partout
+            sw = next(iter(win.pages["switches"].tiles.values()))
+            mw, mh = sw.get_preferred_size()[0].width, sw.get_preferred_size()[0].height
+            cw, ch = (lambda t: (t.get_preferred_size()[0].width, t.get_preferred_size()[0].height))(
+                next(iter(page.tiles.values())))
+            if (mw, mh) != (cw, ch):
+                bad.append((dpi, width, "interrupteurs", (mw, mh), "capteurs", (cw, ch)))
             ws, hs = [w for w, _h in sizes], [h for _w, h in sizes]
             if sizes and (max(ws) - min(ws) > 2 or max(hs) - min(hs) > 2):   # 1 px d'arrondi de la grille
                 bad.append((dpi, width, sorted(set(sizes))))
     gs.props.gtk_xft_dpi = dpi0
     win.set_default_size(w0, h0)
     yield Wait(0.3)
-    check(not bad, f"capteurs : toutes les tuiles à la même taille, à toutes les largeurs ({bad[:2]})")
+    check(not bad, f"toutes les tuiles à la même taille, dans un onglet et d'un onglet à l'autre ({bad[:2]})")
 
 
 @step

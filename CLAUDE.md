@@ -77,9 +77,11 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Tuiles agrandies (demande de Tof) : icône 96 px (`tiles.TILE_ICON`), tuile 196 × 170 au moins (+ marges : 4 par ligne vers 1100 px), détails 120 px.
   Même taille pour TOUTES les tuiles d'un onglet (retour de Tof, capture : capteur de température 315 px de large
   contre 250 pour les portes) : chaque section a sa Gtk.FlowBox, et la tuile du capteur (grand « 23,6 °C ») voulait
-  plus de largeur → moins de colonnes → plus large et plus haute. `TabPage.sizes` = Gtk.SizeGroup(BOTH) de toutes
-  les tuiles de l'onglet. Visible seulement avec un texte agrandi (police / mise à l'échelle de Tof) : testé par
-  `tuiles_meme_taille` d'ui_smoke à 96 / 120 / 144 ppp et 13 largeurs (échoue sur l'ancien code : 250 / 381). Les onglets gardent
+  plus de largeur → moins de colonnes → plus large et plus haute. Puis (Tof) : même taille sur TOUS les onglets →
+  `MainWindow.tile_sizes` = UN Gtk.SizeGroup(BOTH) pour toutes les tuiles (et tuiles de groupe) de la fenêtre ;
+  tuiles d'un onglet reconstruit retirées du groupe (`TabPage.fill`, `build_tabs`). Visible surtout avec un texte
+  agrandi (police / mise à l'échelle de Tof) : testé par `tuiles_meme_taille` d'ui_smoke à 96 / 120 / 144 ppp et 13
+  largeurs, dans un onglet et d'un onglet à l'autre (échoue sur l'ancien code : 250 / 381, puis 232 × 209 / 234 × 200). Les onglets gardent
   les icônes symboliques (`euryclee-*-symbolic`).
 - Scènes par le cloud (`backend/cloud.py`, `ui/scenes.py`) : client OpenAPI Tuya à nous (urllib, signature
   HMAC-SHA256 de 2021 comme tinytuya ; son Cloud.py passe par requests et des URL https en dur : intestable).
