@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.0" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Light groups, local: one switch and one brightness for several lights, switch buttons or plugs, at the top of the Lights tab; Mentor understands them by their name</li>
+          <li>Temperature sensors: temperature in °C with the humidity below it</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.5.0" date="2026-12-02">
       <description>
         <ul>

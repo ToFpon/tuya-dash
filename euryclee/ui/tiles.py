@@ -35,8 +35,13 @@ class Tile(Gtk.FlowBoxChild):
                               css_classes=["eu-art"], valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         top.append(self.icon)
         top.append(Gtk.Box(hexpand=True))
-        self.big = Gtk.Label(css_classes=["eu-big"], valign=Gtk.Align.START)
-        top.append(self.big)
+        # grand chiffre à droite (température, puissance) et, dessous, l'humidité d'un capteur (demande de Tof)
+        bigs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.START)
+        self.big = Gtk.Label(css_classes=["eu-big"], xalign=1)
+        bigs.append(self.big)
+        self.big_sub = Gtk.Label(css_classes=["eu-big-sub"], xalign=1, visible=False)
+        bigs.append(self.big_sub)
+        top.append(bigs)
         self.switch = None
         self.outlets: list[Gtk.ToggleButton] = []
         outs = device.power_dps()
@@ -91,17 +96,23 @@ class Tile(Gtk.FlowBoxChild):
                 self.card.remove_css_class(m)
             self.card.add_css_class(mood)
             self.mood = mood
-        big = ""
+        big = sub = ""
         if d.kind == "climate":
             t = d.number(dps, "va_temperature", "temp_current")
-            big = f"{texts.number(t)}°" if t is not None else ""
+            big = f"{texts.number(t)} °C" if t is not None else ""
+            h = d.number(dps, "va_humidity", "humidity_value")
+            sub = f"💧 {texts.number(h, 0)} %" if h is not None else ""
         elif d.kind == "plug" and d.is_on(dps):
             w = d.number(dps, "cur_power")
             big = f"{texts.number(w)} W" if w is not None and not self.switch else ""
         self.big.set_label(big)
         self.big.set_visible(bool(big))
-        if d.kind == "climate" and big and " · " in text:
-            self.state.set_label(text.split(" · ", 1)[1])        # la température est déjà en grand
+        self.big_sub.set_label(sub)
+        self.big_sub.set_visible(bool(sub))
+        if d.kind == "climate" and (big or sub):                 # température et humidité déjà en grand
+            pct = d.battery(dps)
+            bat = tr(" · batterie {pct} %").format(pct=pct).lstrip(" ·") if pct is not None else ""
+            self.state.set_label(bat[:1].upper() + bat[1:])
         self._quiet = True
         if self.switch is not None:
             on = d.is_on(dps)

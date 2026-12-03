@@ -245,6 +245,8 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
 2. Ensuite : paquet / PPA / site (sur « on publie »).
    FAIT et publié en 0.5.0 (validé par Tof, avec Mentor 0.1.0) : arrière-plan + icône + commandes D-Bus pour
    Mentor, l'assistant vocal (appli à part, ToFpon/mentor).
+   FAIT et publié en 0.6.0 (validé par Tof) : groupes de lumières locaux (compris par Mentor), tuile d'un capteur
+   de température en « °C » avec l'humidité dessous (`Tile.big_sub`), la batterie seule sur la ligne d'état.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

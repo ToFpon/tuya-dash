@@ -261,6 +261,16 @@ def groupes(win):
 
 
 @step
+def capteur_climat(win):
+    """Demande de Tof : « 21,4 °C » en grand, l'humidité dessous, la batterie seule sur la ligne d'état."""
+    t = tile(win, "c-clim-1")
+    check(t.big.get_label().endswith("°C") and t.big_sub.get_visible() and t.big_sub.get_label().endswith("63 %")
+          and "63" not in t.state.get_label(), f"capteur : {t.big.get_label()} / {t.big_sub.get_label()} / "
+                                               f"{t.state.get_label()}")
+    yield Wait(0.1)
+
+
+@step
 def evenements(win):
     GW.push("c-light-3", {"1": True, "3": 250})          # allumée à l'interrupteur mural
     yield Wait(4, until=lambda: tile(win, "c-light-3").switch.get_active())

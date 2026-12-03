@@ -102,3 +102,11 @@ button.eu-outlet:checked {
 .eu-tile.eu-hidden {
   opacity: 0.6;
 }
+
+/* humidité sous la température (tuile d'un capteur) */
+.eu-big-sub {
+  font-size: 1.15em;
+  font-weight: 600;
+  opacity: 0.75;
+  font-feature-settings: "tnum";
+}
