@@ -1,8 +1,7 @@
 euryclee (0.6.2~noble1) noble; urgency=medium
 
   * Toutes les tuiles ont la même taille, dans tous les onglets : celle
-    d'un capteur de température n'est plus plus large ni plus haute que
-    les autres.
+    d'un capteur de température ne dépasse plus les autres.
 
  -- Tof <nourpon@gmail.com>  Thu, 03 Dec 2026 22:46:43 +0000
 
