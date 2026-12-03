@@ -96,6 +96,10 @@ class TabPage(Gtk.ScrolledWindow):
         for w in self.flows + self.titles:
             self.box.remove(w)
         self.flows, self.titles, self.tiles, self.group_tiles = [], [], {}, {}
+        # toutes les tuiles de l'onglet à la même taille, d'une section à l'autre (demande de Tof) : sans ça, la
+        # tuile d'un capteur (grand « 23,6 °C ») voulait plus de largeur, sa section comptait moins de colonnes
+        # et la tuile sortait plus large et plus haute que les autres
+        self.sizes = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.BOTH)
         gs = self.win.group_list() if self.tab == "groups" else []
         groups: list[tuple[Optional[str], list]] = []
         if self.tab in SECTIONS:
@@ -127,11 +131,13 @@ class TabPage(Gtk.ScrolledWindow):
                 for g in sorted(gs, key=lambda x: texts.fold(x.name)):
                     gt = GroupTile(self.win, g)
                     self.group_tiles[g.id] = gt
+                    self.sizes.add_widget(gt)
                     flow.append(gt)
                 continue
             for d in sorted(items, key=lambda x: texts.fold(texts.name_of(x))):
                 t = Tile(self.win, d)
                 self.tiles[d.id] = t
+                self.sizes.add_widget(t)
                 flow.append(t)
         self.update_summary()
 

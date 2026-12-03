@@ -270,6 +270,31 @@ def groupes(win):
 
 
 @step
+def tuiles_meme_taille(win):
+    """Demande de Tof : la tuile du capteur de température (grand « 23,6 °C ») était plus large et plus haute que
+    les tuiles des portes, sa section comptant moins de colonnes. Toutes les tuiles d'un onglet : même taille."""
+    win.views.set_visible_child_name("sensors")
+    w0, h0 = win.get_default_size()
+    gs = Gtk.Settings.get_default()
+    dpi0 = gs.props.gtk_xft_dpi
+    bad = []
+    for dpi in (96, 120, 144):                         # texte agrandi (police, mise à l'échelle) : vu chez Tof
+        gs.props.gtk_xft_dpi = dpi * 1024
+        for width in range(760, 1500, 60):
+            win.set_default_size(width, 720)
+            yield Wait(0.25)
+            page = win.pages["sensors"]
+            sizes = [(t.get_width(), t.get_height()) for t in page.tiles.values() if t.get_mapped()]
+            ws, hs = [w for w, _h in sizes], [h for _w, h in sizes]
+            if sizes and (max(ws) - min(ws) > 2 or max(hs) - min(hs) > 2):   # 1 px d'arrondi de la grille
+                bad.append((dpi, width, sorted(set(sizes))))
+    gs.props.gtk_xft_dpi = dpi0
+    win.set_default_size(w0, h0)
+    yield Wait(0.3)
+    check(not bad, f"capteurs : toutes les tuiles à la même taille, à toutes les largeurs ({bad[:2]})")
+
+
+@step
 def capteur_climat(win):
     """Demande de Tof : « 21,4 °C » en grand, l'humidité dessous, la batterie seule sur la ligne d'état."""
     t = tile(win, "c-clim-1")
