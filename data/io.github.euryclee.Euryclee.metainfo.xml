@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.1" date="2026-12-03">
+      <description>
+        <ul>
+          <li>Groups have their own tab, for lights, switch buttons and plugs alike</li>
+          <li>A group's icon shows what it holds: lights, switches, plugs or a mix</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-03">
       <description>
         <ul>

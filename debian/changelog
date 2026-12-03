@@ -1,3 +1,11 @@
+euryclee (0.6.1~noble1) noble; urgency=medium
+
+  * Groupes dans un onglet à eux (lampes, touches d'interrupteur et prises).
+  * Icône d'un groupe d'après ses membres : lampes, interrupteurs, prises ou
+    mélange ; icône de l'onglet : deux cartes empilées.
+
+ -- Tof <nourpon@gmail.com>  Thu, 03 Dec 2026 18:51:54 +0000
+
 euryclee (0.6.0~noble1) noble; urgency=medium
 
   * Groupes de lumières, en local : un interrupteur et une luminosité pour
