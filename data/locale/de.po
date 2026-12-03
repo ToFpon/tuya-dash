@@ -12,7 +12,7 @@ msgstr ""
 msgid "Démarrer sans fenêtre, dans la barre du haut"
 msgstr "Ohne Fenster starten, in der oberen Leiste"
 
-#: euryclee/app.py:157 euryclee/ui/groups.py:45
+#: euryclee/app.py:157 euryclee/ui/groups.py:54
 msgid "Aucun appareil"
 msgstr "Keine Geräte"
 
@@ -229,7 +229,7 @@ msgstr "Beleuchtung"
 msgid "Allumée"
 msgstr "An"
 
-#: euryclee/ui/detail.py:186 euryclee/ui/groups.py:153 euryclee/ui/texts.py:257
+#: euryclee/ui/detail.py:186 euryclee/ui/groups.py:166 euryclee/ui/texts.py:257
 msgid "Luminosité"
 msgstr "Helligkeit"
 
@@ -318,7 +318,7 @@ msgstr "„Orientierungslicht“: Kontrollleuchte an, wenn das Licht aus ist"
 msgid "Dans Euryclée"
 msgstr "In Euryclée"
 
-#: euryclee/ui/detail.py:448 euryclee/ui/groups.py:236
+#: euryclee/ui/detail.py:448 euryclee/ui/groups.py:249
 #: euryclee/ui/vacuum.py:303
 msgid "Nom"
 msgstr "Name"
@@ -447,7 +447,7 @@ msgstr "Gateway"
 msgid "Batterie"
 msgstr "Batterie"
 
-#: euryclee/ui/detail.py:171 euryclee/ui/groups.py:208
+#: euryclee/ui/detail.py:171 euryclee/ui/groups.py:221
 #: euryclee/ui/window.py:624
 msgid "« {name} » n'est pas joignable"
 msgstr "„{name}“ ist nicht erreichbar"
@@ -481,46 +481,40 @@ msgstr "Wie vorher"
 msgid "Touche {n}"
 msgstr "Taste {n}"
 
-#: euryclee/ui/groups.py:48
+#: euryclee/ui/groups.py:59
 msgid "Tout allumé"
 msgstr "Alle an"
 
-#: euryclee/ui/groups.py:49 euryclee/ui/window.py:168
-msgid "{on} allumée sur {n}"
-msgid_plural "{on} allumées sur {n}"
-msgstr[0] "{on} von {n} an"
-msgstr[1] "{on} von {n} an"
-
-#: euryclee/ui/groups.py:71
+#: euryclee/ui/groups.py:83
 msgid "Allumer ou éteindre tout le groupe"
 msgstr "Die ganze Gruppe ein- oder ausschalten"
 
-#: euryclee/ui/groups.py:128 euryclee/ui/groups.py:216
+#: euryclee/ui/groups.py:140 euryclee/ui/groups.py:229
 msgid "Modifier le groupe"
 msgstr "Gruppe bearbeiten"
 
-#: euryclee/ui/groups.py:148
+#: euryclee/ui/groups.py:161
 msgid "Allumer tout le groupe"
 msgstr "Die ganze Gruppe einschalten"
 
-#: euryclee/ui/groups.py:157
+#: euryclee/ui/groups.py:170
 msgid "Dans ce groupe"
 msgstr "In dieser Gruppe"
 
-#: euryclee/ui/groups.py:167
+#: euryclee/ui/groups.py:180
 msgid "Supprimer le groupe"
 msgstr "Gruppe löschen"
 
-#: euryclee/ui/groups.py:223 euryclee/ui/preferences.py:236
+#: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:236
 #: euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
 msgid "Annuler"
 msgstr "Abbrechen"
 
-#: euryclee/ui/groups.py:226
+#: euryclee/ui/groups.py:239
 msgid "Enregistrer"
 msgstr "Speichern"
 
-#: euryclee/ui/groups.py:234
+#: euryclee/ui/groups.py:247
 msgid ""
 "Un groupe s'allume et s'éteint d'un coup, en local ; Mentor le comprend par "
 "son nom (« Mentor, allume le séjour »)."
@@ -528,23 +522,41 @@ msgstr ""
 "Eine Gruppe schaltet sich auf einmal ein und aus, lokal; Mentor versteht sie "
 "an ihrem Namen („Mentor, allume le séjour“)."
 
-#: euryclee/ui/groups.py:47
+#: euryclee/ui/groups.py:60 euryclee/ui/window.py:168
+msgid "{on} allumée sur {n}"
+msgid_plural "{on} allumées sur {n}"
+msgstr[0] "{on} von {n} an"
+msgstr[1] "{on} von {n} an"
+
+#: euryclee/ui/groups.py:61 euryclee/ui/window.py:170 euryclee/ui/window.py:160
+msgid "{on} allumé sur {n}"
+msgid_plural "{on} allumés sur {n}"
+msgstr[0] "{on} von {n} an"
+msgstr[1] "{on} von {n} an"
+
+#: euryclee/ui/groups.py:229
+msgid "Nouveau groupe"
+msgstr "Neue Gruppe"
+
+#: euryclee/ui/groups.py:57
 msgid "{n} lumière, éteinte"
 msgid_plural "{n} lumières, toutes éteintes"
 msgstr[0] "{n} Licht, aus"
 msgstr[1] "{n} Lichter, alle aus"
 
-#: euryclee/ui/groups.py:216
-msgid "Nouveau groupe"
-msgstr "Neue Gruppe"
+#: euryclee/ui/groups.py:58
+msgid "{n} appareil, éteint"
+msgid_plural "{n} appareils, tous éteints"
+msgstr[0] "{n} Gerät, aus"
+msgstr[1] "{n} Geräte, alle aus"
 
-#: euryclee/ui/groups.py:112
+#: euryclee/ui/groups.py:124
 msgid "{n} appareil ne répond pas"
 msgid_plural "{n} appareils ne répondent pas"
 msgstr[0] "{n} Gerät antwortet nicht"
 msgstr[1] "{n} Geräte antworten nicht"
 
-#: euryclee/ui/groups.py:261 euryclee/ui/texts.py:124 euryclee/ui/window.py:570
+#: euryclee/ui/groups.py:274 euryclee/ui/texts.py:124 euryclee/ui/window.py:570
 msgid "Hors ligne"
 msgstr "Offline"
 
@@ -1787,12 +1799,6 @@ msgstr "Keine Ergebnisse"
 #: euryclee/ui/window.py:72
 msgid "Essayez un autre mot"
 msgstr "Versuchen Sie ein anderes Wort"
-
-#: euryclee/ui/window.py:170 euryclee/ui/window.py:160
-msgid "{on} allumé sur {n}"
-msgid_plural "{on} allumés sur {n}"
-msgstr[0] "{on} von {n} an"
-msgstr[1] "{on} von {n} an"
 
 #: euryclee/ui/window.py:203
 msgid "Connexions"

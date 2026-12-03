@@ -216,7 +216,12 @@ def groupes(win):
     gts = list(page.group_tiles.values())
     check(len(gts) == 1 and gts[0].group.name == name and not page.no_group.get_visible()
           and gts[0].icon.get_icon_name() == "euryclee-group" and win.views.get_visible_child_name() == "groups",
-          "tuile du groupe dans l'onglet Groupes, son icône, onglet gardé")
+          "tuile du groupe dans l'onglet Groupes, icône du mélange (lampes + touche), onglet gardé")
+    from euryclee.backend import groups as bg
+    lamps = bg.Group("x", "x", [L1, L2])
+    sws = bg.Group("y", "y", [f"{SW1}:1", sample.dev_id_of("c-sw-3")])
+    check(ug.group_icon(win.home, lamps) == "euryclee-group-lights"
+          and ug.group_icon(win.home, sws) == "euryclee-group-switches", "lampes seules / interrupteurs seuls : leur icône")
     gt = gts[0]
     GW.received.clear()
     gt.switch.set_active(False)

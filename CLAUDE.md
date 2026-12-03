@@ -106,8 +106,11 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   partagé avec control.py : mode couleur = « v » de la couleur), chaque membre commandé en local comme depuis sa
   tuile. `ui/groups.py` : ONGLET « Groupes » (après Prises, toujours présent : on y crée le premier — page « Aucun
   groupe » + bouton ; retour de Tof : en tête de Lumières, un groupe de prises ou d'interrupteurs y était mal rangé),
-  `GroupTile` (icône à nous `euryclee-group`, trois ampoules du jeu de Darkwing ; interrupteur allumé si un membre
-  l'est), « Nouveau groupe… » de l'en-tête (`GroupEditor` : nom + cases, interrupteurs touche par touche), `GroupWindow`
+  `GroupTile` (interrupteur allumé si un membre l'est ; icône d'après les membres, `groups.group_icon` — demande de
+  Tof : trois ampoules / interrupteurs / prises si tous de la même sorte, sinon le mélange interrupteur + prise +
+  ampoule ; fabriquées par `tools/group_icons.py` à partir des icônes des appareils, chaque objet avec son ombre ;
+  textes « lumières » pour un groupe de lampes, « appareils » sinon ; onglet : `euryclee-group-symbolic`, deux
+  cartes empilées), « Nouveau groupe… » de l'en-tête (`GroupEditor` : nom + cases, interrupteurs touche par touche), `GroupWindow`
   (tout allumer, luminosité, chaque membre, crayon = modifier, Supprimer avec « Annuler »). Mentor : Describe les
   donne comme appareils `group:<id>` (kind « group », tab « lights » GARDÉ pour Mentor, qui ne lit que lights /
   switches / plugs) ; SetPower / SetBrightness les prennent par

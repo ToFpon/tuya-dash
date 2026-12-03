@@ -45,9 +45,16 @@ _settings = {"window_width": int(_size[0]), "window_height": int(_size[1]),
              "features": {"cloud_scenes": "scenes" in opts}, "trial_end": opts.get("trial", "")}
 if "group" in opts or "group-detail" in opts:
     import sample
-    _settings["groups"] = [{"id": "demo", "name": "Lounge" if sample.EN else "Séjour",
-                            "members": [sample.dev_id_of("c-light-1"), sample.dev_id_of("c-strip-1"),
-                                        sample.dev_id_of("c-strip-2"), sample.dev_id_of("c-sw-1") + ":1"]}]
+    _settings["groups"] = [
+        {"id": "demo", "name": "Lounge" if sample.EN else "Séjour",
+         "members": [sample.dev_id_of("c-light-1"), sample.dev_id_of("c-strip-1"), sample.dev_id_of("c-strip-2"),
+                     sample.dev_id_of("c-sw-1") + ":1"]},
+        {"id": "demo2", "name": "Bedroom" if sample.EN else "Chambre",
+         "members": [sample.dev_id_of("c-light-2"), sample.dev_id_of("c-light-3")]},
+        {"id": "demo3", "name": "Outside" if sample.EN else "Extérieur",
+         "members": [sample.dev_id_of("c-sw-1") + ":2", sample.dev_id_of("c-sw-3")]},
+        {"id": "demo4", "name": "Desk" if sample.EN else "Bureau",
+         "members": [sample.dev_id_of("c-plug-1"), "wifiplug000000000001"]}]
 with open(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee", "settings.json"), "w") as _fh:
     json.dump(_settings, _fh)
 

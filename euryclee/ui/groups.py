@@ -20,7 +20,9 @@ from . import texts  # noqa: E402
 from .common import DialogWindow, shown, toast  # noqa: E402
 from .tiles import MOODS, TILE_ICON  # noqa: E402
 
-GROUP_ICON = "euryclee-group"
+GROUP_ICON = "euryclee-group"            # mélange (interrupteur, prise, ampoule) ; tools/group_icons.py
+KIND_GROUP_ICONS = {"light": "euryclee-group-lights", "switch": "euryclee-group-switches",
+                    "plug": "euryclee-group-plugs"}
 CANDIDATE_TABS = ("lights", "switches", "plugs")
 
 
@@ -39,14 +41,24 @@ def member_label(d, dp: Optional[str]) -> str:
     return f"{texts.name_of(d)} · {texts.outlet_name(d, idx)}"
 
 
+def group_icon(home, g) -> str:
+    """Trois ampoules, trois interrupteurs ou trois prises si tous les membres sont de la même sorte (demande de
+    Tof : un groupe d'interrupteurs ne doit pas montrer des ampoules), sinon l'icône du mélange."""
+    kinds = {d.kind for d, _dp in home.group_members(g)}
+    return KIND_GROUP_ICONS.get(kinds.pop(), GROUP_ICON) if len(kinds) == 1 else GROUP_ICON
+
+
 def state_text(home, g) -> tuple[str, str]:
     on, total, level = home.group_state(g)
     if not total:
         return tr("Aucun appareil"), "unknown"
+    lights = all(d.kind == "light" for d, _dp in home.group_members(g))   # sinon « appareils » (interrupteurs…)
     if not on:
-        return ntr("{n} lumière, éteinte", "{n} lumières, toutes éteintes", total).format(n=total), "off"
+        return ((ntr("{n} lumière, éteinte", "{n} lumières, toutes éteintes", total) if lights
+                 else ntr("{n} appareil, éteint", "{n} appareils, tous éteints", total)).format(n=total), "off")
     text = (tr("Tout allumé") if on == total
-            else ntr("{on} allumée sur {n}", "{on} allumées sur {n}", on).format(on=on, n=total))
+            else (ntr("{on} allumée sur {n}", "{on} allumées sur {n}", on) if lights
+                  else ntr("{on} allumé sur {n}", "{on} allumés sur {n}", on)).format(on=on, n=total))
     if level is not None:
         text += f" · {round(level * 100)} %"
     return text, "on"
@@ -64,7 +76,7 @@ class GroupTile(Gtk.FlowBoxChild):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=["card", "eu-tile", "eu-group"])
         self.card = card
         top = Gtk.Box(spacing=8)
-        self.icon = Gtk.Image(icon_name=GROUP_ICON, pixel_size=TILE_ICON, css_classes=["eu-art"],
+        self.icon = Gtk.Image(icon_name=group_icon(win.home, group), pixel_size=TILE_ICON, css_classes=["eu-art"],
                               valign=Gtk.Align.CENTER, halign=Gtk.Align.START)
         top.append(self.icon)
         top.append(Gtk.Box(hexpand=True))
@@ -138,7 +150,8 @@ class GroupWindow(DialogWindow):
 
         top = Adw.PreferencesGroup()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_bottom=6)
-        box.append(Gtk.Image(icon_name=GROUP_ICON, pixel_size=120, css_classes=["eu-art"], halign=Gtk.Align.CENTER))
+        box.append(Gtk.Image(icon_name=group_icon(self.home, group), pixel_size=120, css_classes=["eu-art"],
+                             halign=Gtk.Align.CENTER))
         self.state_label = Gtk.Label(css_classes=["title-3"], wrap=True, justify=Gtk.Justification.CENTER)
         box.append(self.state_label)
         top.add(box)
