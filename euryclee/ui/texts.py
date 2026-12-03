@@ -14,12 +14,13 @@ TAB_INFO = {
     "lights": (lambda: tr("Lumières"), "euryclee-light-symbolic"),
     "switches": (lambda: tr("Interrupteurs"), "euryclee-switch-symbolic"),
     "plugs": (lambda: tr("Prises"), "euryclee-plug-symbolic"),
+    "groups": (lambda: tr("Groupes"), "euryclee-group-symbolic"),      # groupes d'Euryclée (ui/groups.py)
     "sensors": (lambda: tr("Capteurs"), "euryclee-sensor-symbolic"),
     "security": (lambda: tr("Sécurité"), "security-high-symbolic"),
     "buttons": (lambda: tr("Boutons"), "euryclee-button-symbolic"),
     "other": (lambda: tr("Autres"), "euryclee-device-symbolic"),
 }
-TAB_ORDER = ["lights", "switches", "plugs", "sensors", "security", "buttons", "other"]
+TAB_ORDER = ["lights", "switches", "plugs", "groups", "sensors", "security", "buttons", "other"]
 
 KIND_ICONS = {        # icônes couleur des tuiles et des détails (data/icons/hicolor/scalable/apps)
     "light": "euryclee-light", "switch": "euryclee-switch", "plug": "euryclee-plug",

@@ -40,7 +40,8 @@ if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux
     opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
-_settings = {"window_width": int(_size[0]), "window_height": int(_size[1]), "tab": opts.get("tab", "lights"),
+_settings = {"window_width": int(_size[0]), "window_height": int(_size[1]),
+             "tab": opts.get("tab", "groups" if "group" in opts else "lights"),
              "features": {"cloud_scenes": "scenes" in opts}, "trial_end": opts.get("trial", "")}
 if "group" in opts or "group-detail" in opts:
     import sample

@@ -104,10 +104,13 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   multiple ; `load` ignore les entrées abîmées), `Home.group_members` / `group_state` / `set_group_power` /
   `set_group_brightness` (lampes réglables à la valeur, autres membres seulement allumés ; `Home.set_brightness`
   partagé avec control.py : mode couleur = « v » de la couleur), chaque membre commandé en local comme depuis sa
-  tuile. `ui/groups.py` : section « Groupes » en tête de l'onglet Lumières (`GroupTile` : interrupteur allumé si un
-  membre l'est), bouton + de l'en-tête (`GroupEditor` : nom + cases, interrupteurs touche par touche), `GroupWindow`
+  tuile. `ui/groups.py` : ONGLET « Groupes » (après Prises, toujours présent : on y crée le premier — page « Aucun
+  groupe » + bouton ; retour de Tof : en tête de Lumières, un groupe de prises ou d'interrupteurs y était mal rangé),
+  `GroupTile` (icône à nous `euryclee-group`, trois ampoules du jeu de Darkwing ; interrupteur allumé si un membre
+  l'est), « Nouveau groupe… » de l'en-tête (`GroupEditor` : nom + cases, interrupteurs touche par touche), `GroupWindow`
   (tout allumer, luminosité, chaque membre, crayon = modifier, Supprimer avec « Annuler »). Mentor : Describe les
-  donne comme appareils `group:<id>` (kind « group », tab lights) ; SetPower / SetBrightness les prennent par
+  donne comme appareils `group:<id>` (kind « group », tab « lights » GARDÉ pour Mentor, qui ne lit que lights /
+  switches / plugs) ; SetPower / SetBrightness les prennent par
   identifiant ou nom (un appareil du même nom passe avant). Raison : Tof avait deux scènes Smart Life par ensemble
   de lampes (« Séjour » ON, « ambiance » OFF) pour ses routines Alexa ; « Mentor, allume / éteins le séjour » passe
   maintenant par le groupe. Testé : `GroupTest`, `groupes` d'ui_smoke ; capture `--group [--group-detail]`.

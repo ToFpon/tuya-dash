@@ -57,19 +57,31 @@ class TabPage(Gtk.ScrolledWindow):
             self.all_off.connect("clicked", lambda *_: win.tab_power(tab, False))
             head.append(self.all_on)
             head.append(self.all_off)
-        if tab == "lights":
-            add = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=tr("Nouveau groupe…"),
-                             css_classes=["circular", "flat"])
+        if tab == "groups":
+            add = Gtk.Button(css_classes=["pill", "eu-small-pill"])
+            add.set_child(Adw.ButtonContent(icon_name="list-add-symbolic", label=tr("Nouveau groupe…")))
             add.connect("clicked", lambda *_: win.new_group())
             head.append(add)
+            self.add_group = add
         self.box.append(head)
         self.flows: list[Gtk.FlowBox] = []
         self.titles: list[Gtk.Label] = []
         self.tiles: dict[str, Tile] = {}
-        self.group_tiles: dict = {}                  # id du groupe → GroupTile (onglet Lumières)
+        self.group_tiles: dict = {}                  # id du groupe → GroupTile (onglet Groupes)
         self.empty = Adw.StatusPage(icon_name="system-search-symbolic", title=tr("Aucun résultat"),
                                     description=tr("Essayez un autre mot"), vexpand=True, visible=False)
         self.box.append(self.empty)
+        self.no_group = None
+        if tab == "groups":                          # c'est ici qu'on crée le premier groupe
+            self.no_group = Adw.StatusPage(icon_name="euryclee-group-symbolic", title=tr("Aucun groupe"),
+                                           description=tr("Un groupe allume et éteint d'un coup des lampes, des "
+                                                          "touches d'interrupteur ou des prises, en local ; Mentor "
+                                                          "le comprend par son nom."), vexpand=True, visible=False)
+            first = Gtk.Button(label=tr("Nouveau groupe…"), css_classes=["pill", "suggested-action"],
+                               halign=Gtk.Align.CENTER)
+            first.connect("clicked", lambda *_: win.new_group())
+            self.no_group.set_child(first)
+            self.box.append(self.no_group)
 
     def _flow(self) -> Gtk.FlowBox:
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
@@ -84,7 +96,7 @@ class TabPage(Gtk.ScrolledWindow):
         for w in self.flows + self.titles:
             self.box.remove(w)
         self.flows, self.titles, self.tiles, self.group_tiles = [], [], {}, {}
-        gs = self.win.group_list() if self.tab == "lights" else []
+        gs = self.win.group_list() if self.tab == "groups" else []
         groups: list[tuple[Optional[str], list]] = []
         if self.tab in SECTIONS:
             done = set()
@@ -97,8 +109,10 @@ class TabPage(Gtk.ScrolledWindow):
                 groups = [(None, groups[0][1])]
         else:
             groups = [(None, devices)]
-        if gs:                                       # groupes d'Euryclée en tête, puis les lampes
-            groups = [(tr("Groupes"), gs)] + [(t or texts.tab_title(self.tab), i) for t, i in groups]
+        if self.tab == "groups":
+            groups = [(None, gs)] if gs else []
+            self.no_group.set_visible(not gs)
+            self.add_group.set_visible(bool(gs))           # vide : le grand bouton de la page suffit
         for title, items in groups:
             if title:
                 lab = Gtk.Label(label=title, xalign=0, css_classes=["heading"], margin_top=12)
@@ -140,6 +154,12 @@ class TabPage(Gtk.ScrolledWindow):
 
     def update_summary(self):
         home = self.win.home
+        if self.tab == "groups":
+            gts = list(self.group_tiles.values())
+            on = sum(1 for t in gts if t.mood == "on")
+            self.summary.set_label(ntr("{on} allumé sur {n}", "{on} allumés sur {n}", on).format(on=on, n=len(gts))
+                                   if gts else "")
+            return
         devs = [t.device for t in self.tiles.values()]
         n = len(devs)
         if self.tab in POWER_TABS:
@@ -373,7 +393,7 @@ class MainWindow(Adw.ApplicationWindow):
         devs = self.visible_devices()
         for tab in texts.TAB_ORDER:
             items = [d for d in devs if d.tab == tab]
-            if not items:
+            if not items and tab != "groups":
                 continue
             page = TabPage(self, tab)
             page.fill(items)
@@ -487,15 +507,16 @@ class MainWindow(Adw.ApplicationWindow):
 
     def refresh_tiles(self, dev_id: Optional[str] = None):
         for page in self.pages.values():
-            if dev_id is None:
+            if page.group_tiles:                     # un membre a changé : l'état des groupes aussi
+                for gt in page.group_tiles.values():
+                    gt.update()
+            elif dev_id is None:
                 for t in page.tiles.values():
                     t.update()
             elif dev_id in page.tiles:
                 page.tiles[dev_id].update()
             else:
                 continue
-            for gt in page.group_tiles.values():
-                gt.update()
             page.update_summary()
         self._sync_attention()
 

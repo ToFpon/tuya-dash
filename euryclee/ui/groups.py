@@ -1,5 +1,4 @@
-"""Groupes de lumières (backend/groups.py) dans l'interface : tuile en tête de l'onglet Lumières (section
-« Groupes »), fenêtre d'un groupe (interrupteur, luminosité, membres un par un) et fenêtre « Nouveau groupe » /
+"""Groupes de lumières (backend/groups.py) dans l'interface : onglet « Groupes » (toujours là : on y crée le premier), fenêtre d'un groupe (interrupteur, luminosité, membres un par un) et fenêtre « Nouveau groupe » /
 « Modifier le groupe » (nom + appareils à cocher : lumières, interrupteurs touche par touche, prises).
 
 Tout est local : chaque membre est commandé par sa propre connexion, comme depuis sa tuile."""
@@ -21,7 +20,7 @@ from . import texts  # noqa: E402
 from .common import DialogWindow, shown, toast  # noqa: E402
 from .tiles import MOODS, TILE_ICON  # noqa: E402
 
-GROUP_ICON = "euryclee-light"
+GROUP_ICON = "euryclee-group"
 CANDIDATE_TABS = ("lights", "switches", "plugs")
 
 
@@ -76,8 +75,6 @@ class GroupTile(Gtk.FlowBoxChild):
         name_row = Gtk.Box(spacing=6, margin_top=6)
         self.name = Gtk.Label(xalign=0, ellipsize=3, css_classes=["heading"], hexpand=True)
         name_row.append(self.name)
-        name_row.append(Gtk.Image(icon_name="view-grid-symbolic", css_classes=["dim-label"],
-                                  tooltip_text=tr("Groupe d'Euryclée")))
         card.append(name_row)
         self.state = Gtk.Label(xalign=0, ellipsize=3, css_classes=["dim-label", "caption"])
         card.append(self.state)

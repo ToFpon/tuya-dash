@@ -105,7 +105,7 @@ def received(cid, dps):
 def demarrage(win):
     yield Wait(8, until=lambda: win.home and win.home.links.get(sample.GW, ("",))[0] == "online")
     check(win.home.links[sample.GW][0] == "online", "passerelle 3.5 connectée")
-    check(list(win.pages) == ["lights", "switches", "plugs", "sensors", "security", "buttons"],
+    check(list(win.pages) == ["lights", "switches", "plugs", "groups", "sensors", "security", "buttons"],
           f"onglets par catégorie : {list(win.pages)}")
     yield Wait(5, until=lambda: tile(win, "c-light-1").switch.get_active())
     check(tile(win, "c-light-1").switch.get_active(), "état lu sur le réseau (plafonnier allumé)")
@@ -192,7 +192,10 @@ def groupes(win):
     from euryclee.ui import groups as ug
     settings["groups"] = []
     yield Wait(0.3)
-    win.views.set_visible_child_name("lights")
+    gp = win.pages.get("groups")
+    check(gp is not None and gp.no_group.get_visible(), "onglet Groupes toujours là, « Aucun groupe » + bouton")
+    check(not win.pages["lights"].group_tiles, "l'onglet Lumières n'a plus de groupes")
+    win.views.set_visible_child_name("groups")
     yield Wait(0.2)
     win.new_group()
     yield Wait(0.4)
@@ -209,10 +212,11 @@ def groupes(win):
     check(ed.save.get_sensitive(), "nom + membres : enregistrer possible")
     ed.save.emit("clicked")
     yield Wait(0.5)
-    page = win.pages["lights"]
+    page = win.pages["groups"]
     gts = list(page.group_tiles.values())
-    check(len(gts) == 1 and gts[0].group.name == name and page.titles[0].get_label() == uiw.tr("Groupes"),
-          "tuile du groupe en tête de Lumières, section « Groupes »")
+    check(len(gts) == 1 and gts[0].group.name == name and not page.no_group.get_visible()
+          and gts[0].icon.get_icon_name() == "euryclee-group" and win.views.get_visible_child_name() == "groups",
+          "tuile du groupe dans l'onglet Groupes, son icône, onglet gardé")
     gt = gts[0]
     GW.received.clear()
     gt.switch.set_active(False)
@@ -252,10 +256,10 @@ def groupes(win):
     toasts.clear()
     win.delete_group(gt.group)
     yield Wait(0.3)
-    check(not win.pages["lights"].group_tiles, "groupe supprimé")
+    check(not win.pages["groups"].group_tiles and win.pages["groups"].no_group.get_visible(), "groupe supprimé")
     settings["groups"] = [gt.group.to_dict()]
     yield Wait(0.3)
-    check(len(win.pages["lights"].group_tiles) == 1, "« Annuler » : le groupe revient")
+    check(len(win.pages["groups"].group_tiles) == 1, "« Annuler » : le groupe revient")
     settings["groups"] = []
     yield Wait(0.3)
 
