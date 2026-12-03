@@ -11,7 +11,7 @@ msgstr ""
 msgid "Démarrer sans fenêtre, dans la barre du haut"
 msgstr ""
 
-#: euryclee/app.py:157
+#: euryclee/app.py:157 euryclee/ui/groups.py:46
 msgid "Aucun appareil"
 msgstr ""
 
@@ -43,95 +43,95 @@ msgstr ""
 msgid "Éteindre toutes les lumières"
 msgstr ""
 
-#: euryclee/control.py:211
+#: euryclee/control.py:242
 msgid "Pas encore de carte : ouvrez l'onglet Aspirateur et actualisez la carte"
 msgstr ""
 
-#: euryclee/control.py:231
+#: euryclee/control.py:262
 msgid "L'onglet Scènes n'est pas activé"
 msgstr ""
 
-#: euryclee/control.py:237 euryclee/ui/scenes.py:146
+#: euryclee/control.py:268 euryclee/ui/scenes.py:146
 msgid "Clés de l'API cloud manquantes"
 msgstr ""
 
-#: euryclee/control.py:183
+#: euryclee/control.py:214 euryclee/control.py:205
 msgid "« {0} » à {1} %"
 msgstr ""
 
-#: euryclee/control.py:195 euryclee/control.py:207 euryclee/ui/preferences.py:155
+#: euryclee/control.py:226 euryclee/control.py:238 euryclee/ui/preferences.py:155
 msgid "Aucun aspirateur"
 msgstr ""
 
-#: euryclee/control.py:225
+#: euryclee/control.py:256
 msgid "« {0} » : nettoyage de {1}"
 msgstr ""
 
-#: euryclee/control.py:150 euryclee/control.py:168
+#: euryclee/control.py:182 euryclee/control.py:208
 msgid "Appareil inconnu : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:153
+#: euryclee/control.py:185
 msgid "« {0} » ne s'allume pas"
 msgstr ""
 
-#: euryclee/control.py:160 euryclee/control.py:182
+#: euryclee/control.py:192 euryclee/control.py:213 euryclee/control.py:178 euryclee/control.py:204
 msgid "« {0} » ne répond pas"
 msgstr ""
 
-#: euryclee/control.py:161
+#: euryclee/control.py:193 euryclee/control.py:179
 msgid "« {0} » allumé"
 msgstr ""
 
-#: euryclee/control.py:161
+#: euryclee/control.py:193 euryclee/control.py:179
 msgid "« {0} » éteint"
 msgstr ""
 
-#: euryclee/control.py:197
-msgid "Action inconnue : « {0} »"
-msgstr ""
-
-#: euryclee/control.py:218
-msgid "Pièce inconnue : {0}"
-msgstr ""
-
-#: euryclee/control.py:234
-msgid "Scène inconnue : « {0} »"
-msgstr ""
-
-#: euryclee/control.py:242
-msgid "« {0} » lancée"
-msgstr ""
-
-#: euryclee/control.py:242
-msgid "« {0} » : échec ({1})"
-msgstr ""
-
-#: euryclee/control.py:157
-msgid "« {0} » n'a pas de touche {1}"
-msgstr ""
-
-#: euryclee/control.py:180
+#: euryclee/control.py:211 euryclee/control.py:201
 msgid "« {0} » ne règle pas sa luminosité"
 msgstr ""
 
-#: euryclee/control.py:195 euryclee/control.py:207
+#: euryclee/control.py:228
+msgid "Action inconnue : « {0} »"
+msgstr ""
+
+#: euryclee/control.py:249
+msgid "Pièce inconnue : {0}"
+msgstr ""
+
+#: euryclee/control.py:265
+msgid "Scène inconnue : « {0} »"
+msgstr ""
+
+#: euryclee/control.py:273
+msgid "« {0} » lancée"
+msgstr ""
+
+#: euryclee/control.py:273
+msgid "« {0} » : échec ({1})"
+msgstr ""
+
+#: euryclee/control.py:189
+msgid "« {0} » n'a pas de touche {1}"
+msgstr ""
+
+#: euryclee/control.py:226 euryclee/control.py:238
 msgid "Aspirateur inconnu : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:199
+#: euryclee/control.py:230
 msgid "« {0} » : nettoyage lancé"
 msgstr ""
 
-#: euryclee/control.py:199
+#: euryclee/control.py:230
 msgid "« {0} » : en pause"
 msgstr ""
 
-#: euryclee/control.py:200
+#: euryclee/control.py:231
 msgid "« {0} » : retour à la base"
 msgstr ""
 
-#: euryclee/control.py:200
+#: euryclee/control.py:231
 msgid "« {0} » : où es-tu ?"
 msgstr ""
 
@@ -199,7 +199,7 @@ msgstr ""
 msgid "Allumée"
 msgstr ""
 
-#: euryclee/ui/detail.py:186 euryclee/ui/texts.py:256
+#: euryclee/ui/detail.py:186 euryclee/ui/groups.py:156 euryclee/ui/texts.py:256
 msgid "Luminosité"
 msgstr ""
 
@@ -287,7 +287,7 @@ msgstr ""
 msgid "Dans Euryclée"
 msgstr ""
 
-#: euryclee/ui/detail.py:448 euryclee/ui/vacuum.py:303
+#: euryclee/ui/detail.py:448 euryclee/ui/groups.py:239 euryclee/ui/vacuum.py:303
 msgid "Nom"
 msgstr ""
 
@@ -411,7 +411,7 @@ msgstr ""
 msgid "Batterie"
 msgstr ""
 
-#: euryclee/ui/detail.py:171 euryclee/ui/window.py:583
+#: euryclee/ui/detail.py:171 euryclee/ui/groups.py:211 euryclee/ui/window.py:603
 msgid "« {name} » n'est pas joignable"
 msgstr ""
 
@@ -443,6 +443,72 @@ msgstr ""
 msgid "Touche {n}"
 msgstr ""
 
+#: euryclee/ui/groups.py:49
+msgid "Tout allumé"
+msgstr ""
+
+#: euryclee/ui/groups.py:50 euryclee/ui/window.py:148
+msgid "{on} allumée sur {n}"
+msgid_plural "{on} allumées sur {n}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/groups.py:72
+msgid "Allumer ou éteindre tout le groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:131 euryclee/ui/groups.py:219
+msgid "Modifier le groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:151
+msgid "Allumer tout le groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:160
+msgid "Dans ce groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:170
+msgid "Supprimer le groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:226 euryclee/ui/preferences.py:236 euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
+msgid "Annuler"
+msgstr ""
+
+#: euryclee/ui/groups.py:229
+msgid "Enregistrer"
+msgstr ""
+
+#: euryclee/ui/groups.py:237
+msgid "Un groupe s'allume et s'éteint d'un coup, en local ; Mentor le comprend par son nom (« Mentor, allume le séjour »)."
+msgstr ""
+
+#: euryclee/ui/groups.py:48
+msgid "{n} lumière, éteinte"
+msgid_plural "{n} lumières, toutes éteintes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/groups.py:80
+msgid "Groupe d'Euryclée"
+msgstr ""
+
+#: euryclee/ui/groups.py:219
+msgid "Nouveau groupe"
+msgstr ""
+
+#: euryclee/ui/groups.py:115
+msgid "{n} appareil ne répond pas"
+msgid_plural "{n} appareils ne répondent pas"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/groups.py:264 euryclee/ui/texts.py:123 euryclee/ui/window.py:549
+msgid "Hors ligne"
+msgstr ""
+
 #: euryclee/ui/preferences.py:47
 msgid "Style"
 msgstr ""
@@ -467,7 +533,7 @@ msgstr ""
 msgid "Euryclée revient à la page d'accueil ; il faudra réimporter le devices.json."
 msgstr ""
 
-#: euryclee/ui/preferences.py:37 euryclee/ui/shortcuts.py:24 euryclee/ui/window.py:183
+#: euryclee/ui/preferences.py:37 euryclee/ui/shortcuts.py:24 euryclee/ui/window.py:201
 msgid "Préférences"
 msgstr ""
 
@@ -611,10 +677,6 @@ msgstr ""
 msgid "Tuya prévient par courriel avant la fin ; notez la date ci-dessus"
 msgstr ""
 
-#: euryclee/ui/preferences.py:236 euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
-msgid "Annuler"
-msgstr ""
-
 #: euryclee/ui/preferences.py:236
 msgid "Oublier"
 msgstr ""
@@ -631,7 +693,7 @@ msgstr ""
 msgid "Réafficher"
 msgstr ""
 
-#: euryclee/ui/preferences.py:79 euryclee/ui/window.py:502 euryclee/ui/window.py:543 euryclee/ui/window.py:143
+#: euryclee/ui/preferences.py:79 euryclee/ui/window.py:522 euryclee/ui/window.py:563 euryclee/ui/window.py:161
 msgid "{n} appareil"
 msgid_plural "{n} appareils"
 msgstr[0] ""
@@ -663,7 +725,7 @@ msgstr ""
 msgid "Relire les scènes"
 msgstr ""
 
-#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:403 euryclee/ui/window.py:406
+#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:421 euryclee/ui/window.py:424
 msgid "Scènes"
 msgstr ""
 
@@ -791,11 +853,11 @@ msgstr ""
 msgid "Aller à l'onglet 1, 2, 3…"
 msgstr ""
 
-#: euryclee/ui/shortcuts.py:19 euryclee/ui/window.py:189
+#: euryclee/ui/shortcuts.py:19 euryclee/ui/window.py:207
 msgid "Rechercher"
 msgstr ""
 
-#: euryclee/ui/shortcuts.py:20 euryclee/ui/window.py:180
+#: euryclee/ui/shortcuts.py:20 euryclee/ui/window.py:198
 msgid "Relire tous les appareils"
 msgstr ""
 
@@ -803,7 +865,7 @@ msgstr ""
 msgid "Importer un fichier devices.json"
 msgstr ""
 
-#: euryclee/ui/shortcuts.py:25 euryclee/ui/window.py:184
+#: euryclee/ui/shortcuts.py:25 euryclee/ui/window.py:202
 msgid "Raccourcis clavier"
 msgstr ""
 
@@ -823,7 +885,7 @@ msgstr ""
 msgid "Appui long"
 msgstr ""
 
-#: euryclee/ui/texts.py:35 euryclee/ui/window.py:634
+#: euryclee/ui/texts.py:35 euryclee/ui/window.py:697
 msgid "SOS"
 msgstr ""
 
@@ -897,15 +959,11 @@ msgid_plural "il y a {n} jours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/texts.py:123 euryclee/ui/window.py:529
-msgid "Hors ligne"
-msgstr ""
-
 #: euryclee/ui/texts.py:189
 msgid "Aucun appui depuis l'ouverture"
 msgstr ""
 
-#: euryclee/ui/texts.py:253 euryclee/ui/window.py:634
+#: euryclee/ui/texts.py:253 euryclee/ui/window.py:697
 msgid "Fumée détectée"
 msgstr ""
 
@@ -957,7 +1015,7 @@ msgstr ""
 msgid "Connectée"
 msgstr ""
 
-#: euryclee/ui/texts.py:206 euryclee/ui/window.py:524
+#: euryclee/ui/texts.py:206 euryclee/ui/window.py:544
 msgid "Connexion…"
 msgstr ""
 
@@ -993,7 +1051,7 @@ msgstr ""
 msgid "Tout est éteint"
 msgstr ""
 
-#: euryclee/ui/texts.py:177 euryclee/ui/window.py:141
+#: euryclee/ui/texts.py:177 euryclee/ui/window.py:159
 msgid "Rien à signaler"
 msgstr ""
 
@@ -1565,19 +1623,19 @@ msgstr ""
 msgid "Carte illisible ({msg})"
 msgstr ""
 
-#: euryclee/ui/window.py:185
+#: euryclee/ui/window.py:203
 msgid "À propos d'Euryclée"
 msgstr ""
 
-#: euryclee/ui/window.py:291 euryclee/ui/window.py:414
+#: euryclee/ui/window.py:309 euryclee/ui/window.py:432
 msgid "Fichiers JSON"
 msgstr ""
 
-#: euryclee/ui/window.py:437
+#: euryclee/ui/window.py:455
 msgid "Clés de l'API cloud importées"
 msgstr ""
 
-#: euryclee/ui/window.py:496 euryclee/ui/window.py:141
+#: euryclee/ui/window.py:516 euryclee/ui/window.py:159
 msgid "Alerte !"
 msgstr ""
 
@@ -1605,103 +1663,97 @@ msgstr ""
 msgid "Télécommandes d'alarme"
 msgstr ""
 
-#: euryclee/ui/window.py:64
+#: euryclee/ui/window.py:70
 msgid "Aucun résultat"
 msgstr ""
 
-#: euryclee/ui/window.py:65
+#: euryclee/ui/window.py:71
 msgid "Essayez un autre mot"
 msgstr ""
 
-#: euryclee/ui/window.py:130
-msgid "{on} allumée sur {n}"
-msgid_plural "{on} allumées sur {n}"
-msgstr[0] ""
-msgstr[1] ""
-
-#: euryclee/ui/window.py:132
+#: euryclee/ui/window.py:150
 msgid "{on} allumé sur {n}"
 msgid_plural "{on} allumés sur {n}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:165
+#: euryclee/ui/window.py:183
 msgid "Connexions"
 msgstr ""
 
-#: euryclee/ui/window.py:193
+#: euryclee/ui/window.py:211
 msgid "Nom d'un appareil"
 msgstr ""
 
-#: euryclee/ui/window.py:256
+#: euryclee/ui/window.py:274
 msgid "Bienvenue dans Euryclée"
 msgstr ""
 
-#: euryclee/ui/window.py:257
+#: euryclee/ui/window.py:275
 msgid "Euryclée pilote vos appareils Tuya et Smart Life directement sur le réseau local, sans passer par le cloud. Il lui faut le fichier devices.json créé par tinytuya : il contient les clés locales de vos appareils."
 msgstr ""
 
-#: euryclee/ui/window.py:262
+#: euryclee/ui/window.py:280
 msgid "Choisir le fichier devices.json…"
 msgstr ""
 
-#: euryclee/ui/window.py:268
+#: euryclee/ui/window.py:286
 msgid "Comment obtenir ce fichier ?"
 msgstr ""
 
-#: euryclee/ui/window.py:269
+#: euryclee/ui/window.py:287
 msgid "Une seule fois, avec un compte gratuit de développeur Tuya"
 msgstr ""
 
-#: euryclee/ui/window.py:271
+#: euryclee/ui/window.py:289
 msgid "Installer tinytuya : pip install tinytuya (ou pipx)"
 msgstr ""
 
-#: euryclee/ui/window.py:272
+#: euryclee/ui/window.py:290
 msgid "Créer un projet sur iot.tuya.com et y lier votre compte Smart Life / Tuya"
 msgstr ""
 
-#: euryclee/ui/window.py:273
+#: euryclee/ui/window.py:291
 msgid "Lancer python3 -m tinytuya wizard et répondre à ses questions"
 msgstr ""
 
-#: euryclee/ui/window.py:274
+#: euryclee/ui/window.py:292
 msgid "Le fichier devices.json est créé dans le dossier où la commande a été lancée"
 msgstr ""
 
-#: euryclee/ui/window.py:281
+#: euryclee/ui/window.py:299
 msgid "Euryclée en garde une copie lisible par vous seul ; ensuite, plus rien ne passe par Internet."
 msgstr ""
 
-#: euryclee/ui/window.py:289
+#: euryclee/ui/window.py:307
 msgid "Fichier devices.json de tinytuya"
 msgstr ""
 
-#: euryclee/ui/window.py:390
+#: euryclee/ui/window.py:408
 msgid "Aspirateur"
 msgstr ""
 
-#: euryclee/ui/window.py:412
+#: euryclee/ui/window.py:430
 msgid "Fichier tinytuya.json (clés de l'API cloud)"
 msgstr ""
 
-#: euryclee/ui/window.py:501
+#: euryclee/ui/window.py:521
 msgid "Toutes les lumières sont éteintes"
 msgstr ""
 
-#: euryclee/ui/window.py:520
+#: euryclee/ui/window.py:540
 msgid "Aucune connexion"
 msgstr ""
 
-#: euryclee/ui/window.py:532
+#: euryclee/ui/window.py:552
 msgid "Connexions locales"
 msgstr ""
 
-#: euryclee/ui/window.py:572
+#: euryclee/ui/window.py:592
 msgid "Aucun appareil joignable"
 msgstr ""
 
-#: euryclee/ui/window.py:580
+#: euryclee/ui/window.py:600
 msgid "Appareils relus"
 msgstr ""
 
@@ -1713,86 +1765,106 @@ msgstr ""
 msgid "Tout éteindre"
 msgstr ""
 
-#: euryclee/ui/window.py:188
+#: euryclee/ui/window.py:61
+msgid "Nouveau groupe…"
+msgstr ""
+
+#: euryclee/ui/window.py:206
 msgid "Menu principal"
 msgstr ""
 
-#: euryclee/ui/window.py:310
+#: euryclee/ui/window.py:328
 msgid "Ce fichier n'est pas un devices.json de tinytuya"
 msgstr ""
 
-#: euryclee/ui/window.py:315
+#: euryclee/ui/window.py:333
 msgid "{n} appareil importé"
 msgid_plural "{n} appareils importés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:433
+#: euryclee/ui/window.py:451
 msgid "Ce fichier n'est pas un tinytuya.json"
 msgstr ""
 
-#: euryclee/ui/window.py:434
+#: euryclee/ui/window.py:452
 msgid "Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par « python3 -m tinytuya wizard »."
 msgstr ""
 
-#: euryclee/ui/window.py:522
+#: euryclee/ui/window.py:542
 msgid "Connecté"
 msgstr ""
 
-#: euryclee/ui/window.py:634
+#: euryclee/ui/window.py:657
+msgid "Groupe « {0} » supprimé"
+msgstr ""
+
+#: euryclee/ui/window.py:697
 msgid "La sirène sonne"
 msgstr ""
 
-#: euryclee/ui/window.py:311
+#: euryclee/ui/window.py:101
+msgid "Groupes"
+msgstr ""
+
+#: euryclee/ui/window.py:329
 msgid "Il doit contenir la liste des appareils avec leur clé locale."
 msgstr ""
 
-#: euryclee/ui/window.py:500
+#: euryclee/ui/window.py:520
 msgid "{n} lumière allumée"
 msgid_plural "{n} lumières allumées"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:640
+#: euryclee/ui/window.py:703
 msgid "Ouverture"
 msgstr ""
 
-#: euryclee/ui/window.py:137
+#: euryclee/ui/window.py:155
 msgid "Tout est fermé"
 msgstr ""
 
-#: euryclee/ui/window.py:548
+#: euryclee/ui/window.py:568
 msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les Préférences"
 msgstr ""
 
-#: euryclee/ui/window.py:644
+#: euryclee/ui/window.py:650
+msgid "Groupe « {0} » modifié"
+msgstr ""
+
+#: euryclee/ui/window.py:650
+msgid "Groupe « {0} » créé"
+msgstr ""
+
+#: euryclee/ui/window.py:707
 msgid "Batterie faible"
 msgstr ""
 
-#: euryclee/ui/window.py:136
+#: euryclee/ui/window.py:154
 msgid "{n} ouverture"
 msgid_plural "{n} ouvertures"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:552
+#: euryclee/ui/window.py:572
 msgid "Clé locale changée (appareil réappairé ?) : refaire le devices.json"
 msgstr ""
 
-#: euryclee/ui/window.py:640
+#: euryclee/ui/window.py:703
 msgid "{name} vient d'être ouverte"
 msgstr ""
 
-#: euryclee/ui/window.py:138
+#: euryclee/ui/window.py:156
 msgid "{n} capteur"
 msgid_plural "{n} capteurs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:526
+#: euryclee/ui/window.py:546
 msgid "{ok} connexions sur {n}"
 msgstr ""
 
-#: euryclee/ui/window.py:645
+#: euryclee/ui/window.py:708
 msgid "{name} : {pct} %"
 msgstr ""

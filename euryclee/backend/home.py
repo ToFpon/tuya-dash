@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 from typing import Callable, Optional
 
-from . import catalog, store
+from . import catalog, groups, store
 from .hub import Hub
 
 
@@ -62,6 +62,71 @@ class Home:
         d = self.by_id[dev_id]
         dps = [x for x in d.power_dps() if dp is None or x.id == dp]
         return bool(dps) and self.set(dev_id, {x.id: bool(on) for x in dps})
+
+    def set_brightness(self, dev_id: str, f: float) -> Optional[bool]:
+        """Luminosité (0..1) ; allume aussi. En mode couleur : le « v » de la couleur. None : ne se règle pas."""
+        d = self.by_id.get(dev_id)
+        if d is None:
+            return None
+        st = self.dps(dev_id)
+        b, colour, mode, outs = d.bright_dp(), d.colour_dp(), d.mode_dp(), d.power_dps()
+        f = max(0.01, min(1.0, f))
+        dps = {outs[0].id: True} if outs else {}
+        if colour is not None and mode is not None and st.get(mode.id) == "colour":
+            h, s, _v = catalog.parse_hsv(st.get(colour.id)) or (0, 1000, 1000)
+            dps[colour.id] = catalog.hsv_value(h, s, max(10, int(f * 1000)))
+        elif b is not None:
+            dps[b.id] = b.raw_of_fraction(f)
+        else:
+            return None
+        return self.set(dev_id, dps)
+
+    # ------------------------------------------------ groupes (backend/groups.py)
+    def group_members(self, g) -> list[tuple[catalog.Device, Optional[str]]]:
+        """(appareil, touche ou None) des membres encore connus."""
+        out = []
+        for m in g.members:
+            dev_id, dp = groups.split_member(m)
+            d = self.by_id.get(dev_id)
+            if d is not None and d.power_dps() and (dp is None or any(x.id == dp for x in d.power_dps())):
+                out.append((d, dp))
+        return out
+
+    def member_on(self, d: catalog.Device, dp: Optional[str]) -> Optional[bool]:
+        st = self.dps(d.id)
+        if dp is None:
+            return d.is_on(st)
+        v = st.get(dp)
+        return v if isinstance(v, bool) else None
+
+    def group_state(self, g) -> tuple[int, int, Optional[float]]:
+        """(allumés, membres, luminosité moyenne des lampes allumées réglables ou None)."""
+        members = self.group_members(g)
+        on = [(d, dp) for d, dp in members if self.member_on(d, dp)]
+        levels = [d.brightness(self.dps(d.id)) for d, dp in on if dp is None]
+        levels = [x for x in levels if x is not None]
+        return len(on), len(members), (sum(levels) / len(levels) if levels else None)
+
+    def group_dimmable(self, g) -> bool:
+        return any(dp is None and (d.bright_dp() is not None or d.colour_dp() is not None)
+                   for d, dp in self.group_members(g))
+
+    def set_group_power(self, g, on: bool) -> tuple[int, int]:
+        """(membres commandés, membres) — ceux hors ligne sont sautés."""
+        members = self.group_members(g)
+        n = sum(1 for d, dp in members if self.set_power(d.id, on, dp))
+        return n, len(members)
+
+    def set_group_brightness(self, g, f: float) -> tuple[int, int]:
+        """Lampes réglables à `f`, les autres membres simplement allumés."""
+        members = self.group_members(g)
+        n = 0
+        for d, dp in members:
+            ok = self.set_brightness(d.id, f) if dp is None else None
+            if ok is None:
+                ok = self.set_power(d.id, True, dp)
+            n += bool(ok)
+        return n, len(members)
 
     def set_tab_power(self, tab: str, on: bool, ids: Optional[list] = None) -> int:
         """Tout allumer / éteindre dans un onglet ; renvoie le nombre d'appareils visés."""

@@ -12,6 +12,8 @@ Tout arrive dans la boucle GLib (connexion de l'application) ; une scène (cloud
   SetPower(s device, b on) → (b, s)      tout l'appareil (toutes les touches d'un interrupteur multiple)
   SetOutlet(s device, i index, b on) → (b, s)    une touche (0, 1…)
   SetBrightness(s device, i percent) → (b, s)    allume aussi la lampe
+Les groupes de lumières d'Euryclée (backend/groups.py) sont des « appareils » de Describe, d'identifiant
+« group:… » et de type « group » : SetPower et SetBrightness les acceptent (par identifiant ou nom).
   TabPower(s tab, b on) → (i)            lights, switches, plugs : nombre d'appareils visés
   Vacuum(s vacuum, s action) → (b, s)    start, stop (pause), dock, locate ; « » = le premier aspirateur
   VacuumRooms(s vacuum, as rooms) → (b, s)    nettoyer ces pièces (noms ou numéros de la carte)
@@ -105,6 +107,21 @@ class Control:
         from .ui import texts
         return find(self._devices(), key, texts.name_of, lambda d: d.id)
 
+    def _groups(self) -> list:
+        from .backend import groups
+        from .settings import settings
+        return groups.load(settings["groups"])
+
+    def _group(self, key: str):
+        """Groupe d'identifiant « group:… », sinon de ce nom — un appareil du même nom passe avant."""
+        from .backend import groups
+        gs = self._groups()
+        if key.startswith(groups.PREFIX):
+            return groups.by_key(gs, key)
+        if self._device(key) is not None:
+            return None
+        return find(gs, key, lambda g: g.name, lambda g: g.key)
+
     def _vacuum_cards(self) -> list:
         page = self.win.vacuum_page
         return list(page.cards.values()) if page is not None else []
@@ -131,6 +148,15 @@ class Control:
                 b = d.brightness(st)
                 entry["brightness"] = None if b is None else round(b * 100)
             devices.append(entry)
+        for g in self._groups():
+            on, total, level = home.group_state(g)
+            if not total:
+                continue
+            entry = {"id": g.key, "name": g.name, "tab": "lights", "kind": "group", "online": True, "on": on > 0,
+                     "members": total}
+            if home.group_dimmable(g):
+                entry["brightness"] = None if level is None else round(level * 100)
+            devices.append(entry)
         vacuums = []
         for card in self._vacuum_cards():
             from .ui.vacuum_map import room_label
@@ -145,6 +171,12 @@ class Control:
 
     def set_power(self, key: str, on: bool, index: Optional[int] = None) -> tuple:
         from .ui import texts
+        g = self._group(key) if index is None else None
+        if g is not None:
+            n, total = self._home().set_group_power(g, on)
+            if not n:
+                return False, tr("« {0} » ne répond pas").format(g.name)
+            return True, (tr("« {0} » allumé") if on else tr("« {0} » éteint")).format(g.name)
         d = self._device(key)
         if d is None:
             return False, tr("Appareil inconnu : « {0} »").format(key)
@@ -161,24 +193,23 @@ class Control:
         return True, (tr("« {0} » allumé") if on else tr("« {0} » éteint")).format(texts.name_of(d))
 
     def set_brightness(self, key: str, percent: int) -> tuple:
-        from .backend import catalog
         from .ui import texts
+        f = max(1, min(100, int(percent))) / 100
+        g = self._group(key)
+        if g is not None:
+            if not self._home().group_dimmable(g):
+                return False, tr("« {0} » ne règle pas sa luminosité").format(g.name)
+            n, _total = self._home().set_group_brightness(g, f)
+            if not n:
+                return False, tr("« {0} » ne répond pas").format(g.name)
+            return True, tr("« {0} » à {1} %").format(g.name, round(f * 100))
         d = self._device(key)
         if d is None:
             return False, tr("Appareil inconnu : « {0} »").format(key)
-        f = max(1, min(100, int(percent))) / 100
-        home = self._home()
-        st = home.dps(d.id)
-        b, colour, mode, outs = d.bright_dp(), d.colour_dp(), d.mode_dp(), d.power_dps()
-        dps = {outs[0].id: True} if outs else {}
-        if colour is not None and mode is not None and st.get(mode.id) == "colour":
-            h, s, _v = catalog.parse_hsv(st.get(colour.id)) or (0, 1000, 1000)
-            dps[colour.id] = catalog.hsv_value(h, s, max(10, int(f * 1000)))
-        elif b is not None:
-            dps[b.id] = b.raw_of_fraction(f)
-        else:
+        ok = self._home().set_brightness(d.id, f)
+        if ok is None:
             return False, tr("« {0} » ne règle pas sa luminosité").format(texts.name_of(d))
-        if not home.set(d.id, dps):
+        if not ok:
             return False, tr("« {0} » ne répond pas").format(texts.name_of(d))
         return True, tr("« {0} » à {1} %").format(texts.name_of(d), round(f * 100))
 

@@ -3,9 +3,11 @@
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
+        [--group [--group-detail]] (groupe de démonstration « Séjour » en tête des Lumières, sa fenêtre)
         [--vacuum [--map] [--rooms=1,2 | --zones] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
+import json
 import os
 import sys
 
@@ -38,11 +40,15 @@ if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux
     opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
+_settings = {"window_width": int(_size[0]), "window_height": int(_size[1]), "tab": opts.get("tab", "lights"),
+             "features": {"cloud_scenes": "scenes" in opts}, "trial_end": opts.get("trial", "")}
+if "group" in opts or "group-detail" in opts:
+    import sample
+    _settings["groups"] = [{"id": "demo", "name": "Lounge" if sample.EN else "Séjour",
+                            "members": [sample.dev_id_of("c-light-1"), sample.dev_id_of("c-strip-1"),
+                                        sample.dev_id_of("c-strip-2"), sample.dev_id_of("c-sw-1") + ":1"]}]
 with open(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee", "settings.json"), "w") as _fh:
-    _fh.write('{"window_width": %d, "window_height": %d, "tab": "%s", "features": {"cloud_scenes": %s}, '
-              '"trial_end": "%s"}'
-              % (int(_size[0]), int(_size[1]), opts.get("tab", "lights"), "true" if "scenes" in opts else "false",
-                 opts.get("trial", "")))
+    json.dump(_settings, _fh)
 
 import gi  # noqa: E402
 
@@ -82,6 +88,13 @@ def ready(win):
                 win.open_detail(d)
                 app._shot_target = win.details[d.id]
                 app._shot_target.set_default_size(480, int(opts.get("height", "720")))
+    if "group-detail" in opts and win.home is not None:
+        from euryclee.backend import groups as _groups
+        from euryclee.settings import settings as _st
+        g = _groups.load(_st["groups"])[0]
+        win.open_group(g)
+        app._shot_target = win.details[g.key]
+        app._shot_target.set_default_size(460, int(opts.get("height", "640")))
     if "prefs" in opts:
         from euryclee.ui.preferences import PreferencesWindow
         p = PreferencesWindow(win)

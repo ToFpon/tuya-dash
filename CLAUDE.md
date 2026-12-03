@@ -98,6 +98,19 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   sous-titre de la ligne, la valeur était tronquée), voyant booléen (switch_backlight, Indicatorlight…), état après
   une coupure (`relay_status`), verrouillage enfant ; valeur inconnue montrée telle quelle. Projet cloud passé en
   « DP Instruction » (Tof) : le wizard relancé déclare davantage de DP (countdown_N, light_mode…).
+- Groupes de lumières (demande de Tof ; LOCAUX, choix de Tof) : les groupes de Smart Life sont dans le cloud de
+  Tuya, ni dans le devices.json du wizard ni dans le protocole local — on ne les lit pas. `backend/groups.py`
+  (réglage `groups` : [{id, name, members}], membre = « id » ou « id:dp » pour UNE touche d'un interrupteur
+  multiple ; `load` ignore les entrées abîmées), `Home.group_members` / `group_state` / `set_group_power` /
+  `set_group_brightness` (lampes réglables à la valeur, autres membres seulement allumés ; `Home.set_brightness`
+  partagé avec control.py : mode couleur = « v » de la couleur), chaque membre commandé en local comme depuis sa
+  tuile. `ui/groups.py` : section « Groupes » en tête de l'onglet Lumières (`GroupTile` : interrupteur allumé si un
+  membre l'est), bouton + de l'en-tête (`GroupEditor` : nom + cases, interrupteurs touche par touche), `GroupWindow`
+  (tout allumer, luminosité, chaque membre, crayon = modifier, Supprimer avec « Annuler »). Mentor : Describe les
+  donne comme appareils `group:<id>` (kind « group », tab lights) ; SetPower / SetBrightness les prennent par
+  identifiant ou nom (un appareil du même nom passe avant). Raison : Tof avait deux scènes Smart Life par ensemble
+  de lampes (« Séjour » ON, « ambiance » OFF) pour ses routines Alexa ; « Mentor, allume / éteins le séjour » passe
+  maintenant par le groupe. Testé : `GroupTest`, `groupes` d'ui_smoke ; capture `--group [--group-detail]`.
 - Tuiles masquées (retour de Tof : « Masquer la tuile ne fonctionne pas » — sans doute « Afficher les tuiles
   masquées » activé, rien ne le disait) : une tuile masquée montrée est estompée (`.eu-hidden`) avec l'icône
   view-conceal et une infobulle ; dans les détails, la ligne « Masquer la tuile » le rappelle en sous-titre.

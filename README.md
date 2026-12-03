@@ -9,6 +9,8 @@ alarms and buttons, plus a Xiaomi robot vacuum, controlled on your own network, 
 - **Zigbee gateways and Wi-Fi devices** (protocols 3.1 to 3.5): one connection per gateway, kept open; changes
   made elsewhere (a wall switch, the Smart Life app, a door opened) show up at once.
 - **Lights**: brightness, warm ↔ cool white, colour (hue, saturation, presets) for RGB strips.
+- **Light groups**, local (the + button of the Lights tab): one switch and one brightness for several lights,
+  switch buttons or plugs; Mentor understands them by their name.
 - **Plugs**: live power, voltage, current, total consumption.
 - **Sensors**: doors and windows, temperature and humidity, smoke, siren, alarm remotes, buttons (last press).
 - **Alerts**: smoke, SOS, siren, low batteries, and (optional) every door opened.
@@ -85,6 +87,8 @@ prises, capteurs, alarmes et boutons, plus un aspirateur robot Xiaomi, pilotés 
 - **Passerelles Zigbee et appareils Wi-Fi** (protocoles 3.1 à 3.5) : une connexion par passerelle, gardée
   ouverte ; un changement fait ailleurs (interrupteur mural, appli Smart Life, porte ouverte) s'affiche aussitôt.
 - **Lumières** : luminosité, blanc chaud ↔ froid, couleur (teinte, saturation, couleurs toutes prêtes).
+- **Groupes de lumières**, en local (bouton + de l'onglet Lumières) : un interrupteur et une luminosité pour
+  plusieurs lampes, touches d'interrupteur ou prises ; Mentor les comprend par leur nom.
 - **Prises** : puissance en direct, tension, courant, consommation totale.
 - **Capteurs** : portes et fenêtres, température et humidité, fumée, sirène, télécommandes d'alarme, boutons.
 - **Alertes** : fumée, SOS, sirène, batteries faibles, et (en option) chaque ouverture.

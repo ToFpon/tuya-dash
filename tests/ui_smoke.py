@@ -187,6 +187,80 @@ def commandes_mentor(win):
 
 
 @step
+def groupes(win):
+    """Groupes de lumières d'Euryclée : création, tuile en tête de Lumières, fenêtre du groupe, Mentor (D-Bus)."""
+    from euryclee.ui import groups as ug
+    settings["groups"] = []
+    yield Wait(0.3)
+    win.views.set_visible_child_name("lights")
+    yield Wait(0.2)
+    win.new_group()
+    yield Wait(0.4)
+    ed = next((w for w in Gtk.Window.list_toplevels() if isinstance(w, ug.GroupEditor)), None)
+    check(ed is not None and not ed.save.get_sensitive(), "« Nouveau groupe » : enregistrer grisé sans nom")
+    name = "Séjour" if not sample.EN else "Lounge"
+    ed.name.set_text(name)
+    L1, L2, SW1 = sample.dev_id_of("c-light-1"), sample.dev_id_of("c-light-2"), sample.dev_id_of("c-sw-1")
+    keys = {key for _c, key in ed.checks}
+    check(L1 in keys and not any(k == SW1 for k in keys) and any(k.startswith(SW1 + ":") for k in keys),
+          "lampes cochables, interrupteur double touche par touche")
+    for c, key in ed.checks:
+        c.set_active(key in (L1, L2) or key == f"{SW1}:2")
+    check(ed.save.get_sensitive(), "nom + membres : enregistrer possible")
+    ed.save.emit("clicked")
+    yield Wait(0.5)
+    page = win.pages["lights"]
+    gts = list(page.group_tiles.values())
+    check(len(gts) == 1 and gts[0].group.name == name and page.titles[0].get_label() == uiw.tr("Groupes"),
+          "tuile du groupe en tête de Lumières, section « Groupes »")
+    gt = gts[0]
+    GW.received.clear()
+    gt.switch.set_active(False)
+    yield Wait(4, until=lambda: received("c-light-1", {"1": False}) and received("c-sw-1", {"2": False}))
+    check(received("c-light-1", {"1": False}) and received("c-light-2", {"1": False})
+          and received("c-sw-1", {"2": False}) and not received("c-sw-1", {"1": False}),
+          "interrupteur du groupe : chaque membre, la seule touche choisie")
+    check(gt.mood == "off", f"tuile : {gt.state.get_label()}")
+    win.open_group(gt.group)
+    yield Wait(0.4)
+    gw = win.details.get(gt.group.key)
+    check(gw is not None and gw.bright is not None and len(gw.rows) == 3, "fenêtre du groupe : luminosité, membres")
+    gw._bright(0.5)
+    yield Wait(4, until=lambda: any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received))
+    check(any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received), "luminosité du groupe")
+    gw.close()
+    # Mentor : le groupe est un « appareil » de Describe, commandé par son nom
+    ctl = app.control
+    entry = next((d for d in ctl.describe()["devices"] if d.get("kind") == "group"), None)
+    check(entry is not None and entry["name"] == name and entry["tab"] == "lights" and "brightness" in entry,
+          f"Describe : le groupe ({entry})")
+    GW.received.clear()
+    ok, msg = ctl.set_power(name.upper(), True)
+    yield Wait(4, until=lambda: received("c-light-1", {"1": True}) and received("c-sw-1", {"2": True}))
+    check(ok and received("c-light-1", {"1": True}) and received("c-sw-1", {"2": True}), f"Mentor : {msg}")
+    ok, msg = ctl.set_brightness(entry["id"], 30)
+    check(ok, f"Mentor, luminosité du groupe : {msg}")
+    ctl.set_power(entry["id"], False)                    # lampes éteintes, comme avant l'étape
+    yield Wait(4, until=lambda: win.home.group_state(gt.group)[0] == 0)
+    # recherche, suppression avec « Annuler »
+    win.search_bar.set_search_mode(True)
+    win.search.set_text(name[:3])
+    yield Wait(0.3)
+    check(gt.get_child_visible(), "recherche : le groupe trouvé par son nom")
+    win.search.set_text("")
+    win.search_bar.set_search_mode(False)
+    toasts.clear()
+    win.delete_group(gt.group)
+    yield Wait(0.3)
+    check(not win.pages["lights"].group_tiles, "groupe supprimé")
+    settings["groups"] = [gt.group.to_dict()]
+    yield Wait(0.3)
+    check(len(win.pages["lights"].group_tiles) == 1, "« Annuler » : le groupe revient")
+    settings["groups"] = []
+    yield Wait(0.3)
+
+
+@step
 def evenements(win):
     GW.push("c-light-3", {"1": True, "3": 250})          # allumée à l'interrupteur mural
     yield Wait(4, until=lambda: tile(win, "c-light-3").switch.get_active())

@@ -212,6 +212,49 @@ class LinkTest(unittest.TestCase):
             self.assertLess(time.time() - t, 3)     # fermer ne traîne pas
 
 
+class GroupTest(unittest.TestCase):
+    """Groupes de lumières d'Euryclée : locaux, chaque membre commandé par la passerelle (vrai tinytuya)."""
+
+    def test_load_ignores_bad_entries(self):
+        from euryclee.backend import groups
+        gs = groups.load([{"id": "a", "name": " Séjour ", "members": ["x", "x", 3, "y:2"]}, {"id": "a", "name": "B",
+                          "members": []}, {"name": "sans id", "members": []}, "abîmé", {"id": "c", "name": "",
+                                                                                         "members": []}])
+        self.assertEqual([(g.id, g.name, g.members) for g in gs], [("a", "Séjour", ["x", "y:2"])])
+        self.assertEqual(groups.load("pas une liste"), [])
+        self.assertEqual(groups.by_key(gs, "group:a").name, "Séjour")
+        self.assertEqual(groups.split_member("dev:2"), ("dev", "2"))
+
+    def test_power_and_brightness(self):
+        from euryclee.backend import groups
+        gw = FakeTuya(sample.GW, sample.KEY, 3.5, children=sample.child_values(), asleep=sample.ASLEEP)
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        home = Home(devs, store.StateCache(os.path.join(TMP, "g.json")))
+        try:
+            home.start(port=gw.port, discover=False)
+            ceiling, bedside, strip = (sample.dev_id_of(c) for c in ("c-light-1", "c-light-2", "c-strip-1"))
+            porch = sample.dev_id_of("c-sw-1")
+            g = groups.Group("g1", "Séjour", [ceiling, bedside, strip, f"{porch}:2", "disparu"])
+            self.assertTrue(wait(lambda: home.dps(bedside).get("1") is False and home.dps(strip).get("1") is True))
+            self.assertEqual(len(home.group_members(g)), 4, "membre inconnu ignoré")
+            self.assertEqual(home.group_state(g)[:2], (2, 4))
+            self.assertTrue(home.group_dimmable(g))
+            self.assertEqual(home.set_group_power(g, True), (4, 4))
+            self.assertTrue(wait(lambda: ("c-sw-1", {"2": True}) in gw.received and
+                                 ("c-light-2", {"1": True}) in gw.received), "touche 2 seule, chevet allumé")
+            self.assertEqual(home.group_state(g)[:2], (4, 4))
+            home.set_group_brightness(g, 0.5)
+            self.assertTrue(wait(lambda: ("c-light-1", {"1": True, "3": 505}) in gw.received))   # 10..1000
+            # bandeau en mode couleur : le « v » de sa couleur, pas bright_value
+            self.assertTrue(wait(lambda: any(cid == "c-strip-1" and '"v":500' in str(d.get("5", ""))
+                                             for cid, d in gw.received)))
+            self.assertEqual(home.set_group_power(g, False), (4, 4))
+            self.assertTrue(wait(lambda: home.group_state(g)[0] == 0))
+        finally:
+            home.stop()
+            gw.close()
+
+
 class WifiTest(unittest.TestCase):
     def test_wifi_plug_found_by_announce(self):
         dev = FakeTuya("wifiplug000000000001", "fedcba9876543210", 3.3, dps={"1": False, "2": 0})

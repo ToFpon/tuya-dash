@@ -20,7 +20,8 @@ DEFAULTS: dict[str, Any] = {
     "tab": "lights",                # dernier onglet affiché
     "names": {},                    # id → nom choisi dans Euryclée (le fichier reste tel quel)
     "outlet_names": {},             # id → [nom de la touche 1, de la touche 2…] (interrupteurs multiples)
-    "hidden": [],                   # id des appareils masqués
+    "hidden": [],
+    "groups": [],                   # groupes de lumières d'Euryclée (backend/groups.py), locaux                   # id des appareils masqués
     "show_hidden": False,
     "battery_low": 15,              # % sous lequel une pile est signalée
     "trial_end": "",                # fin de l'essai de l'API cloud (AAAA-MM-JJ), notée par l'utilisateur

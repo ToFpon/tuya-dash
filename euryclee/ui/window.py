@@ -57,10 +57,16 @@ class TabPage(Gtk.ScrolledWindow):
             self.all_off.connect("clicked", lambda *_: win.tab_power(tab, False))
             head.append(self.all_on)
             head.append(self.all_off)
+        if tab == "lights":
+            add = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=tr("Nouveau groupe…"),
+                             css_classes=["circular", "flat"])
+            add.connect("clicked", lambda *_: win.new_group())
+            head.append(add)
         self.box.append(head)
         self.flows: list[Gtk.FlowBox] = []
         self.titles: list[Gtk.Label] = []
         self.tiles: dict[str, Tile] = {}
+        self.group_tiles: dict = {}                  # id du groupe → GroupTile (onglet Lumières)
         self.empty = Adw.StatusPage(icon_name="system-search-symbolic", title=tr("Aucun résultat"),
                                     description=tr("Essayez un autre mot"), vexpand=True, visible=False)
         self.box.append(self.empty)
@@ -69,14 +75,16 @@ class TabPage(Gtk.ScrolledWindow):
         flow = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, min_children_per_line=1,
                            max_children_per_line=6, column_spacing=12, row_spacing=12,
                            activate_on_single_click=True, valign=Gtk.Align.START)
-        flow.connect("child-activated", lambda _f, child: self.win.open_detail(child.device))
+        flow.connect("child-activated", lambda _f, child: self.win.open_detail(child.device) if child.device
+                     else self.win.open_group(child.group))
         flow.set_filter_func(self._filter)
         return flow
 
     def fill(self, devices: list[catalog.Device]):
         for w in self.flows + self.titles:
             self.box.remove(w)
-        self.flows, self.titles, self.tiles = [], [], {}
+        self.flows, self.titles, self.tiles, self.group_tiles = [], [], {}, {}
+        gs = self.win.group_list() if self.tab == "lights" else []
         groups: list[tuple[Optional[str], list]] = []
         if self.tab in SECTIONS:
             done = set()
@@ -89,6 +97,8 @@ class TabPage(Gtk.ScrolledWindow):
                 groups = [(None, groups[0][1])]
         else:
             groups = [(None, devices)]
+        if gs:                                       # groupes d'Euryclée en tête, puis les lampes
+            groups = [(tr("Groupes"), gs)] + [(t or texts.tab_title(self.tab), i) for t, i in groups]
         for title, items in groups:
             if title:
                 lab = Gtk.Label(label=title, xalign=0, css_classes=["heading"], margin_top=12)
@@ -98,6 +108,13 @@ class TabPage(Gtk.ScrolledWindow):
             anchor = self.titles[-1] if title else (self.flows[-1] if self.flows else self.box.get_first_child())
             self.box.insert_child_after(flow, anchor)
             self.flows.append(flow)
+            if items is gs:
+                from .groups import GroupTile
+                for g in sorted(gs, key=lambda x: texts.fold(x.name)):
+                    gt = GroupTile(self.win, g)
+                    self.group_tiles[g.id] = gt
+                    flow.append(gt)
+                continue
             for d in sorted(items, key=lambda x: texts.fold(texts.name_of(x))):
                 t = Tile(self.win, d)
                 self.tiles[d.id] = t
@@ -113,7 +130,8 @@ class TabPage(Gtk.ScrolledWindow):
         total = 0
         for i, flow in enumerate(self.flows):
             flow.invalidate_filter()
-            n = sum(1 for t in self.tiles.values() if t.get_parent() is flow and (not words or t.matches(words)))
+            n = sum(1 for t in list(self.tiles.values()) + list(self.group_tiles.values())
+                    if t.get_parent() is flow and (not words or t.matches(words)))
             total += n
             if self.titles and i < len(self.titles):
                 self.titles[i].set_visible(n > 0)
@@ -476,6 +494,8 @@ class MainWindow(Adw.ApplicationWindow):
                 page.tiles[dev_id].update()
             else:
                 continue
+            for gt in page.group_tiles.values():
+                gt.update()
             page.update_summary()
         self._sync_attention()
 
@@ -593,6 +613,49 @@ class MainWindow(Adw.ApplicationWindow):
         win.connect("close-request", lambda *_: (self.details.pop(d.id, None), False)[1])
         win.present(self)
 
+    # ------------------------------------------------ groupes de lumières (backend/groups.py, ui/groups.py)
+    def group_list(self) -> list:
+        from .groups import all_groups
+        return [g for g in all_groups() if self.home is not None and self.home.group_members(g)]
+
+    def open_group(self, g):
+        from .groups import GroupWindow
+        w = self.details.get(g.key)
+        if w is not None:
+            w.present()
+            return
+        w = GroupWindow(self, g)
+        self.details[g.key] = w
+        w.connect("close-request", lambda *_: (self.details.pop(g.key, None), False)[1])
+        w.present(self)
+
+    def new_group(self):
+        self.edit_group(None)
+
+    def edit_group(self, g, parent=None):
+        from .groups import GroupEditor, all_groups, save_groups
+
+        def done(new):
+            gs = all_groups()
+            for i, old in enumerate(gs):
+                if old.id == new.id:
+                    gs[i] = new
+                    break
+            else:
+                gs.append(new)
+            w = self.details.pop(new.key, None)
+            if w is not None:
+                w.close()
+            save_groups(gs)
+            toast(self, (tr("Groupe « {0} » modifié") if g else tr("Groupe « {0} » créé")).format(new.name))
+        GroupEditor(self, g, done).present(parent or self)
+
+    def delete_group(self, g):
+        from .groups import all_groups, save_groups
+        before = all_groups()
+        save_groups([x for x in before if x.id != g.id])
+        toast(self, tr("Groupe « {0} » supprimé").format(g.name), tr("Annuler"), lambda: save_groups(before))
+
     def rename(self, d: catalog.Device, name: str):
         names = dict(settings["names"]) if isinstance(settings["names"], dict) else {}
         name = name.strip()
@@ -654,7 +717,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _setting(self, key, value):
         if self.home is None:
             return
-        if key in ("hidden", "show_hidden", "names"):
+        if key in ("hidden", "show_hidden", "names", "groups"):
             self.build_tabs()
         elif key == "outlet_names":
             self.refresh_tiles()
