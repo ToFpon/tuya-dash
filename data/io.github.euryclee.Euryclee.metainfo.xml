@@ -67,6 +67,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.2" date="2026-12-03">
+      <description>
+        <ul>
+          <li>All tiles have the same size, in every tab: a temperature sensor's tile is no longer wider and taller than the others</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-12-03">
       <description>
         <ul>
