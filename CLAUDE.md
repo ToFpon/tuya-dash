@@ -276,6 +276,8 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
    de température en « °C » avec l'humidité dessous (`Tile.big_sub`), la batterie seule sur la ligne d'état.
    FAIT et publié en 0.6.1 (validé par Tof : « parfait ») : onglet Groupes, icône d'un groupe d'après ses membres.
    FAIT et publié en 0.6.2 (validé par Tof : « nickel ») : toutes les tuiles à la même taille, sur tous les onglets.
+   FAIT et publié en 0.7.0 (validé par Tof : « parfait ») : touches inutilisées (Aqara à un bouton), touches derrière
+   un télérupteur.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

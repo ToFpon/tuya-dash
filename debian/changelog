@@ -1,3 +1,14 @@
+euryclee (0.7.0~noble1) noble; urgency=medium
+
+  * Touches utilisées : une touche déclarée sans rien derrière (interrupteur
+    à un bouton vu avec deux touches) peut être coupée ; elle quitte la
+    tuile, les groupes, « Tout allumer » et Mentor.
+  * Derrière un télérupteur : la touche envoie toujours « allumer », qu'on
+    demande d'allumer ou d'éteindre, montre un bouton de bascule sans état
+    et reste hors de « Tout allumer / Tout éteindre ».
+
+ -- Tof <nourpon@gmail.com>  Fri, 04 Dec 2026 18:15:32 +0000
+
 euryclee (0.6.2~noble1) noble; urgency=medium
 
   * Toutes les tuiles ont la même taille, dans tous les onglets : celle

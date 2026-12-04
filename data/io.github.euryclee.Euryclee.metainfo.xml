@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-04">
+      <description>
+        <ul>
+          <li>Keys in use: a key declared by a switch but with nothing behind it (single-button switches seen as two keys) can be turned off; it leaves the tile, the groups, "All on" and Mentor</li>
+          <li>Behind an impulse relay: such a key always sends "on", whether you ask to turn it on or off, shows a toggle button instead of a state, and is left out of "All on" / "All off"</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.2" date="2026-12-03">
       <description>
         <ul>
