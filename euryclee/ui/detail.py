@@ -265,19 +265,21 @@ class DetailWindow(DialogWindow):
 
     def _switches(self) -> Adw.PreferencesGroup:
         d = self.device
-        outs = d.power_dps()
-        g = Adw.PreferencesGroup(title=tr("Touches") if len(outs) > 1 else tr("Commande"))
-        for i, dp in enumerate(outs):
-            single = tr("Allumée") if d.kind in ("plug", "light") else tr("Allumé")
-            row = Adw.SwitchRow(title=texts.outlet_name(d, i) if len(outs) > 1 else single)
+        every = d.all_power_dps()
+        g = Adw.PreferencesGroup()
+        self.switch_group = g
+        self.switch_rows = {}
+        for dp in every:
+            row = Adw.SwitchRow()
             row.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet
                         else self._set({dp.id: r.get_active()}))
             g.add(row)
+            self.switch_rows[dp.id] = row
             self.updaters.append(lambda dps, row=row, dp=dp: row.set_active(dps.get(dp.id) is True))
-        if len(outs) > 1:
+        if len(every) > 1:
             names = Adw.ExpanderRow(title=tr("Nommer les touches"),
                                     subtitle=tr("Par exemple « Plafonnier » et « Applique »"))
-            for i in range(len(outs)):
+            for i in range(len(every)):
                 e = Adw.EntryRow(title=tr("Touche {n}").format(n=i + 1))
                 current = settings["outlet_names"].get(d.id, []) if isinstance(settings["outlet_names"], dict) else []
                 if i < len(current) and isinstance(current[i], str):
@@ -285,7 +287,51 @@ class DetailWindow(DialogWindow):
                 e.connect("changed", lambda e, i=i: self._outlet_name(i, e.get_text()))
                 names.add_row(e)
             g.add(names)
+            # interrupteur à un bouton déclaré avec deux touches (Aqara de Tof) : la touche fantôme est écartée
+            used = Adw.ExpanderRow(title=tr("Touches utilisées"),
+                                   subtitle=tr("Coupez une touche qui n'a rien derrière : elle quitte la tuile, "
+                                               "les groupes, « Tout allumer » et Mentor"))
+            self.used_rows = {}
+            for i, dp in enumerate(every):
+                r = Adw.SwitchRow(title=tr("Touche {n}").format(n=i + 1))
+                r.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet else self._set_used(dp.id, r))
+                used.add_row(r)
+                self.used_rows[dp.id] = r
+            g.add(used)
+        self._sync_switches()
         return g
+
+    def _sync_switches(self):
+        d = self.device
+        outs, every = d.power_dps(), d.all_power_dps()
+        kept = {x.id for x in outs}
+        self.switch_group.set_title(tr("Touches") if len(outs) > 1 else tr("Commande"))
+        single = tr("Allumée") if d.kind in ("plug", "light") else tr("Allumé")
+        for i, dp in enumerate(every):
+            row = self.switch_rows[dp.id]
+            row.set_visible(dp.id in kept)
+            row.set_title(texts.outlet_name(d, i, full=True) if len(outs) > 1 else single)
+        quiet, self._quiet = self._quiet, True
+        for dp_id, r in getattr(self, "used_rows", {}).items():
+            r.set_active(dp_id in kept)
+            r.set_sensitive(not (dp_id in kept and len(kept) == 1))     # la dernière touche reste
+        self._quiet = quiet
+
+    def _set_used(self, dp_id: str, row):
+        value = settings["unused_outlets"]
+        allv = dict(value) if isinstance(value, dict) else {}
+        ids = [x for x in allv.get(self.device.id, []) if isinstance(x, str) and x != dp_id]
+        if not row.get_active():
+            ids.append(dp_id)
+        every = [x.id for x in self.device.all_power_dps()]
+        if all(x in ids for x in every):                        # jamais toutes : on garde celle-ci
+            ids.remove(dp_id)
+        if ids:
+            allv[self.device.id] = ids
+        else:
+            allv.pop(self.device.id, None)
+        settings["unused_outlets"] = allv
+        self._sync_switches()
 
     def _outlet_name(self, index: int, text: str):
         names = dict(settings["outlet_names"]) if isinstance(settings["outlet_names"], dict) else {}
@@ -296,6 +342,7 @@ class DetailWindow(DialogWindow):
         names[self.device.id] = lst
         settings["outlet_names"] = names
         self.win.refresh_tiles(self.device.id)
+        self._sync_switches()
 
     def _plug(self) -> Adw.PreferencesGroup:
         d = self.device

@@ -270,6 +270,42 @@ def groupes(win):
 
 
 @step
+def touche_inutilisee(win):
+    """Retour de Tof : interrupteur Aqara à un bouton déclaré avec deux touches — Mentor actionnait les deux (ses
+    télérupteurs changeaient deux fois d'état). Touche coupée dans les détails : plus jamais commandée."""
+    bath = win.home.by_id[sample.dev_id_of("c-sw-2")]
+    check(len(tile(win, "c-sw-2").outlets) == 2, "deux touches déclarées : deux boutons sur la tuile")
+    win.open_detail(bath)
+    yield Wait(0.4)
+    dw = win.details[bath.id]
+    used = dw.used_rows
+    check(set(used) == {"1", "2"} and all(r.get_active() for r in used.values()), "« Touches utilisées » : les deux")
+    used["2"].set_active(False)
+    yield Wait(0.4)
+    check(settings["unused_outlets"] == {bath.id: ["2"]}, f"réglage retenu ({settings['unused_outlets']})")
+    check(not dw.switch_rows["2"].get_visible() and dw.switch_rows["1"].get_visible()
+          and dw.switch_rows["1"].get_title() == uiw.tr("Allumé"), "détails : une seule commande")
+    check(not used["1"].get_sensitive(), "la dernière touche ne peut pas être coupée")
+    t = tile(win, "c-sw-2")
+    check(t.switch is not None and not t.outlets, "tuile : un seul interrupteur")
+    ctl = app.control
+    entry = next(d for d in ctl.describe()["devices"] if d["id"] == bath.id)
+    check("outlets" not in entry, f"Mentor (Describe) : plus de touches ({entry})")
+    GW.received.clear()
+    ok, msg = ctl.set_power(bath.id, True)
+    yield Wait(4, until=lambda: received("c-sw-2", {"1": True}))
+    check(ok and received("c-sw-2", {"1": True}) and not any(c == "c-sw-2" and "2" in d for c, d in GW.received),
+          f"Mentor : la seule touche utilisée ({msg})")
+    ctl.set_power(bath.id, False)
+    yield Wait(4, until=lambda: received("c-sw-2", {"1": False}))
+    used["2"].set_active(True)
+    yield Wait(0.4)
+    check(settings["unused_outlets"] == {} and len(tile(win, "c-sw-2").outlets) == 2 and used["1"].get_sensitive(),
+          "touche remise : deux boutons de nouveau")
+    dw.close()
+
+
+@step
 def tuiles_meme_taille(win):
     """Demande de Tof : la tuile du capteur de température (grand « 23,6 °C ») était plus large et plus haute que
     les tuiles des portes, sa section comptant moins de colonnes ; puis : même taille sur TOUS les onglets."""

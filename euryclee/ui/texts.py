@@ -56,7 +56,13 @@ def name_of(d: catalog.Device) -> str:
     return n if isinstance(n, str) and n.strip() else d.name
 
 
-def outlet_name(d: catalog.Device, index: int) -> str:
+def outlet_name(d: catalog.Device, index: int, full: bool = False) -> str:
+    """Nom de la touche `index` parmi les touches UTILISÉES (`full` : parmi toutes celles déclarées). Les noms
+    sont rangés d'après toutes les touches : une touche inutilisée ne décale pas les autres."""
+    if not full:
+        outs, every = d.power_dps(), d.all_power_dps()
+        if index < len(outs) and outs[index] in every:
+            index = every.index(outs[index])
     names = settings["outlet_names"]
     lst = names.get(d.id) if isinstance(names, dict) else None
     if isinstance(lst, list) and index < len(lst) and isinstance(lst[index], str) and lst[index].strip():

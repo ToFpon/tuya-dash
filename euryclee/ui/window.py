@@ -295,6 +295,7 @@ class MainWindow(Adw.ApplicationWindow):
 
         self.connect("close-request", self._closing)
         settings.connect(self._setting)
+        catalog.set_unused_outlets(settings["unused_outlets"])
         GLib.timeout_add_seconds(TICK_S, self._tick)
         self.load()
 
@@ -749,7 +750,10 @@ class MainWindow(Adw.ApplicationWindow):
     def _setting(self, key, value):
         if self.home is None:
             return
-        if key in ("hidden", "show_hidden", "names", "groups"):
+        if key == "unused_outlets":
+            catalog.set_unused_outlets(value)
+            self.build_tabs()
+        elif key in ("hidden", "show_hidden", "names", "groups"):
             self.build_tabs()
         elif key == "outlet_names":
             self.refresh_tiles()

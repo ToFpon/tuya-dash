@@ -255,6 +255,44 @@ class GroupTest(unittest.TestCase):
             gw.close()
 
 
+class UnusedOutletTest(unittest.TestCase):
+    """Retour de Tof : interrupteur Aqara à UN bouton déclaré avec deux touches ; « allume » de Mentor actionnait les
+    deux et ses télérupteurs changeaient deux fois d'état. Une touche déclarée inutilisée n'est plus jamais commandée."""
+
+    def tearDown(self):
+        catalog.set_unused_outlets({})
+
+    def test_power_dps_filtered(self):
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        bath = next(d for d in devs if d.id == sample.dev_id_of("c-sw-2"))
+        self.assertEqual([x.id for x in bath.power_dps()], ["1", "2"])
+        catalog.set_unused_outlets({bath.id: ["1"], "x": "abîmé", 3: ["1"]})
+        self.assertEqual([x.id for x in bath.power_dps()], ["2"])
+        self.assertEqual([x.id for x in bath.all_power_dps()], ["1", "2"])
+        catalog.set_unused_outlets({bath.id: ["1", "2"]})                  # jamais aucune : la première reste
+        self.assertEqual([x.id for x in bath.power_dps()], ["1"])
+
+    def test_set_power_sends_only_used_key(self):
+        gw = FakeTuya(sample.GW, sample.KEY, 3.5, children=sample.child_values(), asleep=sample.ASLEEP)
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        home = Home(devs, store.StateCache(os.path.join(TMP, "u.json")))
+        try:
+            home.start(port=gw.port, discover=False)
+            bath = sample.dev_id_of("c-sw-2")
+            catalog.set_unused_outlets({bath: ["2"]})
+            self.assertTrue(wait(lambda: home.is_online(bath) is not False and home.dps(bath).get("1") is False))
+            gw.received.clear()
+            self.assertTrue(home.set_power(bath, True))
+            self.assertTrue(wait(lambda: ("c-sw-2", {"1": True}) in gw.received))
+            self.assertNotIn(("c-sw-2", {"1": True, "2": True}), gw.received)
+            self.assertFalse(any(cid == "c-sw-2" and "2" in d for cid, d in gw.received))
+            home.set_power(bath, False)
+            self.assertTrue(wait(lambda: ("c-sw-2", {"1": False}) in gw.received))
+        finally:
+            home.stop()
+            gw.close()
+
+
 class WifiTest(unittest.TestCase):
     def test_wifi_plug_found_by_announce(self):
         dev = FakeTuya("wifiplug000000000001", "fedcba9876543210", 3.3, dps={"1": False, "2": 0})

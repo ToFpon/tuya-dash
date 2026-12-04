@@ -35,6 +35,20 @@ COLOUR_CODES = ("colour_data_v2", "colour_data")
 BATTERY_CODES = ("battery_percentage", "battery", "va_battery", "residual_electricity")
 EVENT_CODES = re.compile(r"^(switch\d*_value|switch_mode\d*|scene_controller|sos|switch_controller)$")
 # télécommande de lampes (« Télécommande 2 » de Tof) : allumer / éteindre, luminosité, blanc, mode — pas des Enum
+# Touches déclarées mais sans rien derrière (retour de Tof : interrupteurs Aqara à UN bouton déclarés avec deux
+# touches ; une commande « allume » de Mentor actionnait les deux, ses télérupteurs changeaient deux fois d'état).
+# id de l'appareil → ids des DP à ignorer ; tenu à jour par la fenêtre d'après le réglage `unused_outlets`.
+UNUSED_OUTLETS: dict = {}
+
+
+def set_unused_outlets(value) -> None:
+    UNUSED_OUTLETS.clear()
+    if isinstance(value, dict):
+        for dev_id, ids in value.items():
+            if isinstance(dev_id, str) and isinstance(ids, list):
+                UNUSED_OUTLETS[dev_id] = {str(x) for x in ids if isinstance(x, (str, int)) and not isinstance(x, bool)}
+
+
 CONTROLLER_CODES = ("switch_controller", "bright_controller", "temp_controller", "mode_controller")
 
 
@@ -164,7 +178,15 @@ class Device:
         return None
 
     def power_dps(self) -> list[Dp]:
-        """Interrupteurs : un pour une ampoule ou une prise, un par touche d'un interrupteur multiple."""
+        """Interrupteurs : un pour une ampoule ou une prise, un par touche d'un interrupteur multiple — sans les
+        touches déclarées « inutilisées » (`UNUSED_OUTLETS`), jamais vide s'il y en a une."""
+        out = self.all_power_dps()
+        unused = UNUSED_OUTLETS.get(self.id) or ()
+        kept = [d for d in out if d.id not in unused]
+        return kept or out[:1]
+
+    def all_power_dps(self) -> list[Dp]:
+        """Toutes les touches déclarées par l'appareil, même celles qui ne servent pas."""
         if self.category in ("mcs",) or self.kind_hint_sensor():
             return []
         out = [d for d in self.dps.values() if d.code in POWER_CODES and d.type == "Boolean"]

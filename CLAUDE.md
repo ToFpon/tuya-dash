@@ -124,6 +124,12 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   identifiant ou nom (un appareil du même nom passe avant). Raison : Tof avait deux scènes Smart Life par ensemble
   de lampes (« Séjour » ON, « ambiance » OFF) pour ses routines Alexa ; « Mentor, allume / éteins le séjour » passe
   maintenant par le groupe. Testé : `GroupTest`, `groupes` d'ui_smoke ; capture `--group [--group-detail]`.
+- Touches inutilisées (retour de Tof : interrupteurs Aqara à UN bouton déclarés avec deux touches ; « allume » de
+  Mentor actionnait les deux, ses télérupteurs changeaient deux fois d'état) : réglage `unused_outlets` ({id: [DP]}),
+  détails → « Touches utilisées » (la dernière ne se coupe pas). `catalog.UNUSED_OUTLETS` (posé par la fenêtre,
+  `set_unused_outlets`) filtre `Device.power_dps()` À LA SOURCE : tuile, groupes, « Tout allumer », Describe et
+  SetPower de Mentor ; `all_power_dps()` = toutes les touches déclarées. Noms des touches rangés d'après TOUTES les
+  touches (`texts.outlet_name(…, full=)`). Testé : `UnusedOutletTest`, `touche_inutilisee` d'ui_smoke.
 - Tuiles masquées (retour de Tof : « Masquer la tuile ne fonctionne pas » — sans doute « Afficher les tuiles
   masquées » activé, rien ne le disait) : une tuile masquée montrée est estompée (`.eu-hidden`) avec l'icône
   view-conceal et une infobulle ; dans les détails, la ligne « Masquer la tuile » le rappelle en sous-titre.
