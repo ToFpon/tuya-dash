@@ -21,6 +21,18 @@ TILE_ICON = 96                  # icônes couleur bien visibles (demande de Tof)
 MOODS = ("on", "off", "alarm", "warn", "idle", "offline", "unknown")
 
 
+def pulse_tip() -> str:
+    return tr("Derrière un télérupteur : chaque appui allume ou éteint la lampe")
+
+
+def pulse_button(on_click) -> Gtk.Button:
+    """Bouton d'une touche derrière un télérupteur : chaque appui fait changer la lampe d'état."""
+    b = Gtk.Button(icon_name="media-playlist-repeat-symbolic", valign=Gtk.Align.START,
+                   css_classes=["circular", "eu-pulse"], tooltip_text=pulse_tip())
+    b.connect("clicked", lambda _b: on_click())
+    return b
+
+
 class Tile(Gtk.FlowBoxChild):
     def __init__(self, win, device: catalog.Device):
         super().__init__()
@@ -45,7 +57,12 @@ class Tile(Gtk.FlowBoxChild):
         self.switch = None
         self.outlets: list[Gtk.ToggleButton] = []
         outs = device.power_dps()
-        if len(outs) == 1:
+        self.pulse = None
+        if len(outs) == 1 and device.is_impulse(outs[0].id):
+            # derrière un télérupteur : un bouton, pas d'état (la touche ne dit rien de la lampe)
+            self.pulse = pulse_button(lambda: self._pulse(outs[0].id))
+            top.append(self.pulse)
+        elif len(outs) == 1:
             self.switch = Gtk.Switch(valign=Gtk.Align.START)
             self.switch.set_tooltip_text(tr("Allumer ou éteindre"))
             self.switch.connect("notify::active", self._switched)
@@ -69,10 +86,14 @@ class Tile(Gtk.FlowBoxChild):
         if len(outs) > 1:
             row = Gtk.Box(spacing=6, homogeneous=True, margin_top=6)
             for i, dp in enumerate(outs):
-                b = Gtk.ToggleButton(css_classes=["eu-outlet"])
+                if device.is_impulse(dp.id):
+                    b = Gtk.Button(css_classes=["eu-outlet"], tooltip_text=pulse_tip())
+                    b.connect("clicked", lambda _b, dp=dp.id: self._pulse(dp))
+                else:
+                    b = Gtk.ToggleButton(css_classes=["eu-outlet"])
+                    b.connect("toggled", self._outlet)
                 b._dp = dp.id
                 b._index = i
-                b.connect("toggled", self._outlet)
                 self.outlets.append(b)
                 row.append(b)
             card.append(row)
@@ -120,8 +141,11 @@ class Tile(Gtk.FlowBoxChild):
             self.switch.set_sensitive(online is not False)
         for b in self.outlets:
             b.set_label(texts.outlet_name(d, b._index))
-            b.set_active(dps.get(b._dp) is True)
+            if isinstance(b, Gtk.ToggleButton):
+                b.set_active(dps.get(b._dp) is True)
             b.set_sensitive(online is not False)
+        if self.pulse is not None:
+            self.pulse.set_sensitive(online is not False)
         self._quiet = False
 
     def matches(self, words: list[str]) -> bool:
@@ -134,6 +158,10 @@ class Tile(Gtk.FlowBoxChild):
             if not self.win.home.set_power(self.device.id, sw.get_active()):
                 self.win.offline_toast(self.device)
                 self.update()
+
+    def _pulse(self, dp: str):
+        if not self.win.home.set_power(self.device.id, True, dp):
+            self.win.offline_toast(self.device)
 
     def _outlet(self, b):
         if not self._quiet:

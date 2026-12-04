@@ -18,7 +18,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 from ..backend import catalog  # noqa: E402
 from ..i18n import tr  # noqa: E402
 from ..settings import settings  # noqa: E402
-from . import texts  # noqa: E402
+from . import texts, tiles  # noqa: E402
 from .common import DialogWindow, combo_row, shown  # noqa: E402
 
 SEND_DELAY_MS = 250
@@ -269,6 +269,7 @@ class DetailWindow(DialogWindow):
         g = Adw.PreferencesGroup()
         self.switch_group = g
         self.switch_rows = {}
+        self.pulse_rows = {}
         for dp in every:
             row = Adw.SwitchRow()
             row.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet
@@ -276,6 +277,14 @@ class DetailWindow(DialogWindow):
             g.add(row)
             self.switch_rows[dp.id] = row
             self.updaters.append(lambda dps, row=row, dp=dp: row.set_active(dps.get(dp.id) is True))
+            # derrière un télérupteur : un bouton à la place de l'interrupteur (l'état ne dit rien de la lampe)
+            pulse = Adw.ActionRow(subtitle=tiles.pulse_tip())
+            btn = Gtk.Button(label=tr("Basculer"), valign=Gtk.Align.CENTER)
+            btn.connect("clicked", lambda _b, dp=dp: self._set({dp.id: True}))
+            pulse.add_suffix(btn)
+            pulse.set_activatable_widget(btn)
+            g.add(pulse)
+            self.pulse_rows[dp.id] = pulse
         if len(every) > 1:
             names = Adw.ExpanderRow(title=tr("Nommer les touches"),
                                     subtitle=tr("Par exemple « Plafonnier » et « Applique »"))
@@ -298,6 +307,17 @@ class DetailWindow(DialogWindow):
                 used.add_row(r)
                 self.used_rows[dp.id] = r
             g.add(used)
+        self.impulse_rows = {}
+        if d.kind == "switch":
+            imp = Adw.ExpanderRow(title=tr("Derrière un télérupteur"),
+                                  subtitle=tr("La touche n'envoie qu'une impulsion : « allumer » et « éteindre » "
+                                              "font changer la lampe d'état ; exclue de « Tout allumer »"))
+            for i, dp in enumerate(every):
+                r = Adw.SwitchRow()
+                r.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet else self._set_impulse(dp.id, r))
+                imp.add_row(r)
+                self.impulse_rows[dp.id] = r
+            g.add(imp)
         self._sync_switches()
         return g
 
@@ -308,14 +328,38 @@ class DetailWindow(DialogWindow):
         self.switch_group.set_title(tr("Touches") if len(outs) > 1 else tr("Commande"))
         single = tr("Allumée") if d.kind in ("plug", "light") else tr("Allumé")
         for i, dp in enumerate(every):
-            row = self.switch_rows[dp.id]
-            row.set_visible(dp.id in kept)
+            row, pulse = self.switch_rows[dp.id], self.pulse_rows[dp.id]
+            impulse = d.is_impulse(dp.id)
+            row.set_visible(dp.id in kept and not impulse)
+            pulse.set_visible(dp.id in kept and impulse)
+            title = texts.outlet_name(d, i, full=True) if len(outs) > 1 else tr("Télérupteur")
             row.set_title(texts.outlet_name(d, i, full=True) if len(outs) > 1 else single)
+            pulse.set_title(title)
+            imp = self.impulse_rows.get(dp.id)
+            if imp is not None:
+                imp.set_visible(dp.id in kept)
+                imp.set_title(texts.outlet_name(d, i, full=True) if len(outs) > 1 else tr("Touche"))
         quiet, self._quiet = self._quiet, True
+        for dp_id, r in self.impulse_rows.items():
+            r.set_active(d.is_impulse(dp_id))
         for dp_id, r in getattr(self, "used_rows", {}).items():
             r.set_active(dp_id in kept)
             r.set_sensitive(not (dp_id in kept and len(kept) == 1))     # la dernière touche reste
         self._quiet = quiet
+
+    def _set_impulse(self, dp_id: str, row):
+        value = settings["impulse_outlets"]
+        allv = dict(value) if isinstance(value, dict) else {}
+        ids = [x for x in allv.get(self.device.id, []) if isinstance(x, str) and x != dp_id]
+        if row.get_active():
+            ids.append(dp_id)
+        if ids:
+            allv[self.device.id] = ids
+        else:
+            allv.pop(self.device.id, None)
+        settings["impulse_outlets"] = allv
+        self._sync_switches()
+        self.refresh()
 
     def _set_used(self, dp_id: str, row):
         value = settings["unused_outlets"]

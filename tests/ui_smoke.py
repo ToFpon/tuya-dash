@@ -298,6 +298,33 @@ def touche_inutilisee(win):
           f"Mentor : la seule touche utilisée ({msg})")
     ctl.set_power(bath.id, False)
     yield Wait(4, until=lambda: received("c-sw-2", {"1": False}))
+    # derrière un télérupteur (retour de Tof) : « éteins » envoie « allumer », exclu de « Tout éteindre »
+    imp = dw.impulse_rows
+    check(set(imp) == {"1", "2"} and imp["1"].get_visible() and not imp["2"].get_visible(),
+          "« Derrière un télérupteur » : la touche utilisée seulement")
+    imp["1"].set_active(True)
+    yield Wait(0.4)
+    check(settings["impulse_outlets"] == {bath.id: ["1"]}, "réglage retenu")
+    check(dw.pulse_rows["1"].get_visible() and not dw.switch_rows["1"].get_visible(), "détails : bouton « Basculer »")
+    t = tile(win, "c-sw-2")
+    check(t.pulse is not None and t.switch is None and t.state.get_label() == uiw.tr("Télérupteur"),
+          f"tuile : bouton d'impulsion, pas d'état ({t.state.get_label()})")
+    GW.received.clear()
+    ok, msg = ctl.set_power(bath.id, False)
+    yield Wait(4, until=lambda: received("c-sw-2", {"1": True}))
+    check(ok and received("c-sw-2", {"1": True}) and not received("c-sw-2", {"1": False}),
+          f"Mentor « éteins » : impulsion (« allumer ») ({msg})")
+    GW.received.clear()
+    t.pulse.emit("clicked")
+    yield Wait(4, until=lambda: received("c-sw-2", {"1": True}))
+    check(received("c-sw-2", {"1": True}), "bouton de la tuile : impulsion")
+    GW.received.clear()
+    n = win.home.set_tab_power("switches", False)
+    yield Wait(1.5)
+    check(n > 0 and not any(c == "c-sw-2" for c, _d in GW.received), "« Tout éteindre » : télérupteur exclu")
+    imp["1"].set_active(False)
+    yield Wait(0.4)
+    check(settings["impulse_outlets"] == {} and tile(win, "c-sw-2").switch is not None, "télérupteur retiré")
     used["2"].set_active(True)
     yield Wait(0.4)
     check(settings["unused_outlets"] == {} and len(tile(win, "c-sw-2").outlets) == 2 and used["1"].get_sensitive(),

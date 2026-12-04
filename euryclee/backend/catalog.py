@@ -43,10 +43,28 @@ UNUSED_OUTLETS: dict = {}
 
 def set_unused_outlets(value) -> None:
     UNUSED_OUTLETS.clear()
+    UNUSED_OUTLETS.update(_dp_sets(value))
+
+
+# Touches derrière un TÉLÉRUPTEUR (retour de Tof) : l'interrupteur envoie une impulsion, le télérupteur inverse la
+# lampe ; seul « allumer » produit l'impulsion. Toute commande envoie donc « allumer » (comme ses routines Alexa,
+# deux phrases qui allument toutes les deux) ; l'état de la touche ne dit rien de la lampe. Exclues de « Tout
+# allumer / éteindre » (comme Smart Life). id → ids des DP ; posé par la fenêtre d'après `impulse_outlets`.
+IMPULSE_OUTLETS: dict = {}
+
+
+def _dp_sets(value) -> dict:
+    out = {}
     if isinstance(value, dict):
         for dev_id, ids in value.items():
             if isinstance(dev_id, str) and isinstance(ids, list):
-                UNUSED_OUTLETS[dev_id] = {str(x) for x in ids if isinstance(x, (str, int)) and not isinstance(x, bool)}
+                out[dev_id] = {str(x) for x in ids if isinstance(x, (str, int)) and not isinstance(x, bool)}
+    return out
+
+
+def set_impulse_outlets(value) -> None:
+    IMPULSE_OUTLETS.clear()
+    IMPULSE_OUTLETS.update(_dp_sets(value))
 
 
 CONTROLLER_CODES = ("switch_controller", "bright_controller", "temp_controller", "mode_controller")
@@ -185,6 +203,14 @@ class Device:
         kept = [d for d in out if d.id not in unused]
         return kept or out[:1]
 
+    def is_impulse(self, dp_id: str) -> bool:
+        """Touche derrière un télérupteur : on n'envoie qu'« allumer », son état ne dit rien de la lampe."""
+        return dp_id in (IMPULSE_OUTLETS.get(self.id) or ())
+
+    def toggle_dps(self) -> list[Dp]:
+        """Touches à état (allumé / éteint) : celles qui ne sont pas derrière un télérupteur."""
+        return [d for d in self.power_dps() if not self.is_impulse(d.id)]
+
     def all_power_dps(self) -> list[Dp]:
         """Toutes les touches déclarées par l'appareil, même celles qui ne servent pas."""
         if self.category in ("mcs",) or self.kind_hint_sensor():
@@ -244,7 +270,7 @@ class Device:
 
     def is_on(self, state: dict) -> Optional[bool]:
         """Allumé si au moins une sortie est allumée ; None tant qu'on ne sait rien."""
-        vals = [state.get(d.id) for d in self.power_dps() if isinstance(state.get(d.id), bool)]
+        vals = [state.get(d.id) for d in self.toggle_dps() if isinstance(state.get(d.id), bool)]
         if not vals:
             return None
         return any(vals)

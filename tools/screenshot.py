@@ -55,6 +55,10 @@ if "group" in opts or "group-detail" in opts:
          "members": [sample.dev_id_of("c-sw-1") + ":2", sample.dev_id_of("c-sw-3")]},
         {"id": "demo4", "name": "Desk" if sample.EN else "Bureau",
          "members": [sample.dev_id_of("c-plug-1"), "wifiplug000000000001"]}]
+if "impulse" in opts:                    # « Salle de bain » : touche 2 inutilisée, touche 1 derrière un télérupteur
+    import sample
+    _settings["unused_outlets"] = {sample.dev_id_of("c-sw-2"): ["2"]}
+    _settings["impulse_outlets"] = {sample.dev_id_of("c-sw-2"): ["1"]}
 with open(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee", "settings.json"), "w") as _fh:
     json.dump(_settings, _fh)
 
@@ -92,7 +96,7 @@ def ready(win):
         win.link_button.popup()
     if "detail" in opts and win.home is not None:
         for d in win.home.devices:
-            if texts.name_of(d) == opts["detail"]:
+            if opts["detail"] in (texts.name_of(d), d.id):
                 win.open_detail(d)
                 app._shot_target = win.details[d.id]
                 app._shot_target.set_default_size(480, int(opts.get("height", "720")))

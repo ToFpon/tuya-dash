@@ -190,6 +190,9 @@ class Control:
             dp = outs[index].id
         if not self._home().set_power(d.id, on, dp):
             return False, tr("« {0} » ne répond pas").format(texts.name_of(d))
+        targets = [x for x in outs if dp is None or x.id == dp]
+        if all(d.is_impulse(x.id) for x in targets):
+            return True, tr("« {0} » : télérupteur actionné").format(texts.name_of(d))
         return True, (tr("« {0} » allumé") if on else tr("« {0} » éteint")).format(texts.name_of(d))
 
     def set_brightness(self, key: str, percent: int) -> tuple:

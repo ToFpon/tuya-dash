@@ -130,6 +130,14 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   `set_unused_outlets`) filtre `Device.power_dps()` À LA SOURCE : tuile, groupes, « Tout allumer », Describe et
   SetPower de Mentor ; `all_power_dps()` = toutes les touches déclarées. Noms des touches rangés d'après TOUTES les
   touches (`texts.outlet_name(…, full=)`). Testé : `UnusedOutletTest`, `touche_inutilisee` d'ui_smoke.
+- Touches derrière un TÉLÉRUPTEUR (retour de Tof : l'interrupteur n'envoie qu'une impulsion, seul « allumer » la
+  produit — ses routines Alexa « allume » ET « éteins » envoyaient « allumer ») : réglage `impulse_outlets` ({id: [DP]}),
+  détails → « Derrière un télérupteur » (interrupteurs seulement). `catalog.IMPULSE_OUTLETS` / `Device.is_impulse` /
+  `toggle_dps` ; `Home.set_power` envoie TOUJOURS True pour ces touches (tuile, groupes, Mentor : « télérupteur
+  actionné ») ; exclues de « Tout allumer / éteindre » (`set_tab_power`, comme Smart Life) ; pas d'état (la touche ne
+  dit rien de la lampe) : tuile = bouton ⇄ (`tiles.pulse_button`), état « Télérupteur », détails = « Basculer ».
+  Limite assumée : « éteins » sur une lampe déjà éteinte l'allume. Testé : `ImpulseOutletTest`, `touche_inutilisee`
+  d'ui_smoke ; capture `--impulse` (`--detail=` accepte aussi un identifiant).
 - Tuiles masquées (retour de Tof : « Masquer la tuile ne fonctionne pas » — sans doute « Afficher les tuiles
   masquées » activé, rien ne le disait) : une tuile masquée montrée est estompée (`.eu-hidden`) avec l'icône
   view-conceal et une infobulle ; dans les détails, la ligne « Masquer la tuile » le rappelle en sous-titre.

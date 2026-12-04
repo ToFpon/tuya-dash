@@ -139,7 +139,9 @@ def status(d: catalog.Device, dps: dict, online: Optional[bool], last_event=None
         pct = int(round(f * 100)) if f is not None else None
         return (tr("Allumée · {pct} %").format(pct=pct) if pct is not None else tr("Allumée")), "on"
     if kind == "switch":
-        outs = d.power_dps()
+        outs = d.toggle_dps()
+        if not outs:                                     # tout derrière des télérupteurs : pas d'état à montrer
+            return tr("Télérupteur"), "idle"
         vals = [dps.get(x.id) for x in outs]
         if all(v is None for v in vals):
             return tr("Pas encore de nouvelles"), "unknown"

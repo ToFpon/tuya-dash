@@ -61,7 +61,8 @@ class Home:
     def set_power(self, dev_id: str, on: bool, dp: Optional[str] = None) -> bool:
         d = self.by_id[dev_id]
         dps = [x for x in d.power_dps() if dp is None or x.id == dp]
-        return bool(dps) and self.set(dev_id, {x.id: bool(on) for x in dps})
+        # télérupteur : « éteindre » n'envoie rien chez lui, seule l'impulsion d'« allumer » fait changer la lampe
+        return bool(dps) and self.set(dev_id, {x.id: True if d.is_impulse(x.id) else bool(on) for x in dps})
 
     def set_brightness(self, dev_id: str, f: float) -> Optional[bool]:
         """Luminosité (0..1) ; allume aussi. En mode couleur : le « v » de la couleur. None : ne se règle pas."""
@@ -96,6 +97,8 @@ class Home:
         st = self.dps(d.id)
         if dp is None:
             return d.is_on(st)
+        if d.is_impulse(dp):
+            return None
         v = st.get(dp)
         return v if isinstance(v, bool) else None
 
@@ -132,8 +135,10 @@ class Home:
         """Tout allumer / éteindre dans un onglet ; renvoie le nombre d'appareils visés."""
         n = 0
         for d in self.devices:
-            if d.tab == tab and (ids is None or d.id in ids) and d.power_dps() and self.online.get(d.id) is not False:
-                if self.set_power(d.id, on):
+            # touches derrière un télérupteur exclues (comme Smart Life) : elles inverseraient la lampe au hasard
+            outs = d.toggle_dps()
+            if d.tab == tab and (ids is None or d.id in ids) and outs and self.online.get(d.id) is not False:
+                if self.set(d.id, {x.id: bool(on) for x in outs}):
                     n += 1
         return n
 

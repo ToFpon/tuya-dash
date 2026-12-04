@@ -296,6 +296,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.connect("close-request", self._closing)
         settings.connect(self._setting)
         catalog.set_unused_outlets(settings["unused_outlets"])
+        catalog.set_impulse_outlets(settings["impulse_outlets"])
         GLib.timeout_add_seconds(TICK_S, self._tick)
         self.load()
 
@@ -752,6 +753,9 @@ class MainWindow(Adw.ApplicationWindow):
             return
         if key == "unused_outlets":
             catalog.set_unused_outlets(value)
+            self.build_tabs()
+        elif key == "impulse_outlets":
+            catalog.set_impulse_outlets(value)
             self.build_tabs()
         elif key in ("hidden", "show_hidden", "names", "groups"):
             self.build_tabs()

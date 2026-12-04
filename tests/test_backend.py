@@ -293,6 +293,40 @@ class UnusedOutletTest(unittest.TestCase):
             gw.close()
 
 
+class ImpulseOutletTest(unittest.TestCase):
+    """Retour de Tof : interrupteur derrière un télérupteur — seule « allumer » fait l'impulsion. « Éteindre » envoie
+    donc « allumer » ; « Tout allumer / éteindre » ne le touche pas (comme Smart Life)."""
+
+    def tearDown(self):
+        catalog.set_impulse_outlets({})
+
+    def test_off_sends_on_and_tab_power_skips(self):
+        gw = FakeTuya(sample.GW, sample.KEY, 3.5, children=sample.child_values(), asleep=sample.ASLEEP)
+        devs = catalog.parse_devices(sample.devices(gw_ip="127.0.0.1"))
+        home = Home(devs, store.StateCache(os.path.join(TMP, "i.json")))
+        try:
+            home.start(port=gw.port, discover=False)
+            bath, porch = sample.dev_id_of("c-sw-2"), sample.dev_id_of("c-sw-1")
+            catalog.set_impulse_outlets({bath: ["1", "2"], porch: ["2"], "x": "abîmé"})
+            d = home.by_id[bath]
+            self.assertTrue(d.is_impulse("1") and not home.by_id[porch].is_impulse("1"))
+            self.assertEqual(d.toggle_dps(), [])
+            self.assertIsNone(d.is_on({"1": True, "2": True}), "pas d'état : la touche ne dit rien de la lampe")
+            self.assertTrue(wait(lambda: home.is_online(bath) is not False and home.dps(bath).get("1") is False))
+            gw.received.clear()
+            self.assertTrue(home.set_power(bath, False, "1"))
+            self.assertTrue(wait(lambda: ("c-sw-2", {"1": True}) in gw.received), "« éteins » = impulsion")
+            gw.received.clear()
+            home.set_tab_power("switches", False)
+            self.assertTrue(wait(lambda: any(c == "c-sw-1" for c, _d in gw.received)))
+            time.sleep(0.5)
+            self.assertFalse(any(c == "c-sw-2" for c, _d in gw.received), "télérupteur exclu de « Tout éteindre »")
+            self.assertIn(("c-sw-1", {"1": False}), gw.received, "touche ordinaire seule (pas la 2)")
+        finally:
+            home.stop()
+            gw.close()
+
+
 class WifiTest(unittest.TestCase):
     def test_wifi_plug_found_by_announce(self):
         dev = FakeTuya("wifiplug000000000001", "fedcba9876543210", 3.3, dps={"1": False, "2": 0})
