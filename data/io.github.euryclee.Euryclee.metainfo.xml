@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.0" date="2026-12-05">
+      <description>
+        <ul>
+          <li>Update the device list from the cloud (Preferences, Devices), with the cloud API keys: new devices, devices paired again or removed, without running the tinytuya wizard again</li>
+          <li>A summary of what changed, with Undo; names, groups and other settings are kept</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-04">
       <description>
         <ul>

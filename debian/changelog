@@ -1,3 +1,13 @@
+euryclee (0.8.0~noble1) noble; urgency=medium
+
+  * Mettre à jour la liste des appareils depuis le cloud (Préférences,
+    Appareils), avec les clés de l'API cloud : nouveaux appareils,
+    appareils réappairés ou retirés, sans relancer le wizard de tinytuya.
+  * Résumé des changements avec « Annuler » ; noms, groupes et autres
+    réglages gardés.
+
+ -- Tof <nourpon@gmail.com>  Sat, 05 Dec 2026 09:20:09 +0000
+
 euryclee (0.7.0~noble1) noble; urgency=medium
 
   * Touches utilisées : une touche déclarée sans rien derrière (interrupteur
