@@ -184,6 +184,11 @@ def commandes_mentor(win):
               0, 3000, None, lambda c, res: got.append(json.loads(c.call_finish(res).unpack()[0])))
     yield Wait(4, until=lambda: got)
     check(got and len(got[0]["devices"]) == len(desc["devices"]), "appel D-Bus réel : Describe (JSON)")
+    # questions de Mentor : valeurs des capteurs dans Describe
+    by = {d["id"]: d for d in desc["devices"]}
+    clim, door = by.get(sample.dev_id_of("c-clim-1"), {}), by.get(sample.dev_id_of("c-door-2"), {})
+    check(clim.get("temperature") == 21.4 and clim.get("humidity") == 63 and door.get("open") is True,
+          f"Describe : température, humidité, porte ouverte ({clim.get('temperature')}, {door.get('open')})")
 
 
 @step

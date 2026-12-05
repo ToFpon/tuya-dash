@@ -147,6 +147,14 @@ class Control:
             if d.bright_dp() is not None or d.colour_dp() is not None:
                 b = d.brightness(st)
                 entry["brightness"] = None if b is None else round(b * 100)
+            # questions de Mentor (« quelle température dans la salle de bain ? », « la porte est fermée ? »)
+            if d.kind == "climate":
+                entry["temperature"] = d.number(st, "va_temperature", "temp_current")
+                entry["humidity"] = d.number(st, "va_humidity", "humidity_value")
+            elif d.kind == "contact":
+                entry["open"] = d.is_open(st)
+            if outs and all(d.is_impulse(x.id) for x in outs):
+                entry["impulse"] = True                  # télérupteur : pas d'état connu
             devices.append(entry)
         for g in self._groups():
             on, total, level = home.group_state(g)
