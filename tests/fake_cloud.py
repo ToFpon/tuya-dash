@@ -46,6 +46,29 @@ class FakeCloud:
              "conditions": [{"display": {"expr": [{"type": "sunset", "sunset": 10}]}, "entity_id": "sunsetriseTimer",
                              "entity_type": 16, "order_num": 1}],
              "actions": [{"entity_id": lamp, "action_executor": "dpIssue", "executor_property": {"switch_led": True}}]}]
+        # liste des appareils (« Mettre à jour depuis le cloud ») : ceux de sample.py + une nouvelle prise, en DEUX
+        # pages ; le chevet a été réappairé (clé changée), la sirène n'est plus dans le compte
+        self.devices = []
+        for d in sample.devices():
+            if d["id"] == sample.dev_id_of("c-siren"):
+                continue
+            e = {"id": d["id"], "name": d["name"], "local_key": d["key"], "category": d["category"],
+                 "product_id": "p-" + d["category"], "product_name": d["product_name"], "sub": d.get("sub", False),
+                 "icon": "smart/icon/x.png", "uuid": "u" + d["id"][:6]}
+            if d.get("node_id"):
+                e.update(node_id=d["node_id"], gateway_id=d["parent"])
+            if d["id"] == sample.dev_id_of("c-light-2"):
+                e["local_key"] = "nouvelleclef0001"
+            self.devices.append(e)
+        self.devices.append({"id": "newplug000000000000001", "name": "Prise bureau", "local_key": "cle-bureau-00001",
+                             "category": "cz", "product_id": "p-new", "product_name": "Prise", "sub": True,
+                             "node_id": "c-new", "icon": "smart/icon/p.png"})
+        self.specs = {"p-new": {"category": "cz", "functions": [
+            {"code": "switch_1", "dp_id": 1, "type": "Boolean", "values": "{}"}], "status": [
+            {"code": "switch_1", "dp_id": 1, "type": "Boolean", "values": "{}"},
+            {"code": "cur_power", "dp_id": 19, "type": "Integer",
+             "values": '{"unit":"W","min":0,"max":50000,"scale":1,"step":1}'}]}}
+        self.spec_calls: list = []
         handler = self._handler()
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
@@ -96,6 +119,24 @@ class FakeCloud:
                 p = self.path
                 if p == f"/v1.0/devices/{DEVICE}":
                     return self._answer({"success": True, "result": {"uid": UID, "id": DEVICE}})
+                if p.startswith("/v1.3/iot-03/devices?"):
+                    from urllib.parse import parse_qs
+                    q = {k: v[0] for k, v in parse_qs(p.split("?", 1)[1]).items()}
+                    if q.get("source_id") != UID or q.get("source_type") != "tuyaUser":
+                        return self._answer({"success": False, "code": 1109, "msg": "param is illegal"})
+                    start = int(q.get("last_row_key", "0"))
+                    page = cloud.devices[start:start + 12]
+                    more = start + 12 < len(cloud.devices)
+                    return self._answer({"success": True, "result": {
+                        "list": page, "has_more": more, "last_row_key": str(start + 12) if more else ""}})
+                if p.startswith("/v1.1/devices/") and p.endswith("/specifications"):
+                    did = p.split("/")[3]
+                    cloud.spec_calls.append(did)
+                    dev = next((d for d in cloud.devices if d["id"] == did), None)
+                    spec = cloud.specs.get(dev["product_id"]) if dev else None
+                    if spec is None:
+                        return self._answer({"success": False, "code": 2009, "msg": "not support this device"})
+                    return self._answer({"success": True, "result": spec})
                 if p == f"/v1.0/users/{UID}/homes":
                     # vu chez Tof : liste vide → les scènes sont peut-être dans une AUTRE maison que la première
                     return self._answer({"success": True, "result": [{"home_id": 9999, "name": "Vide"},

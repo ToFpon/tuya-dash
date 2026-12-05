@@ -15,6 +15,52 @@ from euryclee.backend import cloud as cl  # noqa: E402
 from fake_cloud import FakeCloud, tinytuya_json  # noqa: E402
 
 
+class RefreshDevicesTest(unittest.TestCase):
+    """« Mettre à jour depuis le cloud » (demande de Tof) : la liste du devices.json comme le wizard de tinytuya."""
+
+    def setUp(self):
+        import sample
+        self.sample = sample
+        self.fake = FakeCloud()
+        self.old = sample.devices()
+        self.old[0]["ip"] = "192.168.0.38"
+        creds = cl.Credentials.from_tinytuya(dict(tinytuya_json(), apiDeviceID=""))
+        self.api = cl.TuyaCloud(creds, base=self.fake.base, devices=(sample.GW,))
+
+    def tearDown(self):
+        self.fake.close()
+
+    def test_new_rekeyed_removed(self):
+        from euryclee.backend import catalog
+        sample = self.sample
+        new = cl.refresh_devices(self.api, self.old)
+        by = {d["id"]: d for d in new}
+        self.assertNotIn(sample.dev_id_of("c-siren"), by, "retiré du compte : retiré de la liste")
+        plug = by["newplug000000000000001"]
+        self.assertEqual((plug["key"], plug["parent"], plug["node_id"]), ("cle-bureau-00001", sample.GW, "c-new"),
+                         "nouvel appareil : clé, passerelle (la seule du compte), cid")
+        self.assertEqual(plug["mapping"]["19"]["code"], "cur_power")
+        self.assertEqual(plug["mapping"]["19"]["values"]["unit"], "W")
+        self.assertEqual(by[sample.dev_id_of("c-light-2")]["key"], "nouvelleclef0001", "réappairé : nouvelle clé")
+        self.assertEqual(by[sample.dev_id_of("c-light-2")]["mapping"], sample.LIGHT,
+                         "mapping introuvable au cloud (2009) : l'ancien est gardé")
+        self.assertEqual(by[sample.GW]["ip"], "192.168.0.38", "ce que le cloud ne redit pas est gardé")
+        self.assertEqual(by[sample.dev_id_of("c-sw-1")]["parent"], sample.GW)
+        self.assertTrue(by[sample.GW]["icon"].startswith("https://images."))
+        self.assertEqual(sorted(set(self.fake.spec_calls)), sorted({"newplug000000000000001",
+                                                                    sample.dev_id_of("c-light-2")}),
+                         "mapping demandé seulement pour le nouveau et le réappairé")
+        self.assertEqual(len(new), len(self.old))                        # +1 nouveau, -1 retiré
+        devs = catalog.parse_devices(json.loads(json.dumps(new)))      # Euryclée relit le fichier écrit
+        d = next(x for x in devs if x.id == "newplug000000000000001")
+        self.assertEqual((d.tab, d.parent, d.cid), ("plugs", sample.GW, "c-new"))
+
+    def test_empty_list_refused(self):
+        self.fake.devices = []
+        with self.assertRaises(cl.CloudError):
+            cl.refresh_devices(self.api, self.old)
+
+
 class CloudTest(unittest.TestCase):
     def setUp(self):
         self.fake = FakeCloud()

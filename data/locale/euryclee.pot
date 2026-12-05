@@ -59,7 +59,7 @@ msgstr ""
 msgid "« {0} » à {1} %"
 msgstr ""
 
-#: euryclee/control.py:229 euryclee/control.py:241 euryclee/ui/preferences.py:155
+#: euryclee/control.py:229 euryclee/control.py:241 euryclee/ui/preferences.py:166
 msgid "Aucun aspirateur"
 msgstr ""
 
@@ -439,7 +439,7 @@ msgstr ""
 msgid "Batterie"
 msgstr ""
 
-#: euryclee/ui/detail.py:171 euryclee/ui/groups.py:221 euryclee/ui/window.py:637
+#: euryclee/ui/detail.py:171 euryclee/ui/groups.py:221 euryclee/ui/window.py:713
 msgid "« {name} » n'est pas joignable"
 msgstr ""
 
@@ -499,7 +499,7 @@ msgstr ""
 msgid "Supprimer le groupe"
 msgstr ""
 
-#: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:236 euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
+#: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:248 euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
 msgid "Annuler"
 msgstr ""
 
@@ -545,7 +545,7 @@ msgid_plural "{n} appareils ne répondent pas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/groups.py:274 euryclee/ui/texts.py:130 euryclee/ui/window.py:583
+#: euryclee/ui/groups.py:274 euryclee/ui/texts.py:130 euryclee/ui/window.py:659
 msgid "Hors ligne"
 msgstr ""
 
@@ -565,11 +565,11 @@ msgstr ""
 msgid "Après avoir ajouté ou réappairé des appareils, refaire le devices.json puis l'importer ici"
 msgstr ""
 
-#: euryclee/ui/preferences.py:234
+#: euryclee/ui/preferences.py:246
 msgid "Oublier tous les appareils ?"
 msgstr ""
 
-#: euryclee/ui/preferences.py:235
+#: euryclee/ui/preferences.py:247
 msgid "Euryclée revient à la page d'accueil ; il faudra réimporter le devices.json."
 msgstr ""
 
@@ -633,47 +633,47 @@ msgstr ""
 msgid "Copie privée du devices.json de tinytuya (clés locales)"
 msgstr ""
 
-#: euryclee/ui/preferences.py:81 euryclee/ui/preferences.py:186
+#: euryclee/ui/preferences.py:81 euryclee/ui/preferences.py:198
 msgid "Importer…"
 msgstr ""
 
-#: euryclee/ui/preferences.py:129
+#: euryclee/ui/preferences.py:140
 msgid "Aspirateurs Xiaomi"
 msgstr ""
 
-#: euryclee/ui/preferences.py:130
+#: euryclee/ui/preferences.py:141
 msgid "En local, avec le token de l'aspirateur"
 msgstr ""
 
-#: euryclee/ui/preferences.py:131
+#: euryclee/ui/preferences.py:142
 msgid "Ajouter…"
 msgstr ""
 
-#: euryclee/ui/preferences.py:179
-msgid "API cloud (scènes)"
-msgstr ""
-
-#: euryclee/ui/preferences.py:180
-msgid "Seulement pour l'onglet Scènes, s'il est activé dans les Fonctionnalités"
-msgstr ""
-
-#: euryclee/ui/preferences.py:183
-msgid "Clés du projet iot.tuya.com"
+#: euryclee/ui/preferences.py:190
+msgid "API cloud"
 msgstr ""
 
 #: euryclee/ui/preferences.py:191
+msgid "Pour l'onglet Scènes (s'il est activé dans les Fonctionnalités) et la mise à jour de la liste des appareils ; rien d'autre ne passe par Internet"
+msgstr ""
+
+#: euryclee/ui/preferences.py:195
+msgid "Clés du projet iot.tuya.com"
+msgstr ""
+
+#: euryclee/ui/preferences.py:203
 msgid "Fin de l'essai gratuit (JJ/MM/AAAA)"
 msgstr ""
 
-#: euryclee/ui/preferences.py:194
+#: euryclee/ui/preferences.py:206
 msgid "Renouveler l'essai sur iot.tuya.com"
 msgstr ""
 
-#: euryclee/ui/preferences.py:240
+#: euryclee/ui/preferences.py:252
 msgid "Fonctionnalités"
 msgstr ""
 
-#: euryclee/ui/preferences.py:242
+#: euryclee/ui/preferences.py:254
 msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Euryclée"
 msgstr ""
 
@@ -681,65 +681,81 @@ msgstr ""
 msgid "Aucun fichier importé"
 msgstr ""
 
-#: euryclee/ui/preferences.py:88
-msgid "Oublier les appareils"
-msgstr ""
-
-#: euryclee/ui/preferences.py:89
-msgid "Efface la copie du fichier, les adresses et le dernier état connu"
-msgstr ""
-
 #: euryclee/ui/preferences.py:90
-msgid "Oublier…"
+msgid "Mettre à jour depuis le cloud"
 msgstr ""
 
-#: euryclee/ui/preferences.py:110
-msgid "Tuiles masquées"
-msgstr ""
-
-#: euryclee/ui/preferences.py:111
-msgid "Afficher les tuiles masquées"
-msgstr ""
-
-#: euryclee/ui/preferences.py:149
-msgid "Retirer"
-msgstr ""
-
-#: euryclee/ui/preferences.py:155
-msgid "Pris en charge : Xiaomi X20+"
-msgstr ""
-
-#: euryclee/ui/preferences.py:185
-msgid "Pas encore importées (tinytuya.json)"
-msgstr ""
-
-#: euryclee/ui/preferences.py:200
-msgid "Tuya prévient par courriel avant la fin ; notez la date ci-dessus"
-msgstr ""
-
-#: euryclee/ui/preferences.py:236
-msgid "Oublier"
-msgstr ""
-
-#: euryclee/ui/preferences.py:98
-msgid "Adresses des appareils Wi-Fi"
+#: euryclee/ui/preferences.py:94
+msgid "Mettre à jour"
 msgstr ""
 
 #: euryclee/ui/preferences.py:99
+msgid "Oublier les appareils"
+msgstr ""
+
+#: euryclee/ui/preferences.py:100
+msgid "Efface la copie du fichier, les adresses et le dernier état connu"
+msgstr ""
+
+#: euryclee/ui/preferences.py:101
+msgid "Oublier…"
+msgstr ""
+
+#: euryclee/ui/preferences.py:121
+msgid "Tuiles masquées"
+msgstr ""
+
+#: euryclee/ui/preferences.py:122
+msgid "Afficher les tuiles masquées"
+msgstr ""
+
+#: euryclee/ui/preferences.py:160
+msgid "Retirer"
+msgstr ""
+
+#: euryclee/ui/preferences.py:166
+msgid "Pris en charge : Xiaomi X20+"
+msgstr ""
+
+#: euryclee/ui/preferences.py:197
+msgid "Pas encore importées (tinytuya.json)"
+msgstr ""
+
+#: euryclee/ui/preferences.py:212
+msgid "Tuya prévient par courriel avant la fin ; notez la date ci-dessus"
+msgstr ""
+
+#: euryclee/ui/preferences.py:248
+msgid "Oublier"
+msgstr ""
+
+#: euryclee/ui/preferences.py:91
+msgid "Nouveaux appareils, appareils réappairés ou retirés, sans relancer le wizard ; avec les clés de l'API cloud (plus bas)"
+msgstr ""
+
+#: euryclee/ui/preferences.py:93
+msgid "Il faut d'abord importer les clés de l'API cloud (plus bas)"
+msgstr ""
+
+#: euryclee/ui/preferences.py:109
+msgid "Adresses des appareils Wi-Fi"
+msgstr ""
+
+#: euryclee/ui/preferences.py:110
 msgid "Trouvées toutes seules sur le réseau ; à taper seulement si votre box bloque les annonces"
 msgstr ""
 
-#: euryclee/ui/preferences.py:120
+#: euryclee/ui/preferences.py:131
 msgid "Réafficher"
 msgstr ""
 
-#: euryclee/ui/preferences.py:79 euryclee/ui/window.py:556 euryclee/ui/window.py:597 euryclee/ui/window.py:189
+#: euryclee/ui/preferences.py:79 euryclee/ui/window.py:632 euryclee/ui/window.py:673 euryclee/ui/window.py:189
 msgid "{n} appareil"
 msgid_plural "{n} appareils"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/preferences.py:184
+#: euryclee/ui/preferences.py:196
 msgid "Importées · région {region}"
 msgstr ""
 
@@ -765,7 +781,7 @@ msgstr ""
 msgid "Relire les scènes"
 msgstr ""
 
-#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:454 euryclee/ui/window.py:457
+#: euryclee/ui/scenes.py:117 euryclee/ui/window.py:530 euryclee/ui/window.py:533
 msgid "Scènes"
 msgstr ""
 
@@ -925,7 +941,7 @@ msgstr ""
 msgid "Appui long"
 msgstr ""
 
-#: euryclee/ui/texts.py:36 euryclee/ui/window.py:731
+#: euryclee/ui/texts.py:36 euryclee/ui/window.py:807
 msgid "SOS"
 msgstr ""
 
@@ -1007,7 +1023,7 @@ msgstr[1] ""
 msgid "Aucun appui depuis l'ouverture"
 msgstr ""
 
-#: euryclee/ui/texts.py:262 euryclee/ui/window.py:731
+#: euryclee/ui/texts.py:262 euryclee/ui/window.py:807
 msgid "Fumée détectée"
 msgstr ""
 
@@ -1059,7 +1075,7 @@ msgstr ""
 msgid "Connectée"
 msgstr ""
 
-#: euryclee/ui/texts.py:215 euryclee/ui/window.py:578
+#: euryclee/ui/texts.py:215 euryclee/ui/window.py:654
 msgid "Connexion…"
 msgstr ""
 
@@ -1675,15 +1691,27 @@ msgstr ""
 msgid "À propos d'Euryclée"
 msgstr ""
 
-#: euryclee/ui/window.py:340 euryclee/ui/window.py:465
+#: euryclee/ui/window.py:340 euryclee/ui/window.py:541
 msgid "Fichiers JSON"
 msgstr ""
 
-#: euryclee/ui/window.py:488
+#: euryclee/ui/window.py:387
+msgid "Mise à jour de la liste des appareils…"
+msgstr ""
+
+#: euryclee/ui/window.py:424
+msgid "Liste des appareils déjà à jour"
+msgstr ""
+
+#: euryclee/ui/window.py:429
+msgid "Liste des appareils mise à jour"
+msgstr ""
+
+#: euryclee/ui/window.py:564
 msgid "Clés de l'API cloud importées"
 msgstr ""
 
-#: euryclee/ui/window.py:550 euryclee/ui/window.py:187
+#: euryclee/ui/window.py:626 euryclee/ui/window.py:187
 msgid "Alerte !"
 msgstr ""
 
@@ -1771,31 +1799,35 @@ msgstr ""
 msgid "Fichier devices.json de tinytuya"
 msgstr ""
 
-#: euryclee/ui/window.py:441
+#: euryclee/ui/window.py:403
+msgid "Mise à jour impossible"
+msgstr ""
+
+#: euryclee/ui/window.py:517
 msgid "Aspirateur"
 msgstr ""
 
-#: euryclee/ui/window.py:463
+#: euryclee/ui/window.py:539
 msgid "Fichier tinytuya.json (clés de l'API cloud)"
 msgstr ""
 
-#: euryclee/ui/window.py:555
+#: euryclee/ui/window.py:631
 msgid "Toutes les lumières sont éteintes"
 msgstr ""
 
-#: euryclee/ui/window.py:574
+#: euryclee/ui/window.py:650
 msgid "Aucune connexion"
 msgstr ""
 
-#: euryclee/ui/window.py:586
+#: euryclee/ui/window.py:662
 msgid "Connexions locales"
 msgstr ""
 
-#: euryclee/ui/window.py:626
+#: euryclee/ui/window.py:702
 msgid "Aucun appareil joignable"
 msgstr ""
 
-#: euryclee/ui/window.py:634
+#: euryclee/ui/window.py:710
 msgid "Appareils relus"
 msgstr ""
 
@@ -1833,23 +1865,23 @@ msgid_plural "{n} appareils importés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:484
+#: euryclee/ui/window.py:560
 msgid "Ce fichier n'est pas un tinytuya.json"
 msgstr ""
 
-#: euryclee/ui/window.py:485
+#: euryclee/ui/window.py:561
 msgid "Il doit contenir apiKey, apiSecret et apiRegion, comme celui écrit par « python3 -m tinytuya wizard »."
 msgstr ""
 
-#: euryclee/ui/window.py:576
+#: euryclee/ui/window.py:652
 msgid "Connecté"
 msgstr ""
 
-#: euryclee/ui/window.py:691
+#: euryclee/ui/window.py:767
 msgid "Groupe « {0} » supprimé"
 msgstr ""
 
-#: euryclee/ui/window.py:731
+#: euryclee/ui/window.py:807
 msgid "La sirène sonne"
 msgstr ""
 
@@ -1857,13 +1889,31 @@ msgstr ""
 msgid "Il doit contenir la liste des appareils avec leur clé locale."
 msgstr ""
 
-#: euryclee/ui/window.py:554
+#: euryclee/ui/window.py:416
+msgid "{n} nouvel appareil : {names}"
+msgid_plural "{n} nouveaux appareils : {names}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/window.py:419
+msgid "{n} retiré : {names}"
+msgid_plural "{n} retirés : {names}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/window.py:422
+msgid "{n} clé mise à jour"
+msgid_plural "{n} clés mises à jour"
+msgstr[0] ""
+msgstr[1] ""
+
+#: euryclee/ui/window.py:630
 msgid "{n} lumière allumée"
 msgid_plural "{n} lumières allumées"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:737
+#: euryclee/ui/window.py:813
 msgid "Ouverture"
 msgstr ""
 
@@ -1871,19 +1921,23 @@ msgstr ""
 msgid "Tout est fermé"
 msgstr ""
 
-#: euryclee/ui/window.py:602
+#: euryclee/ui/window.py:404
+msgid "Le projet iot.tuya.com n'autorise pas cette demande (service « IoT Core »)"
+msgstr ""
+
+#: euryclee/ui/window.py:678
 msgid "Allumé ? Euryclée l'attend sur le réseau ; adresse réglable dans les Préférences"
 msgstr ""
 
-#: euryclee/ui/window.py:684
+#: euryclee/ui/window.py:760
 msgid "Groupe « {0} » modifié"
 msgstr ""
 
-#: euryclee/ui/window.py:684
+#: euryclee/ui/window.py:760
 msgid "Groupe « {0} » créé"
 msgstr ""
 
-#: euryclee/ui/window.py:741
+#: euryclee/ui/window.py:817
 msgid "Batterie faible"
 msgstr ""
 
@@ -1893,11 +1947,11 @@ msgid_plural "{n} ouvertures"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:606
+#: euryclee/ui/window.py:682
 msgid "Clé locale changée (appareil réappairé ?) : refaire le devices.json"
 msgstr ""
 
-#: euryclee/ui/window.py:737
+#: euryclee/ui/window.py:813
 msgid "{name} vient d'être ouverte"
 msgstr ""
 
@@ -1907,10 +1961,10 @@ msgid_plural "{n} capteurs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: euryclee/ui/window.py:580
+#: euryclee/ui/window.py:656
 msgid "{ok} connexions sur {n}"
 msgstr ""
 
-#: euryclee/ui/window.py:742
+#: euryclee/ui/window.py:818
 msgid "{name} : {pct} %"
 msgstr ""

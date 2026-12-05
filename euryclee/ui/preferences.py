@@ -85,6 +85,17 @@ class PreferencesWindow(Adw.PreferencesWindow):
         row.add_suffix(imp)
         fileg.add(row)
         if home:
+            from ..backend import store as st
+            creds = st.cloud_credentials() is not None
+            up = Adw.ActionRow(title=tr("Mettre à jour depuis le cloud"),
+                               subtitle=tr("Nouveaux appareils, appareils réappairés ou retirés, sans relancer le "
+                                           "wizard ; avec les clés de l'API cloud (plus bas)") if creds
+                               else tr("Il faut d'abord importer les clés de l'API cloud (plus bas)"))
+            ub = Gtk.Button(label=tr("Mettre à jour"), valign=Gtk.Align.CENTER, sensitive=creds)
+            ub.connect("clicked", lambda *_: (self.close(), self.main.refresh_from_cloud()))
+            up.add_suffix(ub)
+            self.cloud_refresh_button = ub
+            fileg.add(up)
             forget = Adw.ActionRow(title=tr("Oublier les appareils"),
                                    subtitle=tr("Efface la copie du fichier, les adresses et le dernier état connu"))
             fb = Gtk.Button(label=tr("Oublier…"), valign=Gtk.Align.CENTER, css_classes=["destructive-action"])
@@ -176,9 +187,10 @@ class PreferencesWindow(Adw.PreferencesWindow):
         ici, rappelée en tête de l'onglet."""
         from ..backend import store as st
         from .scenes import open_iot, trial_text
-        g = Adw.PreferencesGroup(title=tr("API cloud (scènes)"),
-                                 description=tr("Seulement pour l'onglet Scènes, s'il est activé dans les "
-                                                "Fonctionnalités"))
+        g = Adw.PreferencesGroup(title=tr("API cloud"),
+                                 description=tr("Pour l'onglet Scènes (s'il est activé dans les Fonctionnalités) et "
+                                                "la mise à jour de la liste des appareils ; rien d'autre ne passe "
+                                                "par Internet"))
         creds = st.cloud_credentials()
         keys = Adw.ActionRow(title=tr("Clés du projet iot.tuya.com"),
                              subtitle=(tr("Importées · région {region}").format(region=creds.region) if creds

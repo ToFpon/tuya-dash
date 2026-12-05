@@ -363,6 +363,82 @@ class MainWindow(Adw.ApplicationWindow):
         n = len([d for d in devices if not d.is_gateway])
         toast(self, ntr("{n} appareil importé", "{n} appareils importés", n).format(n=n))
 
+    # ------------------------------------------------ mise à jour par le cloud (demande de Tof)
+    def refresh_from_cloud(self, done=None):
+        """Liste des appareils redemandée au cloud de Tuya avec les clés de l'API (celles des Scènes), comme le
+        wizard de tinytuya : nouveaux appareils, clés changées, appareils retirés. Dans un fil ; « Annuler » remet
+        l'ancien fichier. `done(message)` : fin (tests, Préférences)."""
+        import json
+        import threading
+        from ..backend import cloud as cl
+        creds = store.cloud_credentials()
+        path = store.devices_path()
+        try:
+            with open(path, "rb") as fh:
+                old_raw = fh.read()
+            old = json.loads(old_raw.decode("utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            old_raw, old = None, []
+        if creds is None or not isinstance(old, list):
+            return
+        ids = [d.id for d in self.home.devices if d.is_gateway] + [d.id for d in self.home.devices
+                                                                   if not d.is_gateway] if self.home else []
+        base = os.environ.get("EURYCLEE_CLOUD")
+        toast(self, tr("Mise à jour de la liste des appareils…"))
+
+        def work():
+            try:
+                new, err = cl.refresh_devices(cl.TuyaCloud(creds, base=base, devices=tuple(ids)), old), None
+            except cl.CloudError as e:
+                new, err = None, e
+            except Exception as e:                       # noqa: BLE001 — jamais un fil muet
+                new, err = None, cl.CloudError("error", repr(e))
+            GLib.idle_add(lambda: (self._refreshed(old, old_raw, new, err, done), False)[1])
+        threading.Thread(target=work, daemon=True).start()
+
+    def _refreshed(self, old: list, old_raw, new, err, done):
+        import json
+        if err is not None:
+            msg = err.msg or str(err.code)
+            alert(self, tr("Mise à jour impossible"),
+                  (tr("Le projet iot.tuya.com n'autorise pas cette demande (service « IoT Core »)") + "\n\n"
+                   if err.denied or err.expired else "") + shown(msg))
+            if done:
+                done(None)
+            return
+        old_by = {d.get("id"): d for d in old if isinstance(d, dict)}
+        new_by = {d["id"]: d for d in new}
+        added = [d["name"] for i, d in new_by.items() if i not in old_by]
+        removed = [str(d.get("name") or i) for i, d in old_by.items() if i not in new_by]
+        rekeyed = [d["name"] for i, d in new_by.items() if i in old_by and old_by[i].get("key") != d.get("key")]
+        parts = []
+        if added:
+            parts.append(ntr("{n} nouvel appareil : {names}", "{n} nouveaux appareils : {names}",
+                             len(added)).format(n=len(added), names=", ".join(added)))
+        if removed:
+            parts.append(ntr("{n} retiré : {names}", "{n} retirés : {names}",
+                             len(removed)).format(n=len(removed), names=", ".join(removed)))
+        if rekeyed:
+            parts.append(ntr("{n} clé mise à jour", "{n} clés mises à jour", len(rekeyed)).format(n=len(rekeyed)))
+        if not parts and new == old:
+            message = tr("Liste des appareils déjà à jour")
+            toast(self, message)
+            if done:
+                done(message)
+            return
+        message = " · ".join(parts) or tr("Liste des appareils mise à jour")
+        store.write_private(store.devices_path(), json.dumps(new, indent=4, ensure_ascii=False).encode("utf-8"))
+        self.load()
+
+        def undo():
+            if old_raw is not None:
+                store.write_private(store.devices_path(), old_raw)
+                self.load()
+        self.refresh_undo = undo                         # tests
+        toast(self, message, tr("Annuler"), undo, timeout=8)
+        if done:
+            done(message)
+
     # ------------------------------------------------ chargement
     def load(self):
         if self.home is not None:

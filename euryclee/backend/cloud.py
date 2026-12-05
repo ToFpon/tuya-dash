@@ -14,6 +14,11 @@ Points d'entrée (doc Tuya « Scene Automation », groupe « Smart Home Scene Li
   POST /v1.0/homes/{home}/scenes/{id}/trigger            lancer
   GET  /v1.1/homes/{home}/automations (repli /v1.0/…)    automatisations
   PUT  /v1.0/homes/{home}/automations/{id}/actions/enable | disable
+
+Liste des appareils (bouton « Mettre à jour depuis le cloud », demande de Tof : plus besoin de relancer le wizard),
+comme `python3 -m tinytuya wizard` (Cloud.getdevices / getmapping de tinytuya 1.21) :
+  GET  /v1.3/iot-03/devices?page_size=75&source_id={uid}&source_type=tuyaUser   appareils + clés locales, par pages
+  GET  /v1.1/devices/{id}/specifications                                        points de données d'un modèle
 """
 
 from __future__ import annotations
@@ -24,6 +29,7 @@ import json
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Optional
@@ -224,9 +230,8 @@ class TuyaCloud:
         return data.get("result")
 
     # ------------------------------------------------ maison, scènes, automatisations
-    def home_id(self) -> str:
-        if self.home:
-            return self.home
+    def ensure_uid(self) -> str:
+        """uid du compte Smart Life, d'après apiDeviceID ou un appareil du devices.json."""
         if self.uid is None:
             candidates = ([self.creds.device_id] if self.creds.device_id else []) + \
                 [d for d in self.devices if d != self.creds.device_id]
@@ -244,6 +249,12 @@ class TuyaCloud:
                     break
             if not self.uid:
                 raise last or CloudError("uid", "no device to find the account (apiDeviceID)")
+        return self.uid
+
+    def home_id(self) -> str:
+        if self.home:
+            return self.home
+        self.ensure_uid()
         homes = self.call("GET", f"/v1.0/users/{self.uid}/homes") or []
         if not isinstance(homes, list) or not homes:
             raise CloudError("home", "no home")
@@ -310,3 +321,104 @@ class TuyaCloud:
     def set_automation(self, automation_id: str, enabled: bool, home: str = ""):
         action = "enable" if enabled else "disable"
         self.call("PUT", f"/v1.0/homes/{home or self.home_id()}/automations/{automation_id}/actions/{action}", {})
+
+
+# ------------------------------------------------------------------ liste des appareils (devices.json)
+
+# champs gardés tels quels, comme le wizard de tinytuya (DEVICEFILE_SAVE_VALUES, sans last_ip ni mapping)
+DEVICE_FIELDS = ("category", "product_name", "product_id", "biz_type", "model", "sub", "icon", "version", "uuid",
+                 "node_id", "sn")
+GATEWAY_CATEGORIES = ("wfcon", "wg2", "zigbee", "gateway")
+
+
+def _query(params: dict) -> str:
+    """Paramètres triés : la signature de Tuya porte sur l'adresse avec ses paramètres dans cet ordre."""
+    return "&".join(f"{k}={params[k]}" for k in sorted(params))
+
+
+def build_mapping(spec) -> dict:
+    """Réponse de /v1.1/devices/{id}/specifications → « mapping » du devices.json (status puis functions, le
+    premier vu gagne ; valeurs JSON décodées, unités ℃ → °C), comme Cloud._build_mapping de tinytuya."""
+    out: dict = {}
+    if not isinstance(spec, dict):
+        return out
+    for part in ("status", "functions"):
+        for m in spec.get(part) or []:
+            if not isinstance(m, dict) or not isinstance(m.get("code"), str):
+                continue
+            dp = str(m["dp_id"]) if "dp_id" in m else m["code"]
+            if dp in out:
+                continue
+            kind = str(m.get("type", ""))
+            values = m.get("values")
+            if kind.lower() != "string" and isinstance(values, str):
+                try:
+                    values = json.loads(values)
+                except ValueError:
+                    pass
+            if isinstance(values, dict) and isinstance(values.get("unit"), str):
+                values["unit"] = values["unit"].replace("℉", "°F").replace("℃", "°C")
+            item = {"code": m["code"], "type": kind, "values": values}
+            if kind.lower() == "json":
+                item["raw_values"] = m.get("values")
+            out[dp] = item
+    return out
+
+
+def refresh_devices(api: TuyaCloud, old: list) -> list[dict]:
+    """Nouvelle liste au format du devices.json, d'après le cloud. Ce que l'ancien fichier savait et que le cloud ne
+    redonne pas (adresse IP, mapping d'un modèle déjà connu) est gardé ; le mapping n'est redemandé que pour un
+    appareil nouveau, réappairé (clé changée) ou sans mapping. Lève CloudError (liste vide comprise : rien n'est
+    remplacé par du vide)."""
+    uid = api.ensure_uid()
+    params = {"page_size": "75", "source_type": "tuyaUser", "source_id": uid}
+    raw: list = []
+    for _ in range(100):                                   # 7 500 appareils : largement de quoi faire
+        result = api.call("GET", "/v1.3/iot-03/devices?" + _query(params)) or {}
+        items = result.get("list") if isinstance(result, dict) else None
+        if isinstance(items, list):
+            raw += [d for d in items if isinstance(d, dict) and d.get("id")]
+        if not (isinstance(result, dict) and result.get("has_more") and result.get("last_row_key")):
+            break
+        params["last_row_key"] = str(result["last_row_key"])
+    if not raw:
+        raise CloudError("devices", "empty device list")
+    old_by = {d["id"]: d for d in old if isinstance(d, dict) and isinstance(d.get("id"), str)}
+    host = urllib.parse.urlparse(api.base).hostname or ""
+    icon_host = "https://images." + host.split(".", 1)[1] + "/" if "." in host else ""
+    mappings: dict = {}
+    out = []
+    for dev in raw:
+        did = str(dev["id"])
+        prev = old_by.get(did, {})
+        item = dict(prev)
+        item["name"] = str(dev.get("name") or prev.get("name") or did).strip()
+        item["id"] = did
+        item["key"] = str(dev.get("local_key") or prev.get("key") or "")
+        for k in DEVICE_FIELDS:
+            if k in dev and dev[k] not in (None, ""):
+                item[k] = icon_host + dev[k] if k == "icon" and icon_host and not str(dev[k]).startswith("http") \
+                    else dev[k]
+        gw = dev.get("gateway_id")
+        if isinstance(gw, str) and gw and gw != did:
+            item["parent"] = gw
+        need = not prev or not isinstance(prev.get("mapping"), dict) or prev.get("key") != item["key"]
+        if need:
+            pid = str(dev.get("product_id") or did)
+            if pid not in mappings:
+                try:
+                    mappings[pid] = build_mapping(api.call("GET", f"/v1.1/devices/{did}/specifications"))
+                except CloudError as e:
+                    if e.code in ("network",) or e.expired:
+                        raise
+                    mappings[pid] = None                   # sans mapping : l'ancien reste, sinon rien
+            if mappings[pid] is not None:
+                item["mapping"] = mappings[pid]
+            item.setdefault("mapping", {})
+        out.append(item)
+    # enfant Zigbee sans passerelle connue (le cloud ne l'a pas dit) : la seule passerelle du compte
+    gateways = [d["id"] for d in out if not d.get("sub") and d.get("category") in GATEWAY_CATEGORIES]
+    for d in out:
+        if d.get("sub") and not d.get("parent") and len(gateways) == 1:
+            d["parent"] = gateways[0]
+    return out

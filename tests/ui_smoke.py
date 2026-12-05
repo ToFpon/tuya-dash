@@ -609,6 +609,39 @@ def scenes_cloud(win):
 
 
 @step
+def mise_a_jour_cloud(win):
+    """Liste des appareils redemandée au cloud (demande de Tof : sans relancer le wizard) — nouvel appareil, clé
+    changée, appareil retiré ; réglages d'Euryclée gardés (par identifiant) ; « Annuler » remet l'ancien fichier."""
+    from euryclee.ui.preferences import PreferencesWindow
+    p = PreferencesWindow(win)
+    check(p.cloud_refresh_button.get_sensitive(), "Préférences → Appareils : « Mettre à jour depuis le cloud »")
+    p.close()
+    siren = sample.dev_id_of("c-siren")
+    settings["names"] = dict(settings["names"], **{sample.dev_id_of("c-light-1"): "Lustre du salon"})
+    got = []
+    win.refresh_from_cloud(done=got.append)
+    yield Wait(10, until=lambda: got)
+    msg = got[0] if got else None
+    check(msg is not None and "Prise bureau" in msg and "1" in msg, f"résumé : {msg}")
+    check("newplug000000000000001" in win.home.by_id and siren not in win.home.by_id,
+          "nouvel appareil ajouté, appareil retiré du compte enlevé")
+    check(texts.name_of(win.home.by_id[sample.dev_id_of("c-light-1")]) == "Lustre du salon",
+          "les réglages d'Euryclée (nom choisi) sont gardés")
+    check("newplug000000000000001" in win.pages["plugs"].tiles, "sa tuile dans l'onglet Prises")
+    got.clear()
+    win.refresh_from_cloud(done=got.append)
+    yield Wait(10, until=lambda: got)
+    check(got == [uiw.tr("Liste des appareils déjà à jour")], f"deuxième fois : rien de nouveau ({got})")
+    win.refresh_undo()
+    yield Wait(1, until=lambda: siren in win.home.by_id)
+    check(siren in win.home.by_id and "newplug000000000000001" not in win.home.by_id, "« Annuler » : l'ancienne liste")
+    names = dict(settings["names"])
+    names.pop(sample.dev_id_of("c-light-1"), None)
+    settings["names"] = names
+    yield Wait(3, until=lambda: win.home.is_online(sample.dev_id_of("c-light-1")) is True)
+
+
+@step
 def preferences_et_fenetres(win):
     from euryclee.ui.preferences import PreferencesWindow
     p = PreferencesWindow(win)

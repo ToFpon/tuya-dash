@@ -17,7 +17,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   récente (pas d'Adw.Dialog, Adw.AlertDialog, Adw.ButtonRow, Adw.Spinner…). Paquets apt seulement.
 - TOUT EN LOCAL (exigence de Tof) : jamais le cloud de Tuya, SAUF l'onglet « Scènes » (fonctionnalité
   `cloud_scenes`, coupée par défaut, exception voulue par Tof : lister / lancer les scènes, lister / activer / couper
-  les automatisations — PAS d'éditeur, Smart Life le fait). tinytuya est EMBARQUÉ (`euryclee/vendor/tinytuya`,
+  les automatisations — PAS d'éditeur, Smart Life le fait) et le bouton « Mettre à jour depuis le cloud » (liste
+  des appareils, à la demande seulement, demande de Tof). tinytuya est EMBARQUÉ (`euryclee/vendor/tinytuya`,
   1.21.2, MIT, pas de paquet dans Ubuntu 24.04 ; retirés : Contrib, scanner, wizard, cli — colorama / requests) ;
   seule dépendance : python3-cryptography. Ne pas le modifier (mise à jour = remplacer le dossier).
 - SECRETS : un devices.json contient les clés locales. Jamais dans le dépôt ni dans un test (sample.py = fausses
@@ -99,6 +100,20 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   dans Service API) ; ses scènes étaient dans sa DEUXIÈME maison. Tests : `tests/fake_cloud.py` (vérifie la signature),
   `test_cloud`, étape `scenes_cloud` d'ui_smoke ; `EURYCLEE_CLOUD` = adresse du faux serveur (démo, captures
   `--scenes --tab=scenes [--trial=…]`).
+- Mise à jour de la liste des appareils PAR LE CLOUD (demande de Tof : relancer le wizard puis réimporter était
+  contraignant) : Préférences → Appareils → « Mettre à jour depuis le cloud » (grisé sans les clés de l'API cloud),
+  `cloud.refresh_devices` = ce que fait `tinytuya wizard` (Cloud.getdevices / getmapping de tinytuya 1.21) avec NOTRE
+  client signé : uid (`ensure_uid`, comme les scènes), GET /v1.3/iot-03/devices?page_size=75&source_id=uid&
+  source_type=tuyaUser par pages (last_row_key ; paramètres TRIÉS, la signature porte dessus), puis
+  /v1.1/devices/{id}/specifications → mapping (`build_mapping` = _build_mapping : status puis functions, JSON décodé,
+  ℃ → °C) seulement pour un appareil NOUVEAU ou RÉAPPAIRÉ (clé changée), une fois par product_id ; refus (2009) →
+  ancien mapping gardé. Entrée = ancienne entrée + champs du cloud (clé, nom, catégorie, node_id, sub…), gateway_id →
+  `parent` (sinon la seule passerelle du compte) ; ip et autres champs non redits gardés. Liste vide → erreur, rien
+  remplacé. `MainWindow.refresh_from_cloud` (fil) : résumé « 1 nouvel appareil : X · 1 retiré : Y · 1 clé mise à
+  jour », fichier privé réécrit, `load()`, toast « Annuler » (ancien fichier remis, `refresh_undo`) ; rien de
+  changé → « déjà à jour ». Les réglages d'Euryclée (noms, groupes, touches…) sont par identifiant : gardés. Testé :
+  `RefreshDevicesTest` (faux serveur en deux pages, réappairé, retiré, nouveau), `mise_a_jour_cloud` d'ui_smoke.
+  Pas essayé sur le vrai cloud ici : à valider chez Tof (même service « IoT Core » que le wizard).
 - Réglages enregistrés dans l'appareil (demande de Tof) : groupe « Réglages de l'appareil » des détails
   (`DetailWindow._device_settings`), seulement les DP que le devices.json déclare — voyant `light_mode` (none / relay /
   pos = toujours éteint / suit la lumière / repère dans le noir ; explication en description du groupe : en
