@@ -67,6 +67,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.3" date="2026-12-05">
+      <description>
+        <ul>
+          <li>Mentor knows which buttons are behind an impulse relay, to say so in its answers</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.2" date="2026-12-05">
       <description>
         <ul>

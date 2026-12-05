@@ -1,3 +1,10 @@
+euryclee (0.8.3~noble1) noble; urgency=medium
+
+  * Mentor sait quelles touches sont derrière un télérupteur, pour le dire
+    dans ses réponses.
+
+ -- Tof <nourpon@gmail.com>  Sat, 05 Dec 2026 12:04:10 +0000
+
 euryclee (0.8.2~noble1) noble; urgency=medium
 
   * Quand Mentor commande une touche d'un interrupteur double, la réponse
