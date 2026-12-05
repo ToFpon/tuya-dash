@@ -1,3 +1,10 @@
+euryclee (0.8.1~noble1) noble; urgency=medium
+
+  * Mentor peut poser des questions sur les capteurs : température,
+    humidité, portes et fenêtres ouvertes ou fermées.
+
+ -- Tof <nourpon@gmail.com>  Sat, 05 Dec 2026 10:26:14 +0000
+
 euryclee (0.8.0~noble1) noble; urgency=medium
 
   * Mettre à jour la liste des appareils depuis le cloud (Préférences,
