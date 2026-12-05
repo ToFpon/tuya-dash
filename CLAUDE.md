@@ -113,7 +113,7 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   jour », fichier privé réécrit, `load()`, toast « Annuler » (ancien fichier remis, `refresh_undo`) ; rien de
   changé → « déjà à jour ». Les réglages d'Euryclée (noms, groupes, touches…) sont par identifiant : gardés. Testé :
   `RefreshDevicesTest` (faux serveur en deux pages, réappairé, retiré, nouveau), `mise_a_jour_cloud` d'ui_smoke.
-  Pas essayé sur le vrai cloud ici : à valider chez Tof (même service « IoT Core » que le wizard).
+  VALIDÉ chez Tof sur le vrai cloud (un appareil fraîchement installé est arrivé).
 - Réglages enregistrés dans l'appareil (demande de Tof) : groupe « Réglages de l'appareil » des détails
   (`DetailWindow._device_settings`), seulement les DP que le devices.json déclare — voyant `light_mode` (none / relay /
   pos = toujours éteint / suit la lumière / repère dans le noir ; explication en description du groupe : en
