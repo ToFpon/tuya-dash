@@ -297,6 +297,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
    un télérupteur.
    FAIT et publié en 0.8.0 (validé par Tof : « super bien ») : mise à jour de la liste des appareils depuis le cloud.
    FAIT et publié en 0.8.1 (validé par Tof, avec Mentor 0.5.0) : valeurs des capteurs dans Describe (questions).
+   FAIT et publié en 0.8.2 (validé par Tof) : réponse à Mentor avec le nom de la touche commandée.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

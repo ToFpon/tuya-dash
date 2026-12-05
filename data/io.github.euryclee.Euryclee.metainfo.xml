@@ -67,6 +67,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.2" date="2026-12-05">
+      <description>
+        <ul>
+          <li>When Mentor switches one button of a multi-gang switch, the answer gives that button's name</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-12-05">
       <description>
         <ul>
