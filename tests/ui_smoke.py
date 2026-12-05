@@ -162,9 +162,11 @@ def commandes_mentor(win):
     yield Wait(4, until=lambda: any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received))
     check(ok and any(r[0] == "c-light-2" and r[1].get("3") == 505 for r in GW.received),
           f"luminosité à 50 % ({msg})")
-    ok, _msg = ctl.set_power(SW1, True, 1)
+    ok, msg = ctl.set_power(SW1, True, 1)
     yield Wait(4, until=lambda: received("c-sw-1", {"2": True}))
-    check(ok and received("c-sw-1", {"2": True}), "une touche d'un interrupteur double")
+    want = uiw.tr("« {0} » allumé").format(texts.outlet_name(win.home.by_id[SW1], 1))
+    check(ok and received("c-sw-1", {"2": True}) and msg == want,
+          f"une touche d'un interrupteur double, réponse avec le nom de la touche (vu chez Tof : {msg})")
     check(ctl.set_power("Grille-pain", True) == (False, uiw.tr("Appareil inconnu : « {0} »").format("Grille-pain")),
           "appareil inconnu : message clair")
     check(ctl.vacuum("", "start")[0] is False, "aspirateur absent : refusé")

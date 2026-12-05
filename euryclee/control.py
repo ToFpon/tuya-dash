@@ -199,9 +199,11 @@ class Control:
         if not self._home().set_power(d.id, on, dp):
             return False, tr("« {0} » ne répond pas").format(texts.name_of(d))
         targets = [x for x in outs if dp is None or x.id == dp]
+        # une touche d'un interrupteur double : son nom (vu chez Tof : « allume la cuisine » répondait « Inter E/C »)
+        label = texts.outlet_name(d, index) if index is not None and len(outs) > 1 else texts.name_of(d)
         if all(d.is_impulse(x.id) for x in targets):
-            return True, tr("« {0} » : télérupteur actionné").format(texts.name_of(d))
-        return True, (tr("« {0} » allumé") if on else tr("« {0} » éteint")).format(texts.name_of(d))
+            return True, tr("« {0} » : télérupteur actionné").format(label)
+        return True, (tr("« {0} » allumé") if on else tr("« {0} » éteint")).format(label)
 
     def set_brightness(self, key: str, percent: int) -> tuple:
         from .ui import texts
