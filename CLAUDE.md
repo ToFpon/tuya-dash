@@ -241,6 +241,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   TabPower, Vacuum (start / stop / dock / locate), VacuumRooms (noms de la carte), RunScene (réponse au retour du
   cloud), ShowWindow ; appareils / pièces / scènes par identifiant OU nom (`folded` : casse, accents, espaces).
   Raison d'être : beaucoup d'appareils Tuya en Wi-Fi n'acceptent qu'UNE connexion locale — Euryclée seule les tient.
+  Describe : `impulse` (toutes les touches derrière un télérupteur) et `impulse_outlets` (indices, interrupteur
+  multiple) → Mentor dit « J'ai actionné le télérupteur de la cuisine ».
   Réponse de SetOutlet / SetPower sur UNE touche : le nom de la touche (vu chez Tof : « allume la cuisine » →
   « « Inter E/C » allumé », le nom de l'interrupteur double) → `texts.outlet_name`.
   Testé : `commandes_mentor` (vrais appels D-Bus sous dbus-run-session), `arriere_plan`, fin d'`aspirateur` d'ui_smoke.

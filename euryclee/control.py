@@ -155,6 +155,9 @@ class Control:
                 entry["open"] = d.is_open(st)
             if outs and all(d.is_impulse(x.id) for x in outs):
                 entry["impulse"] = True                  # télérupteur : pas d'état connu
+            pulses = [i for i, x in enumerate(outs) if d.is_impulse(x.id)]
+            if len(outs) > 1 and pulses:
+                entry["impulse_outlets"] = pulses        # touches derrière un télérupteur (phrases de Mentor)
             devices.append(entry)
         for g in self._groups():
             on, total, level = home.group_state(g)

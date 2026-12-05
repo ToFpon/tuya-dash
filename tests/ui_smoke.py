@@ -312,6 +312,8 @@ def touche_inutilisee(win):
     imp["1"].set_active(True)
     yield Wait(0.4)
     check(settings["impulse_outlets"] == {bath.id: ["1"]}, "réglage retenu")
+    e = next(x for x in app.control.describe()["devices"] if x["id"] == bath.id)
+    check(e.get("impulse") is True, f"Describe : télérupteur signalé à Mentor ({e})")
     check(dw.pulse_rows["1"].get_visible() and not dw.switch_rows["1"].get_visible(), "détails : bouton « Basculer »")
     t = tile(win, "c-sw-2")
     check(t.pulse is not None and t.switch is None and t.state.get_label() == uiw.tr("Télérupteur"),
