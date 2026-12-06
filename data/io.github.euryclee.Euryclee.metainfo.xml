@@ -67,6 +67,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.8.4" date="2026-12-06">
+      <description>
+        <ul>
+          <li>Robot vacuum: dust emptying, mop washing and mop drying started from the dock can now be stopped (washing can be resumed)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.3" date="2026-12-05">
       <description>
         <ul>

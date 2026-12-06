@@ -1,3 +1,10 @@
+euryclee (0.8.4~noble1) noble; urgency=medium
+
+  * Aspirateur : vidage du bac, lavage et séchage de la serpillière lancés
+    depuis la station peuvent être arrêtés (le lavage peut reprendre).
+
+ -- Tof <nourpon@gmail.com>  Sun, 06 Dec 2026 20:30:42 +0000
+
 euryclee (0.8.3~noble1) noble; urgency=medium
 
   * Mentor sait quelles touches sont derrière un télérupteur, pour le dire
