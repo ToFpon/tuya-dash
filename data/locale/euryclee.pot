@@ -43,99 +43,99 @@ msgstr ""
 msgid "Éteindre toutes les lumières"
 msgstr ""
 
-#: euryclee/control.py:245
+#: euryclee/control.py:258
 msgid "Pas encore de carte : ouvrez l'onglet Aspirateur et actualisez la carte"
 msgstr ""
 
-#: euryclee/control.py:265
+#: euryclee/control.py:278
 msgid "L'onglet Scènes n'est pas activé"
 msgstr ""
 
-#: euryclee/control.py:271 euryclee/ui/scenes.py:146
+#: euryclee/control.py:284 euryclee/ui/scenes.py:146
 msgid "Clés de l'API cloud manquantes"
 msgstr ""
 
-#: euryclee/control.py:217 euryclee/control.py:208
+#: euryclee/control.py:230 euryclee/control.py:221
 msgid "« {0} » à {1} %"
 msgstr ""
 
-#: euryclee/control.py:229 euryclee/control.py:241 euryclee/ui/preferences.py:166
+#: euryclee/control.py:242 euryclee/control.py:254 euryclee/ui/preferences.py:166
 msgid "Aucun aspirateur"
 msgstr ""
 
-#: euryclee/control.py:259
+#: euryclee/control.py:272
 msgid "« {0} » : nettoyage de {1}"
 msgstr ""
 
-#: euryclee/control.py:182 euryclee/control.py:211
+#: euryclee/control.py:193 euryclee/control.py:224
 msgid "Appareil inconnu : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:185
+#: euryclee/control.py:196
 msgid "« {0} » ne s'allume pas"
 msgstr ""
 
-#: euryclee/control.py:192 euryclee/control.py:216 euryclee/control.py:178 euryclee/control.py:207
+#: euryclee/control.py:203 euryclee/control.py:229 euryclee/control.py:189 euryclee/control.py:220
 msgid "« {0} » ne répond pas"
 msgstr ""
 
-#: euryclee/control.py:195
+#: euryclee/control.py:208
 msgid "« {0} » : télérupteur actionné"
 msgstr ""
 
-#: euryclee/control.py:196 euryclee/control.py:179
+#: euryclee/control.py:209 euryclee/control.py:190
 msgid "« {0} » allumé"
 msgstr ""
 
-#: euryclee/control.py:196 euryclee/control.py:179
+#: euryclee/control.py:209 euryclee/control.py:190
 msgid "« {0} » éteint"
 msgstr ""
 
-#: euryclee/control.py:214 euryclee/control.py:204
+#: euryclee/control.py:227 euryclee/control.py:217
 msgid "« {0} » ne règle pas sa luminosité"
 msgstr ""
 
-#: euryclee/control.py:231
+#: euryclee/control.py:244
 msgid "Action inconnue : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:252
+#: euryclee/control.py:265
 msgid "Pièce inconnue : {0}"
 msgstr ""
 
-#: euryclee/control.py:268
+#: euryclee/control.py:281
 msgid "Scène inconnue : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:276
+#: euryclee/control.py:289
 msgid "« {0} » lancée"
 msgstr ""
 
-#: euryclee/control.py:276
+#: euryclee/control.py:289
 msgid "« {0} » : échec ({1})"
 msgstr ""
 
-#: euryclee/control.py:189
+#: euryclee/control.py:200
 msgid "« {0} » n'a pas de touche {1}"
 msgstr ""
 
-#: euryclee/control.py:229 euryclee/control.py:241
+#: euryclee/control.py:242 euryclee/control.py:254
 msgid "Aspirateur inconnu : « {0} »"
 msgstr ""
 
-#: euryclee/control.py:233
+#: euryclee/control.py:246
 msgid "« {0} » : nettoyage lancé"
 msgstr ""
 
-#: euryclee/control.py:233
+#: euryclee/control.py:246
 msgid "« {0} » : en pause"
 msgstr ""
 
-#: euryclee/control.py:234
+#: euryclee/control.py:247
 msgid "« {0} » : retour à la base"
 msgstr ""
 
-#: euryclee/control.py:234
+#: euryclee/control.py:247
 msgid "« {0} » : où es-tu ?"
 msgstr ""
 
@@ -303,7 +303,7 @@ msgstr ""
 msgid "Dans Euryclée"
 msgstr ""
 
-#: euryclee/ui/detail.py:539 euryclee/ui/groups.py:249 euryclee/ui/vacuum.py:303
+#: euryclee/ui/detail.py:539 euryclee/ui/groups.py:249 euryclee/ui/vacuum.py:315
 msgid "Nom"
 msgstr ""
 
@@ -323,7 +323,7 @@ msgstr ""
 msgid "Informations"
 msgstr ""
 
-#: euryclee/ui/detail.py:557 euryclee/ui/vacuum.py:306
+#: euryclee/ui/detail.py:557 euryclee/ui/vacuum.py:318
 msgid "Modèle"
 msgstr ""
 
@@ -447,7 +447,7 @@ msgstr ""
 msgid "Touche"
 msgstr ""
 
-#: euryclee/ui/detail.py:480 euryclee/ui/scenes.py:223 euryclee/ui/vacuum.py:109
+#: euryclee/ui/detail.py:480 euryclee/ui/scenes.py:223 euryclee/ui/vacuum.py:110 euryclee/ui/vacuum.py:173
 msgid "Lancer"
 msgstr ""
 
@@ -499,7 +499,7 @@ msgstr ""
 msgid "Supprimer le groupe"
 msgstr ""
 
-#: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:248 euryclee/ui/vacuum.py:282 euryclee/ui/vacuum_map.py:314
+#: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:248 euryclee/ui/vacuum.py:294 euryclee/ui/vacuum_map.py:314
 msgid "Annuler"
 msgstr ""
 
@@ -1079,7 +1079,7 @@ msgstr ""
 msgid "Connexion…"
 msgstr ""
 
-#: euryclee/ui/texts.py:215 euryclee/ui/vacuum.py:149
+#: euryclee/ui/texts.py:215 euryclee/ui/vacuum.py:153
 msgid "Injoignable"
 msgstr ""
 
@@ -1133,7 +1133,7 @@ msgstr[1] ""
 msgid "Allumée · {w} W"
 msgstr ""
 
-#: euryclee/ui/texts.py:197 euryclee/ui/vacuum.py:162
+#: euryclee/ui/texts.py:197 euryclee/ui/vacuum.py:166
 msgid "Batterie {pct} %"
 msgstr ""
 
@@ -1291,87 +1291,87 @@ msgstr ""
 msgid "Station"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:106
+#: euryclee/ui/vacuum.py:107
 msgid "Vider le bac à poussière"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:106
+#: euryclee/ui/vacuum.py:107
 msgid "Laver la serpillière"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:107
+#: euryclee/ui/vacuum.py:108
 msgid "Sécher la serpillière"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:116
+#: euryclee/ui/vacuum.py:120
 msgid "Entretien"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:116
+#: euryclee/ui/vacuum.py:120
 msgid "Durée de vie restante des pièces"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:118
+#: euryclee/ui/vacuum.py:122
 msgid "Brosse principale"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:118
+#: euryclee/ui/vacuum.py:122
 msgid "Brosse latérale"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:119
+#: euryclee/ui/vacuum.py:123
 msgid "Filtre"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:119
+#: euryclee/ui/vacuum.py:123
 msgid "Serpillière"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:131
+#: euryclee/ui/vacuum.py:135
 msgid "Nettoyages"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:132
+#: euryclee/ui/vacuum.py:136
 msgid "Dernier nettoyage"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:136
+#: euryclee/ui/vacuum.py:140
 msgid "Depuis la mise en service"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:278
+#: euryclee/ui/vacuum.py:290
 msgid "Ajouter un aspirateur Xiaomi"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:285
+#: euryclee/ui/vacuum.py:297
 msgid "Ajouter"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:292
+#: euryclee/ui/vacuum.py:304
 msgid "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à l'aspirateur une adresse IP fixe dans votre box."
 msgstr ""
 
-#: euryclee/ui/vacuum.py:295
+#: euryclee/ui/vacuum.py:307
 msgid "Coller la sortie de l'extracteur"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:296
+#: euryclee/ui/vacuum.py:308
 msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:298
+#: euryclee/ui/vacuum.py:310
 msgid "Coller"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:304
+#: euryclee/ui/vacuum.py:316
 msgid "Adresse IP"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:305
+#: euryclee/ui/vacuum.py:317
 msgid "Token (32 caractères)"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:330
+#: euryclee/ui/vacuum.py:342
 msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
 msgstr ""
 
@@ -1379,51 +1379,59 @@ msgstr ""
 msgid "État {code}"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:150
+#: euryclee/ui/vacuum.py:154
 msgid "Le token est refusé : récupérez-le de nouveau"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:244
+#: euryclee/ui/vacuum.py:256
 msgid "Nettoyage des pièces lancé"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:351
+#: euryclee/ui/vacuum.py:363
 msgid "Donnez-lui un nom"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:352
+#: euryclee/ui/vacuum.py:364
 msgid "Adresse IP invalide (par exemple 192.168.0.40)"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:353
+#: euryclee/ui/vacuum.py:365
 msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:354
+#: euryclee/ui/vacuum.py:366
 msgid "Modèle pas encore pris en charge : seul le Xiaomi X20+ (xiaomi.vacuum.c102gl) l'est"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:159
+#: euryclee/ui/vacuum.py:163
 msgid "Erreur n° {n}"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:241
+#: euryclee/ui/vacuum.py:253
 msgid "« {name} » n'a pas répondu à la commande"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:246
+#: euryclee/ui/vacuum.py:258
 msgid "Nettoyage des zones lancé"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:151
+#: euryclee/ui/vacuum.py:155
 msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:248
+#: euryclee/ui/vacuum.py:173
+msgid "Arrêter"
+msgstr ""
+
+#: euryclee/ui/vacuum.py:173
+msgid "Reprendre"
+msgstr ""
+
+#: euryclee/ui/vacuum.py:260
 msgid "Réglages des pièces enregistrés dans l'aspirateur"
 msgstr ""
 
-#: euryclee/ui/vacuum.py:183
+#: euryclee/ui/vacuum.py:195
 msgid "{n} nettoyage"
 msgid_plural "{n} nettoyages"
 msgstr[0] ""

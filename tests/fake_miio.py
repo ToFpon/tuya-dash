@@ -87,8 +87,16 @@ class FakeVacuum:
             key = (params["siid"], params["aiid"])
             if key == (2, 1):                    # start-sweep
                 self.props[(2, 1)] = 1
-            elif key == (2, 2):                  # stop-sweeping : en pause
-                self.props[(2, 1)] = 3
+            elif key == (2, 2):                  # stop-sweeping : en pause (lavage de la serpillière : 21)
+                self.props[(2, 1)] = 21 if self.props.get((2, 1)) in (9, 10) else 3
+            elif key == (2, 4):                  # start-dust-arrest
+                self.props[(2, 1)] = 22
+            elif key == (2, 6):                  # start-mop-wash
+                self.props[(2, 1)] = 9
+            elif key == (2, 8):                  # start-dry
+                self.props[(2, 1)] = 8
+            elif key == (2, 9):                  # stop-dry
+                self.props[(2, 1)] = 6
             elif key == (4, 1):                  # start-clean (pièces : statut 18 + JSON « selects »)
                 self.rooms = params["in"]
                 self.props[(2, 1)] = 1

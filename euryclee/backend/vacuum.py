@@ -36,9 +36,32 @@ X20 = {
     },
     "suction": [0, 1, 2, 3],          # Silencieux, Standard, Fort, Maximum
     "mop_mode": [1, 2, 3],            # Faible, Moyen, Élevé
-    "working": {1, 5, 7, 9, 10, 11, 12, 22, 23},
+    "working": {1, 5, 7, 9, 10, 11, 12, 21, 22, 23},
+    # Station : (action, état(s) où elle tourne, action qui l'arrête, état(s) en pause, action qui reprend).
+    # La spécification n'a un « arrêt » propre que pour le séchage (2.9) ; lavage et vidage s'arrêtent par
+    # stop-sweeping (2.2), qui met le lavage en pause (état 21 « WashingMopPause »).
+    "station": {
+        "empty_dust": ({22}, "stop", set(), None),
+        "wash_mop": ({9, 10}, "stop", {21}, "wash_mop"),
+        "dry": ({8}, "stop_dry", set(), None),
+    },
 }
 MODELS = {"xiaomi.vacuum.c102gl": X20}
+
+
+def station_button(spec: dict, name: str, status) -> str:
+    """Ce que fait le bouton d'une action de la station selon l'état : « start », « stop » ou « resume »."""
+    running, _stop, paused, _resume = spec["station"][name]
+    if status in running:
+        return "stop"
+    if status in paused:
+        return "resume"
+    return "start"
+
+
+def station_action(spec: dict, name: str, mode: str) -> str:
+    running, stop, paused, resume = spec["station"][name]
+    return {"stop": stop, "resume": resume or name}.get(mode, name)
 
 
 def supported(model: str) -> bool:

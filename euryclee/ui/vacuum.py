@@ -103,14 +103,18 @@ class VacuumCard(Gtk.Box):
         self.append(settings_g)
 
         station = Adw.PreferencesGroup(title=tr("Station"))
+        self.station: dict[str, Gtk.Button] = {}
         for name_, title in (("empty_dust", tr("Vider le bac à poussière")), ("wash_mop", tr("Laver la serpillière")),
                              ("dry", tr("Sécher la serpillière"))):
             row = Adw.ActionRow(title=title)
             b = Gtk.Button(label=tr("Lancer"), valign=Gtk.Align.CENTER, css_classes=["pill", "eu-small-pill"])
-            b.connect("clicked", lambda b, n=name_: self.page.command(self, "action", n))
+            b.connect("clicked", lambda b, n=name_: self.page.command(
+                self, "action", vb.station_action(self.spec, n, vb.station_button(
+                    self.spec, n, self.state.values.get("status")))))
             row.add_suffix(b)
             row.set_activatable_widget(b)
             station.add(row)
+            self.station[name_] = b
         self.append(station)
 
         care = Adw.PreferencesGroup(title=tr("Entretien"), description=tr("Durée de vie restante des pièces"))
@@ -163,6 +167,14 @@ class VacuumCard(Gtk.Box):
             online = state.online is True
             for b in self.buttons.values():
                 b.set_sensitive(online)
+            for name_, b in self.station.items():
+                b.set_sensitive(online)
+                mode = vb.station_button(self.spec, name_, v.get("status"))
+                b.set_label({"stop": tr("Arrêter"), "resume": tr("Reprendre")}.get(mode, tr("Lancer")))
+                if mode == "stop":
+                    b.add_css_class("destructive-action")
+                else:
+                    b.remove_css_class("destructive-action")
             for row, key, values in ((self.suction, "suction", self.spec["suction"]),
                                      (self.mop, "mop_mode", self.spec["mop_mode"])):
                 row.set_sensitive(online and key in v)
