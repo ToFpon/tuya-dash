@@ -180,7 +180,8 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   Station (demande de Tof) : le bouton « Lancer » devient « Arrêter » pendant l'action (`X20["station"]`,
   `station_button` / `station_action`, d'après le statut) — séchage (8) → stop-dry 2.9, seul arrêt propre de la
   spécification ; lavage (9 / 10) et vidage (22) → stop-sweeping 2.2 (lavage : pause, statut 21 « WashingMopPause »,
-  bouton « Reprendre » = laver 2.6). Lavage / vidage : PAS ENCORE vérifié sur le vrai X20+.
+  bouton « Reprendre » = laver 2.6). Séchage VALIDÉ chez Tof ;
+  lavage / vidage pas encore essayés (Xiaomi Home a un bouton « Arrêter le lavage de la serpillière »).
   Fichier `xiaomi.json` privé (0600, token = SECRET ; effacé par « Oublier les appareils »), `VacuumLink` (fil : relecture 5 s en
   nettoyage, 20 s sinon, commandes une à une). `ui/vacuum.py` : onglet « Aspirateur » (après les onglets Tuya, avant
   Scènes ; liens gardés entre deux reconstructions des onglets, `MainWindow._sync_vacuums`), Préférences →
