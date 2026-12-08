@@ -246,7 +246,7 @@ class MapView(Gtk.DrawingArea):
         if m.has_robot:
             marks.append((m.robot, (0.95, 0.95, 0.95), 7 if m.path else 6, bool(m.path)))
         for (x_mm, y_mm, angle), rgb, radius, heading in marks:
-            x, y = m.to_image(x_mm, y_mm)
+            x, y = self._point(m, x_mm, y_mm)
             if 0 <= x < m.width and 0 <= y < m.height:
                 px, py = ox + x * scale, oy + y * scale
                 cr.arc(px, py, radius, 0, 6.2832)
@@ -306,7 +306,16 @@ class MapView(Gtk.DrawingArea):
     # trait du chemin : bleu = aspiration, turquoise = lavage (seul ou avec l'aspiration) ; la bande nettoyée est
     # blanche translucide (les pièces ont déjà leurs couleurs : une bande colorée s'y perdait)
     PATH_COLORS = {dm.SWEEP: (0.11, 0.44, 0.85), dm.SWEEP_MOP: (0.05, 0.55, 0.55), dm.MOP: (0.05, 0.55, 0.55)}
-    BAND_MM = 250                        # largeur de la bande nettoyée (à peu près celle du robot)
+    # largeur de la bande nettoyée = celle du robot (X20+ : ~35 cm) : le tracé est le chemin de son CENTRE, qui
+    # reste à une demi-largeur des murs ; à 25 cm, la zone nettoyée s'arrêtait loin des bords (vu chez Tof)
+    BAND_MM = 350
+
+    @staticmethod
+    def _point(m: dm.MapData, x_mm: float, y_mm: float) -> tuple:
+        """Position dessinée (robot, tracé) : la case k couvre [k, k + 1[ et a son centre à k + ½ (dreame-vacuum,
+        `to_img(original=True)` : origine décalée d'une demi-case)."""
+        x, y = m.to_image(x_mm, y_mm)
+        return x + 0.5, y + 0.5
 
     def _draw_path(self, cr, m: dm.MapData, scale: float, ox: float, oy: float):
         """Tracé du nettoyage en cours, comme dans Xiaomi Home : bande blanche translucide de la largeur du robot
@@ -320,7 +329,7 @@ class MapView(Gtk.DrawingArea):
             for mode, pts in m.path:
                 rgb = (1, 1, 1) if white else self.PATH_COLORS.get(mode, self.PATH_COLORS[dm.SWEEP])
                 for i, (x_mm, y_mm) in enumerate(pts):
-                    x, y = m.to_image(x_mm, y_mm)
+                    x, y = self._point(m, x_mm, y_mm)
                     (cr.move_to if i == 0 else cr.line_to)(ox + x * scale, oy + y * scale)
                 cr.set_source_rgba(*rgb, alpha)
                 cr.set_line_width(width)
