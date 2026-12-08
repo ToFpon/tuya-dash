@@ -52,6 +52,9 @@ def run_bg(fn: Callable, done: Callable):
     threading.Thread(target=work, daemon=True).start()
 
 
+
+ZONE_RGB = (0.22, 1.0, 0.08)             # vert fluo des zones tracées
+
 class MapView(Gtk.DrawingArea):
     """Carte dessinée (cairo), à la proportion de la carte ; pièces choisies vives, les autres pâlies."""
 
@@ -269,21 +272,29 @@ class MapView(Gtk.DrawingArea):
         for (x1, y1, x2, y2), label in rects:
             rx, ry = ox + min(x1, x2) * scale, oy + min(y1, y2) * scale
             rw, rh = abs(x2 - x1) * scale, abs(y2 - y1) * scale
+            # vert fluo (demande de Tof : le bleu se perdait sur les pièces), liseré sombre dessous : lisible
+            # sur toutes les couleurs de pièces
             cr.rectangle(rx, ry, rw, rh)
-            cr.set_source_rgba(0.21, 0.52, 0.89, 0.28)
+            cr.set_source_rgba(*ZONE_RGB, 0.30)
             cr.fill_preserve()
-            cr.set_source_rgb(0.21, 0.52, 0.89)
-            cr.set_line_width(2)
             cr.set_dash([6, 4] if not label else [])
+            cr.set_source_rgba(0, 0, 0, 0.55)
+            cr.set_line_width(4.5)
+            cr.stroke_preserve()
+            cr.set_source_rgb(*ZONE_RGB)
+            cr.set_line_width(2.5)
             cr.stroke()
             cr.set_dash([])
             if label:
                 cr.set_font_size(14)
                 ext = cr.text_extents(label)
                 cr.arc(rx + 12, ry + 12, 10, 0, 6.2832)
-                cr.set_source_rgb(0.21, 0.52, 0.89)
-                cr.fill()
-                cr.set_source_rgb(1, 1, 1)
+                cr.set_source_rgb(*ZONE_RGB)
+                cr.fill_preserve()
+                cr.set_source_rgba(0, 0, 0, 0.55)
+                cr.set_line_width(1.5)
+                cr.stroke()
+                cr.set_source_rgb(0, 0, 0)
                 cr.move_to(rx + 12 - ext.width / 2 - ext.x_bearing, ry + 12 + ext.height / 2)
                 cr.show_text(label)
         # noms des pièces
