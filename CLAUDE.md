@@ -324,6 +324,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
    FAIT et publié en 0.8.2 (validé par Tof) : réponse à Mentor avec le nom de la touche commandée.
    FAIT et publié en 0.8.3 (validé par Tof, avec Mentor 0.6.0) : touches derrière un télérupteur dans Describe.
    FAIT et publié en 0.8.4 (validé par Tof) : arrêter les actions de la station de l'aspirateur.
+   FAIT et publié en 0.9.0 (validé par Tof : « nickel ») : position du robot et tracé du nettoyage en direct sur la carte.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

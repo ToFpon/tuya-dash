@@ -1,3 +1,11 @@
+euryclee (0.9.0~noble1) noble; urgency=medium
+
+  * Carte de l'aspirateur : position du robot et tracé du nettoyage en
+    direct, sur la carte du moment (pièces à jour, tracé bien placé).
+  * Zones tracées en vert fluo.
+
+ -- Tof <nourpon@gmail.com>  Tue, 08 Dec 2026 07:10:44 +0000
+
 euryclee (0.8.4~noble1) noble; urgency=medium
 
   * Aspirateur : vidage du bac, lavage et séchage de la serpillière lancés

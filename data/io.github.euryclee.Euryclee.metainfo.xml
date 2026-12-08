@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.9.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>Robot vacuum map: live robot position and cleaning path while it cleans, drawn on the up-to-date map</li>
+          <li>Robot vacuum map: zones drawn in bright green</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.8.4" date="2026-12-06">
       <description>
         <ul>
