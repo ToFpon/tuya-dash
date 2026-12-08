@@ -73,9 +73,24 @@ class MapData:
 
 # classes des cases (cells) : 0 dehors, 1 sol sans pièce, 2 mur, 10 + id = pièce
 OUTSIDE, FLOOR, WALL, ROOM = 0, 1, 2, 10
+FRAME = -1                       # « version » de la carte du moment pendant un nettoyage (codage à part)
 
 
 def _classify(pixel: int, version: int) -> int:
+    if version == FRAME:
+        # carte du moment pendant un nettoyage (« fsm » = 1, dreame-vacuum : frame_map) : pièce = pixel >> 2,
+        # 63 mur, 62 sol, 61 inconnu ; sinon pixel & 0x3F : 2 mur, 1 / 3 sol pas encore rangé dans une pièce
+        seg = pixel >> 2
+        if 0 < seg < 64:
+            if seg == 63:
+                return WALL
+            if seg in (61, 62):
+                return FLOOR
+            return ROOM + seg
+        low = pixel & 0x3F
+        if low == 2:
+            return WALL
+        return FLOOR if low in (1, 3) else OUTSIDE
     if version == 3:
         seg = pixel & 0x1F
         if seg == 0:
@@ -130,19 +145,30 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
     data, own_key = split_key(text)
     current = parse(_unpack(data, key or own_key, MODEL_IV.get(model)))
     rism = current.info.get("rism")
+    saved = None
     if isinstance(rism, str) and rism:
         try:
             saved = parse(_unpack(rism, None, None))
         except MapError:
             saved = None
-        if saved is not None and (saved.rooms or not current.rooms):
-            saved.saved = True
-            saved.robot = current.robot
-            saved.path = current.path            # le tracé n'existe que dans la carte du moment
-            saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
-            saved.cleanset = current.cleanset
-            return saved
-    return current
+    if saved is None:
+        return current
+    if current.rooms:
+        # Pendant un nettoyage, la carte du moment porte les pièces (mêmes numéros) À JOUR : c'est elle qui est
+        # rendue, le tracé y est à sa place. Vu chez Tof : la carte « rism » datait d'un ancien relevé (formes
+        # différentes, tracé décalé d'un demi-mètre) ; ses noms de pièces servent toujours.
+        for rid, room in current.rooms.items():
+            old = saved.rooms.get(rid)
+            if old is not None and not room.name:
+                room.name, room.type = old.name, old.type
+        current.info = {**{k: v for k, v in saved.info.items() if k == "seg_inf"}, **current.info}
+        return current
+    saved.saved = True
+    saved.robot = current.robot
+    saved.path = current.path                # le tracé n'existe que dans la carte du moment
+    saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
+    saved.cleanset = current.cleanset
+    return saved
 
 
 _PATH = re.compile(r"([MWSLl])(-?\d+),(-?\d+)")
@@ -192,6 +218,8 @@ def parse(raw: bytes) -> MapData:
     if isinstance(info.get("origin"), list) and len(info["origin"]) > 1:
         left, top = int(info["origin"][0]), int(info["origin"][1])
     version = 3 if any(k in info for k in ("saveMapId", "cover", "diff", "curtain")) else 1
+    if info.get("fsm") == 1:
+        version = FRAME
     # cases : de bas en haut dans le fichier, retournées pour l'image (y vers le bas)
     cells = bytearray(width * height)
     counts: dict = {}

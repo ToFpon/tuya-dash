@@ -36,7 +36,24 @@ def saved_map_raw():
     return head + pixels + json.dumps(info).encode()
 
 
-def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False, tr=None, robot=(-625, -391, 0)):
+def frame_map_raw(robot=(-625, -391, 0)):
+    """Carte du moment PENDANT un nettoyage (« fsm » = 1), comme dans la sauvegarde de Tof : pièces codées
+    pièce << 2, mur 252 ; cadre plus large que la carte enregistrée (8 × 4 depuis -250 mm), pièces redessinées."""
+    w, h = 8, 4
+    rows = [
+        [0, 4, 4, 4, 4, 8, 8, 8],
+        [0, 4, 4, 4, 4, 8, 8, 8],
+        [0, 4, 4, 4, 4, 8, 8, 1],          # 1 : sol pas encore rangé
+        [252] * 8,
+    ]
+    pixels = bytes(v for row in rows for v in row)
+    info = {"fsm": 1, "tr": "S-100,0L200,0"}
+    head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", *robot, 0, 0, 0, 50, w, h, -250, -100)
+    return head, pixels, info
+
+
+def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False, tr=None, robot=(-625, -391, 0),
+             frame=False):
     """Fichier de carte chiffré ; `rism` : comme chez Tof (robot sur sa base), image du moment VIDE et carte
     enregistrée dans « rism » (base64 + zlib, sans chiffrement), réglages par pièce dans « cleanset »."""
     if rism:
@@ -45,7 +62,11 @@ def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False, tr=None
         if tr is not None:
             info["tr"] = tr
         head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", *robot, 0, 0, 0, 50, 3, 2, 0, 0)
-        raw = zlib.compress(head + bytes(6) + json.dumps(info).encode())
+        cells = bytes(6)
+        if frame:
+            head, cells, extra = frame_map_raw(robot)
+            info.update(extra)
+        raw = zlib.compress(head + cells + json.dumps(info).encode())
     else:
         raw = zlib.compress(saved_map_raw())
     k = hashlib.sha256(key.encode()).hexdigest()[:32].encode()
@@ -91,6 +112,23 @@ class MapTest(unittest.TestCase):
         self.assertEqual(m.path, [("S", [(0, 0), (100, 0), (100, 100)])], "tracé repris de la carte du moment")
         m = dm.decode(make_map(rism=True, robot=(32767, 32767, 32767)))
         self.assertFalse(m.has_robot)
+
+    def test_frame_map_while_cleaning(self):
+        """Vu chez Tof : pendant un nettoyage, la carte du moment porte ses pièces À JOUR (fsm = 1, codées
+        pièce << 2) ; la carte « rism » datait d'un ancien relevé → tracé décalé d'un demi-mètre vers le bas.
+        La carte du moment est rendue, avec les noms de « rism »."""
+        m = dm.decode(make_map(rism=True, frame=True))
+        self.assertFalse(m.saved)
+        self.assertEqual((m.width, m.height, m.left), (8, 4, -250))
+        self.assertEqual(sorted(m.rooms), [1, 2])
+        self.assertEqual(m.rooms[1].name, "Séjour")
+        self.assertEqual(m.rooms[2].type, 4)
+        self.assertEqual(set(m.cells[0:8]), {dm.WALL})
+        self.assertEqual(m.cells[8 * 3 + 1], dm.ROOM + 1)
+        self.assertEqual(m.cells[8 * 1 + 7], dm.FLOOR)
+        self.assertEqual(m.cleanset[2], [1, 3, 1, 1, 2, 0])
+        self.assertEqual(m.path, [("S", [(-100, 0), (100, 0)])])
+        self.assertEqual(dm.room_at(m, 6, 2), 2)
 
     def test_backups(self):
         import tempfile

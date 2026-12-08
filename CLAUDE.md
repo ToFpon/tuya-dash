@@ -240,7 +240,12 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   carte affichée : carte du moment redemandée toutes les 8 s (`MapSection._sync_live` / `_live_tick`, fetch avec
   `save=False` : aucune sauvegarde, `wait` 2 s) → `set_live` (zoom, sélection, image gardés ; carte agrandie par le
   robot → reprise entière si pas de zones tracées) ; une dernière fois à l'arrêt ; arrêté avec la page. Erreurs
-  muettes (réessai au tour suivant). VALIDÉ chez Tof sur le vrai X20+ (tracé et robot bien placés). Capture `--vacuum --map --live` (`demo_map.live_trace`).
+  muettes (réessai au tour suivant). PIÈGE vu chez Tof (sauvegarde prise pendant un nettoyage) : tracé décalé d'un
+  demi-mètre vers le bas, pièces aux formes différentes de Xiaomi Home — la carte « rism » datait d'un ANCIEN relevé ;
+  pendant un nettoyage la carte du moment a ses pièces À JOUR (« fsm » = 1, codage de dreame-vacuum frame_map : pièce =
+  pixel >> 2, 63 mur, 62 / 61 sol ; sinon pixel & 0x3F, 2 mur, 1 / 3 sol) → c'est ELLE qui est rendue, noms et types
+  repris de « rism » (mêmes numéros) ; « rism » seulement quand la carte du moment est vide (robot sur sa base). Testé :
+  `test_frame_map_while_cleaning`. Capture `--vacuum --map --live` (`demo_map.live_trace`).
   Tests : `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - Arrière-plan et commandes pour Mentor (étape 1 de l'assistant vocal de Tof ; Mentor = appli à part, dépôt
