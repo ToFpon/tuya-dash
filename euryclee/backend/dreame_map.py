@@ -37,6 +37,8 @@ class Room:
     type: int = 0                    # 0 pièce, 1 salon, 2 chambre, 4 cuisine, 6 salle de bain…
     cells: int = 0
     center: tuple = (0, 0)           # case du milieu (image, y vers le bas)
+    neighbors: tuple = ()            # pièces voisines (« nei_id » de seg_inf) : seules elles peuvent fusionner
+    unique_id: object = None         # « roomID » de seg_inf, renvoyé tel quel en renommant
 
 
 @dataclass
@@ -58,6 +60,12 @@ class MapData:
     cleanset: dict = field(default_factory=dict)     # réglages par pièce de l'appli : {id: [aspiration, eau,
     #                                                  passages, ordre, …]} (vu chez Tof : [2, 4, 2, 1, 2, 0])
     path: list = field(default_factory=list)         # tracé du nettoyage en cours : [(mode, [(x, y) mm, …]), …]
+    saved_id: int = 0                # numéro de la carte ENREGISTRÉE (« mapid » des modifications de carte)
+    # murs virtuels [x1, y1, x2, y2] et zones interdites / sans lavage [x1, y1, x2, y2, …] en mm, comme le robot
+    # les donne dans « vw » (valeurs en plus gardées telles quelles : renvoyées à l'identique)
+    walls: list = field(default_factory=list)
+    no_go: list = field(default_factory=list)
+    no_mop: list = field(default_factory=list)
 
     @property
     def has_robot(self) -> bool:
@@ -152,7 +160,11 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         except MapError:
             saved = None
     if saved is None:
+        current.saved_id = current.map_id
         return current
+    current.saved_id = saved.map_id
+    if not (current.walls or current.no_go or current.no_mop):
+        current.walls, current.no_go, current.no_mop = saved.walls, saved.no_go, saved.no_mop
     if current.rooms:
         # Pendant un nettoyage, la carte du moment porte les pièces (mêmes numéros) À JOUR : c'est elle qui est
         # rendue, le tracé y est à sa place. Vu chez Tof : la carte « rism » datait d'un ancien relevé (formes
@@ -164,6 +176,9 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         current.info = {**{k: v for k, v in saved.info.items() if k == "seg_inf"}, **current.info}
         return current
     saved.saved = True
+    saved.saved_id = saved.map_id
+    if current.walls or current.no_go or current.no_mop:         # le plus récent : celui de la carte du moment
+        saved.walls, saved.no_go, saved.no_mop = current.walls, current.no_go, current.no_mop
     saved.robot = current.robot
     saved.path = current.path                # le tracé n'existe que dans la carte du moment
     saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
@@ -248,6 +263,10 @@ def parse(raw: bytes) -> MapData:
                 room.name = ""
         if isinstance(meta.get("type"), int):
             room.type = meta["type"]
+        nei = meta.get("nei_id")
+        if isinstance(nei, list):
+            room.neighbors = tuple(n for n in nei if isinstance(n, int))
+        room.unique_id = meta.get("roomID")
         rooms[rid] = room
     cleanset = {}
     try:
@@ -257,8 +276,18 @@ def parse(raw: bytes) -> MapData:
             cleanset = {int(k): v for k, v in cs.items() if str(k).isdigit() and isinstance(v, list)}
     except ValueError:
         cleanset = {}
+    vw = info.get("vw") if isinstance(info.get("vw"), dict) else {}
     return MapData(map_id, frame_type, width, height, grid, left, top, (rx, ry, ra), (cx, cy, ca), version,
-                   bytes(cells), rooms, info, cleanset=cleanset, path=parse_path(info.get("tr")))
+                   bytes(cells), rooms, info, cleanset=cleanset, path=parse_path(info.get("tr")),
+                   walls=_shapes(vw.get("line")), no_go=_shapes(vw.get("rect")), no_mop=_shapes(vw.get("mop")))
+
+
+def _shapes(items) -> list:
+    """Murs / zones de « vw » : listes d'au moins 4 nombres, le reste ignoré (carte abîmée ou format inconnu)."""
+    if not isinstance(items, list):
+        return []
+    return [list(it) for it in items if isinstance(it, list) and len(it) >= 4
+            and all(isinstance(v, (int, float)) for v in it[:4])]
 
 
 # ------------------------------------------------ image
@@ -391,3 +420,61 @@ def room_clean_params(selects: list[tuple[int, int, int, int]]) -> list[dict]:
     lst = [[rid, max(1, passes), suction, water, i + 1] for i, (rid, passes, suction, water) in enumerate(selects)]
     return [{"piid": 1, "value": 18},
             {"piid": 10, "value": json.dumps({"selects": lst}, separators=(",", ":"))}]
+
+
+# ------------------------------------------------ modifications de la carte (local, action 6.2 « update-map »)
+# Formes reprises de dreame-vacuum (device.py : set_segment_name, merge_segments, split_segments,
+# set_restricted_zone) : un JSON dans le paramètre 4, comme les réglages par pièce.
+MAX_WALLS = 20                   # Xiaomi Home en accepte une vingtaine ; au-delà, refusé ici
+
+
+def map_edit_params(data: dict) -> list[dict]:
+    return [{"piid": 4, "value": json.dumps(data, separators=(",", ":"), ensure_ascii=False)}]
+
+
+def rename_params(m: MapData, rid: int, name: str) -> list[dict]:
+    """Nom donné à une pièce (« nsr ») : nom en base64, type 0 (« nom libre »), comme dreame-vacuum."""
+    info = {"name": base64.b64encode(name.encode("utf-8")).decode("ascii"), "type": 0, "index": 0}
+    room = m.rooms.get(rid)
+    if room is not None and room.unique_id is not None:
+        info["roomID"] = room.unique_id
+    return map_edit_params({"nsr": {str(rid): info}, "mapid": m.saved_id})
+
+
+def merge_params(m: MapData, a: int, b: int) -> list[dict]:
+    """Deux pièces voisines réunies (« msr ») ; le robot garde le numéro de la première."""
+    return map_edit_params({"msr": [a, b], "mapid": m.saved_id})
+
+
+def split_params(m: MapData, rid: int, line_mm: tuple) -> list[dict]:
+    """Pièce coupée en deux par une ligne (« dsrid » = [x1, y1, x2, y2, pièce], en mm)."""
+    x1, y1, x2, y2 = (int(round(v)) for v in line_mm)
+    return map_edit_params({"dsrid": [x1, y1, x2, y2, rid], "mapid": m.saved_id})
+
+
+def _rounded(shape: list) -> list:
+    return [int(round(v)) if isinstance(v, float) else v for v in shape]
+
+
+def restricted_params(walls: list, no_go: list, no_mop: list) -> list[dict]:
+    """TOUS les murs virtuels et zones interdites (« vw » remplace l'ensemble) ; zones en coins triés."""
+    def rect(r):
+        xs, ys = sorted((r[0], r[2])), sorted((r[1], r[3]))
+        return _rounded([xs[0], ys[0], xs[1], ys[1]] + list(r[4:]))
+    return map_edit_params({"vw": {"line": [_rounded(list(w)) for w in walls], "rect": [rect(r) for r in no_go],
+                                   "mop": [rect(r) for r in no_mop]}})
+
+
+def room_crossed(m: MapData, line_img: tuple) -> Optional[int]:
+    """Pièce que traverse une ligne tracée sur l'image (cases) : celle qui a le plus de points sur la ligne."""
+    x1, y1, x2, y2 = line_img
+    counts: dict = {}
+    steps = max(2, int(max(abs(x2 - x1), abs(y2 - y1)) * 2))
+    for i in range(steps + 1):
+        x, y = x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps
+        xi, yi = int(x), int(y)
+        if 0 <= xi < m.width and 0 <= yi < m.height:
+            c = m.cells[yi * m.width + xi]
+            if c >= ROOM:
+                counts[c - ROOM] = counts.get(c - ROOM, 0) + 1
+    return max(counts, key=counts.get) if counts else None

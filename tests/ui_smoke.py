@@ -4,6 +4,7 @@
     LANGUAGE=en xvfb-run -a python3.12 tests/ui_smoke.py
 """
 
+import base64
 import json
 import os
 import shutil
@@ -929,6 +930,87 @@ def aspirateur(win):
         fake.props[(2, 1)] = 6
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
+        # volume de la voix (7.1) : curseur lu, puis envoyé 400 ms après le dernier mouvement
+        check(card.volume_row.get_visible() and card.volume.get_value() == 60, "volume lu (60 %)")
+        card.volume.set_value(70)
+        card.volume.set_value(80)
+        yield Wait(4, until=lambda: fake.props.get((7, 1)) == 80)
+        check(fake.props.get((7, 1)) == 80 and card.volume_lab.get_label() == "80 %", "volume envoyé une fois : 80 %")
+        # modifier la carte (demande de Tof) : renommer, fusionner, diviser — action locale 6.2
+        refetched = []
+        sec.refresh = lambda: refetched.append(1)
+        sec.REFETCH_SECONDS = 1
+        sec.edit_mode.set_active(True)
+        yield Wait(0.3)
+        check(sec.edit_group.get_visible() and not sec.clean_button.get_visible() and sec.view.mode == "edit",
+              "mode Modifier : groupe de l'éditeur, pas de bouton Nettoyer")
+        sec.toggle(1)
+        check(sec.edit_room == 1 and sec.rename_button.get_sensitive() and sec.view.selected == {1}
+              and not sec.split_button.get_sensitive(), "pièce choisie sur la carte ; Diviser attend une ligne")
+        n0 = len(fake.map_updates)
+        sec.rename(1, "Séjour bleu")
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]) if len(fake.map_updates) > n0 else {}
+        yield Wait(3, until=lambda: sec.map.rooms[1].name == "Séjour bleu")
+        check(sent.get("nsr", {}).get("1", {}).get("type") == 0 and "mapid" in sent
+              and base64.b64decode(sent["nsr"]["1"]["name"]).decode() == "Séjour bleu"
+              and sec.map.rooms[1].name == "Séjour bleu", f"pièce renommée dans l'aspirateur ({sent})")
+        yield Wait(3, until=lambda: refetched)
+        check(refetched, "carte redemandée après la modification")
+        n0 = len(fake.map_updates)
+        sec.merge(1, 2)
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]) if len(fake.map_updates) > n0 else {}
+        check(sent.get("msr") == [1, 2], f"fusion envoyée ({sent})")
+        view = sec.view
+        old_min, dmap.MIN_ZONE_MM = dmap.MIN_ZONE_MM, 100
+        scale, ox, oy = view._layout(view.get_width(), view.get_height())
+        view._drag_begin(None, ox + 4.5 * scale, oy + 0.2 * scale)     # ligne verticale dans la pièce de droite
+        view._drag_end(None, 0, 3.6 * scale)
+        yield Wait(0.2)
+        check(sec.split_line is not None and sec.edit_room == 2 and sec.split_button.get_sensitive(),
+              f"ligne de division tracée : pièce traversée choisie ({sec.edit_room})")
+        n0 = len(fake.map_updates)
+        sec.split(sec.edit_room, sec.split_line)
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]) if len(fake.map_updates) > n0 else {}
+        d = sent.get("dsrid") or []
+        check(len(d) == 5 and d[4] == 2 and d[0] == d[2] and d[1] != d[3], f"division envoyée en mm ({sent})")
+        yield Wait(3, until=lambda: sec.split_line is None)
+        # murs virtuels et zones interdites : tracés, puis enregistrés d'un coup (« vw » remplace l'ensemble)
+        sec.restrict_mode.set_active(True)
+        yield Wait(0.3)
+        check(sec.restrict_group.get_visible() and len(sec.walls) == 1 and len(sec.no_go) == 1
+              and len(sec.restrict_rows) == 2 and not sec.restrict_empty.get_visible()
+              and not sec.restrict_actions.get_visible() and sec.view.restricted[0] == sec.walls,
+              "mode Interdits : mur et zone de la carte lus et montrés")
+        view._drag_begin(None, ox + 0.5 * scale, oy + 2 * scale)          # mur
+        view._drag_end(None, 4 * scale, 0)
+        sec.kind_buttons["no_go"].set_active(True)
+        view._drag_begin(None, ox + 0.2 * scale, oy + 0.2 * scale)        # zone interdite
+        view._drag_end(None, 2.5 * scale, 2.5 * scale)
+        sec.kind_buttons["no_mop"].set_active(True)
+        view._drag_begin(None, ox + 3.2 * scale, oy + 0.2 * scale)        # zone sans lavage
+        view._drag_end(None, 2.5 * scale, 2.5 * scale)
+        dmap.MIN_ZONE_MM = old_min
+        yield Wait(0.2)
+        check(len(sec.walls) == 2 and len(sec.no_go) == 2 and len(sec.no_mop) == 1 and len(sec.restrict_rows) == 5
+              and sec.restrict_actions.get_visible(), "mur, zone interdite, zone sans lavage tracés")
+        sec.remove_shape("no_mop", 0)
+        check(not sec.no_mop and len(sec.restrict_rows) == 4, "zone retirée de la liste")
+        n0 = len(fake.map_updates)
+        sec.save_restricted()
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]).get("vw", {}) if len(fake.map_updates) > n0 else {}
+        r = (sent.get("rect") or [[0, 0, 0, 0]])[0]
+        r = (sent.get("rect") or [[0, 0, 0, 0]])[-1]
+        check(len(sent.get("line", [])) == 2 and sent.get("rect", [None])[0] == [-100, -100, 0, 50, 9]
+              and len(sent.get("rect", [])) == 2 and sent.get("mop") == [] and r[0] < r[2] and r[1] < r[3],
+              f"murs et zones enregistrés, ceux d'avant gardés tels quels ({sent})")
+        yield Wait(3, until=lambda: not sec.restrict_dirty)
+        check(not sec.restrict_dirty and not sec.restrict_actions.get_visible()
+              and sec.map.walls == sec.walls, "enregistré : plus de changements en attente")
+        sec.rooms_mode.set_active(True)
         p._remove_vacuum(card.config)
         yield Wait(0.3)
         check(win.vacuum_page is None and win.views.get_child_by_name("vacuum") is None,

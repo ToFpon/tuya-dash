@@ -54,6 +54,10 @@ def run_bg(fn: Callable, done: Callable):
 
 
 ZONE_RGB = (0.22, 1.0, 0.08)             # vert fluo des zones tracées
+WALL_RGB = (0.9, 0.12, 0.12)             # murs virtuels et zones interdites : rouge, comme Xiaomi Home
+NO_MOP_RGB = (0.62, 0.3, 0.95)           # zones sans lavage : violet
+SPLIT_RGB = (1.0, 0.55, 0.0)             # ligne de division : orange
+DRAW_MODES = ("zones", "edit", "restrict")   # modes où le bouton gauche TRACE (rectangle ou ligne)
 
 class MapView(Gtk.DrawingArea):
     """Carte dessinée (cairo), à la proportion de la carte ; pièces choisies vives, les autres pâlies."""
@@ -62,9 +66,16 @@ class MapView(Gtk.DrawingArea):
         super().__init__(hexpand=True, content_height=380)
         self.map: Optional[dm.MapData] = None
         self.selected: set = set()
-        self.mode = "rooms"              # « rooms » : clic = pièce ; « zones » : glisser = rectangle
+        # « rooms » : clic = pièce ; « zones » : glisser = rectangle ; « edit » : clic = pièce à modifier, glisser =
+        # ligne de division ; « restrict » : glisser = mur (ligne) ou zone interdite / sans lavage (rectangle)
+        self.mode = "rooms"
         self.zones: list = []            # rectangles (x1, y1, x2, y2) en cases de l'image
-        self._drag = None                # rectangle en cours de tracé
+        self.draw_kind = "wall"          # en mode « restrict » : wall, no_go, no_mop
+        self.restricted = ([], [], [])   # murs, zones interdites, sans lavage (mm) montrés sur la carte
+        self.split_line = None           # ligne de division tracée (cases de l'image)
+        self.on_shape: Optional[Callable[[str, tuple], None]] = None     # (sorte, cases) en fin de tracé
+        self._drag = None                # rectangle / ligne en cours de tracé
+        self._drag_line = False
         self._surface = None
         self.on_toggle = on_toggle
         self.on_zone = on_zone
@@ -97,8 +108,19 @@ class MapView(Gtk.DrawingArea):
     def set_mode(self, mode: str):
         self.mode = mode
         self._drag = None
-        self.set_cursor(Gdk.Cursor.new_from_name("crosshair" if mode == "zones" else "pointer"))
+        self.set_cursor(Gdk.Cursor.new_from_name(self._cursor_name()))
         self._surface = None
+        self.queue_draw()
+
+    def _cursor_name(self) -> str:
+        return "crosshair" if self.mode in DRAW_MODES else "pointer"
+
+    def set_restricted(self, walls: list, no_go: list, no_mop: list):
+        self.restricted = (list(walls), list(no_go), list(no_mop))
+        self.queue_draw()
+
+    def set_split_line(self, line):
+        self.split_line = line
         self.queue_draw()
 
     def set_zones(self, zones: list):
@@ -148,13 +170,14 @@ class MapView(Gtk.DrawingArea):
             return
         button = gesture.get_current_button() if gesture is not None else 1
         self._moved = False
-        if self.mode != "zones" or button != 1:
+        if self.mode not in DRAW_MODES or button != 1:
             if self.zoom > 1.0:
                 self._panning = (x, y, list(self.pan))
                 self.set_cursor(Gdk.Cursor.new_from_name("grabbing"))
             return
         cx, cy = self._to_cells(x, y)
         self._drag = [cx, cy, cx, cy]
+        self._drag_line = self.mode == "edit" or (self.mode == "restrict" and self.draw_kind == "wall")
         self._drag_start = (x, y)
 
     def _drag_update(self, gesture, dx, dy):
@@ -174,7 +197,7 @@ class MapView(Gtk.DrawingArea):
     def _drag_end(self, gesture, dx, dy):
         if self._panning is not None:
             self._panning = None
-            self.set_cursor(Gdk.Cursor.new_from_name("crosshair" if self.mode == "zones" else "pointer"))
+            self.set_cursor(Gdk.Cursor.new_from_name(self._cursor_name()))
             return
         if self._drag is None:
             return
@@ -183,8 +206,17 @@ class MapView(Gtk.DrawingArea):
         self._drag = None
         self.queue_draw()
         min_cells = dm.MIN_ZONE_MM / self.map.grid
-        if abs(x2 - x1) >= min_cells and abs(y2 - y1) >= min_cells and self.on_zone is not None:
-            self.on_zone((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
+        if self._drag_line:
+            if math.hypot(x2 - x1, y2 - y1) >= min_cells and self.on_shape is not None:
+                self.on_shape("split" if self.mode == "edit" else "wall", (x1, y1, x2, y2))
+            return
+        if abs(x2 - x1) < min_cells or abs(y2 - y1) < min_cells:
+            return
+        rect = (min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2))
+        if self.mode == "zones" and self.on_zone is not None:
+            self.on_zone(rect)
+        elif self.mode == "restrict" and self.on_shape is not None:
+            self.on_shape(self.draw_kind, rect)
 
     def set_map(self, m: Optional[dm.MapData]):
         self.map = m
@@ -208,7 +240,7 @@ class MapView(Gtk.DrawingArea):
 
     def _make_surface(self):
         m = self.map
-        rgba = dm.rgba(m, frozenset(self.selected) if self.mode == "rooms" else frozenset())
+        rgba = dm.rgba(m, frozenset(self.selected) if self.mode in ("rooms", "edit") else frozenset())
         bgra = bytearray(len(rgba))
         bgra[0::4], bgra[1::4], bgra[2::4], bgra[3::4] = rgba[2::4], rgba[1::4], rgba[0::4], rgba[3::4]
         stride = cairo.ImageSurface.format_stride_for_width(cairo.FORMAT_ARGB32, m.width)
@@ -264,10 +296,22 @@ class MapView(Gtk.DrawingArea):
                     cr.line_to(px + math.cos(a) * radius * 1.9, py - math.sin(a) * radius * 1.9)
                     cr.set_line_width(2.5)
                     cr.stroke()
+        self._draw_restricted(cr, m, scale, ox, oy)
+        lines = []
+        if self.mode == "edit" and self.split_line is not None:
+            lines.append((self.split_line, SPLIT_RGB, []))
+        if self._drag is not None and self._drag_line:
+            lines.append((self._drag, SPLIT_RGB if self.mode == "edit" else WALL_RGB, [6, 4]))
+        for (x1, y1, x2, y2), rgb, dash in lines:
+            self._line(cr, ox + x1 * scale, oy + y1 * scale, ox + x2 * scale, oy + y2 * scale, rgb, dash)
         # zones tracées (et celle en cours)
         rects = [(z, str(i + 1)) for i, z in enumerate(self.zones)] if self.mode == "zones" else []
-        if self._drag is not None:
+        if self._drag is not None and not self._drag_line and self.mode == "zones":
             rects.append((self._drag, ""))
+        if self._drag is not None and not self._drag_line and self.mode == "restrict":
+            x1, y1, x2, y2 = self._drag
+            self._rect(cr, ox + min(x1, x2) * scale, oy + min(y1, y2) * scale, abs(x2 - x1) * scale,
+                       abs(y2 - y1) * scale, NO_MOP_RGB if self.draw_kind == "no_mop" else WALL_RGB, [6, 4])
         cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         for (x1, y1, x2, y2), label in rects:
             rx, ry = ox + min(x1, x2) * scale, oy + min(y1, y2) * scale
@@ -314,6 +358,51 @@ class MapView(Gtk.DrawingArea):
             cr.move_to(x, y)
             cr.show_text(text)
 
+    @staticmethod
+    def _line(cr, x1, y1, x2, y2, rgb, dash):
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.move_to(x1, y1)
+        cr.line_to(x2, y2)
+        cr.set_dash([])
+        cr.set_source_rgba(0, 0, 0, 0.5)
+        cr.set_line_width(5.5)
+        cr.stroke_preserve()
+        cr.set_dash(dash)
+        cr.set_source_rgb(*rgb)
+        cr.set_line_width(3)
+        cr.stroke()
+        cr.set_dash([])
+        cr.set_line_cap(cairo.LINE_CAP_BUTT)
+
+    @staticmethod
+    def _rect(cr, x, y, w, h, rgb, dash):
+        cr.rectangle(x, y, w, h)
+        cr.set_source_rgba(*rgb, 0.28)
+        cr.fill_preserve()
+        cr.set_dash(dash)
+        cr.set_source_rgb(*rgb)
+        cr.set_line_width(2)
+        cr.stroke()
+        cr.set_dash([])
+
+    def mm_rect_to_image(self, r) -> tuple:
+        m = self.map
+        ax, ay = m.to_image(r[0], r[1])
+        bx, by = m.to_image(r[2], r[3])
+        return min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)
+
+    def _draw_restricted(self, cr, m, scale, ox, oy):
+        """Murs virtuels (rouge), zones interdites (rouge) et sans lavage (violet), montrés dans tous les modes."""
+        walls, no_go, no_mop = self.restricted
+        for rects, rgb in ((no_go, WALL_RGB), (no_mop, NO_MOP_RGB)):
+            for r in rects:
+                x1, y1, x2, y2 = self.mm_rect_to_image(r)
+                self._rect(cr, ox + x1 * scale, oy + y1 * scale, (x2 - x1) * scale, (y2 - y1) * scale, rgb, [])
+        for w in walls:
+            ax, ay = m.to_image(w[0], w[1])
+            bx, by = m.to_image(w[2], w[3])
+            self._line(cr, ox + ax * scale, oy + ay * scale, ox + bx * scale, oy + by * scale, WALL_RGB, [])
+
     # trait fin rouge, sans bande (demande de Tof : la bande blanche de la largeur du robot brouillait la carte ;
     # le trait seul, comme sur le rendu de sa vraie carte, est plus lisible)
     PATH_RGB = (0.92, 0.1, 0.1)
@@ -342,7 +431,7 @@ class MapView(Gtk.DrawingArea):
 
     def _clicked(self, _gesture, _n, x, y):
         m = self.map
-        if m is None or self.mode != "rooms" or self._moved:      # fin d'un déplacement : pas un clic
+        if m is None or self.mode not in ("rooms", "edit") or self._moved:   # fin d'un glisser : pas un clic
             self._moved = False
             return
         scale, ox, oy = self._layout(self.get_width(), self.get_height())
@@ -497,6 +586,13 @@ class MapSection(Gtk.Box):
         self.map: Optional[dm.MapData] = None
         self.map_path = ""
         self.selected: set = set()
+        self.edit_room: Optional[int] = None     # pièce choisie en mode Modifier
+        self.split_line = None                   # ligne de division (cases de l'image)
+        self.walls: list = []                    # murs virtuels / zones interdites / sans lavage en cours (mm)
+        self.no_go: list = []
+        self.no_mop: list = []
+        self.restrict_dirty = False              # changés ici, pas encore enregistrés dans l'aspirateur
+        self._pending_rename = None
         self._save_id = 0
         self._quiet = False
         self._live_id = 0
@@ -533,6 +629,7 @@ class MapSection(Gtk.Box):
         self.append(self.group)
 
         self.view = MapView(self.toggle, self.add_zone)
+        self.view.on_shape = self.add_shape
         overlay = Gtk.Overlay(child=self.view)
         zoom_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.END,
                            valign=Gtk.Align.START, margin_top=8, margin_end=8)
@@ -549,10 +646,14 @@ class MapSection(Gtk.Box):
         modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER, margin_bottom=6)
         self.rooms_mode = Gtk.ToggleButton(label=tr("Pièces"), active=True)
         self.zones_mode = Gtk.ToggleButton(label=tr("Zones"), group=self.rooms_mode)
-        self.rooms_mode.connect("toggled", lambda b: b.get_active() and self.set_mode("rooms"))
-        self.zones_mode.connect("toggled", lambda b: b.get_active() and self.set_mode("zones"))
-        modes.append(self.rooms_mode)
-        modes.append(self.zones_mode)
+        self.edit_mode = Gtk.ToggleButton(label=tr("Modifier"), group=self.rooms_mode,
+                                          tooltip_text=tr("Renommer, fusionner ou diviser les pièces"))
+        self.restrict_mode = Gtk.ToggleButton(label=tr("Interdits"), group=self.rooms_mode,
+                                              tooltip_text=tr("Murs virtuels et zones interdites"))
+        for button, mode in ((self.rooms_mode, "rooms"), (self.zones_mode, "zones"), (self.edit_mode, "edit"),
+                             (self.restrict_mode, "restrict")):
+            button.connect("toggled", lambda b, mode=mode: b.get_active() and self.set_mode(mode))
+            modes.append(button)
         self.map_box.append(modes)
         self.map_box.append(frame)
         self.date = Gtk.Label(css_classes=["dim-label", "caption"], xalign=0)
@@ -579,6 +680,8 @@ class MapSection(Gtk.Box):
         self.zone_passes.set_title(tr("Passages"))
         self.zones_group.add(self.zone_passes)
         self.append(self.zones_group)
+        self._build_edit()
+        self._build_restrict()
         self.clean_button = Gtk.Button(label=tr("Nettoyer les pièces choisies"), halign=Gtk.Align.CENTER,
                                        css_classes=["pill", "suggested-action"])
         self.clean_button.connect("clicked", lambda *_: self.clean())
@@ -597,14 +700,23 @@ class MapSection(Gtk.Box):
         self.map_box.set_visible(has)
         self.rooms_group.set_visible(has and self.mode == "rooms")
         self.zones_group.set_visible(has and self.mode == "zones")
+        self.edit_group.set_visible(has and self.mode == "edit")
+        self.restrict_group.set_visible(has and self.mode == "restrict")
         if self.zones and (m is None or (m.left, m.top, m.width, m.height) != getattr(self, "_zones_frame", None)):
             self.zones = []                  # tracées sur une autre carte : elles ne veulent plus rien dire
             self._fill_zones()
         if m is not None:
             self._zones_frame = (m.left, m.top, m.width, m.height)
-        self.clean_button.set_visible(has)
+        self.clean_button.set_visible(has and self.mode in ("rooms", "zones"))
         self.refresh_button.set_visible(True)
         self.view.set_map(m if has else None)
+        self.edit_room = self.edit_room if m is not None and self.edit_room in m.rooms else None
+        self.split_line = None
+        self.view.set_split_line(None)
+        if m is not None and not self.restrict_dirty:
+            self.walls, self.no_go, self.no_mop = list(m.walls), list(m.no_go), list(m.no_mop)
+        self._fill_restrict()
+        self._sync_edit()
         for row in self.room_rows.values():
             self.rooms_group.remove(row[0])
         self.room_rows = {}
@@ -679,6 +791,10 @@ class MapSection(Gtk.Box):
         widgets["water"].set_visible(rs["mode"] != 0)              # aspiration seule : pas d'eau
 
     def toggle(self, rid: int, on: Optional[bool] = None):
+        if self.mode == "edit":                  # clic sur la carte en mode Modifier : la pièce à modifier
+            self.edit_room = rid
+            self._sync_edit()
+            return
         on = (rid not in self.selected) if on is None else on
         if on:
             self.selected.add(rid)
@@ -691,7 +807,8 @@ class MapSection(Gtk.Box):
         for rid, (_row, check, _w) in self.room_rows.items():
             check.set_active(rid in self.selected)
         self._quiet = False
-        self.view.set_selected(self.selected)
+        self.view.set_selected({self.edit_room} if self.mode == "edit" and self.edit_room is not None
+                               else set() if self.mode == "edit" else self.selected)
         self.view.set_zones(self.zones)
         from ..i18n import ntr
         if self.mode == "zones":
@@ -710,7 +827,12 @@ class MapSection(Gtk.Box):
         self.view.set_mode(mode)
         self.rooms_group.set_visible(mode == "rooms" and bool(self.room_rows))
         self.zones_group.set_visible(mode == "zones")
+        self.edit_group.set_visible(mode == "edit")
+        self.restrict_group.set_visible(mode == "restrict")
+        self.restrict_actions.set_visible(self.restrict_dirty and mode == "restrict")
+        self.clean_button.set_visible(mode in ("rooms", "zones") and self.map is not None)
         self._sync()
+        self._sync_edit()
 
     def add_zone(self, rect: tuple):
         from .common import toast
@@ -847,6 +969,12 @@ class MapSection(Gtk.Box):
             self._live_id = 0
 
     def state_changed(self, status):
+        self._sync_edit()
+        if hasattr(self, "restrict_save"):
+            self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot())
+        self._state_changed(status)
+
+    def _state_changed(self, status):
         """Pièces décochées toutes seules quand le nettoyage lancé d'ici est fini (demande de Tof) : le robot a
         nettoyé puis est revenu (en charge, séchage, en attente). Suivi en direct de la carte (`_sync_live`)."""
         self._sync_live(status)
@@ -864,6 +992,251 @@ class MapSection(Gtk.Box):
                 self._fill_zones()
             self.launched = None
             self._sync()
+
+
+    # ------------------------------------------------ modifier la carte (demande de Tof, comme l'« Éditeur de zone »
+    # de Xiaomi Home) : renommer, fusionner, diviser — action locale 6.2, formes de dreame-vacuum
+    def _build_edit(self):
+        self.edit_group = Adw.PreferencesGroup(
+            title=tr("Modifier la carte"), visible=False,
+            description=tr("Cliquez sur une pièce pour la choisir ; pour la diviser, tracez une ligne qui la "
+                           "traverse. Les changements sont enregistrés dans l'aspirateur : Xiaomi Home les voit aussi."))
+        self.edit_room_row = Adw.ActionRow()
+        self.edit_room_row.set_use_markup(False)
+        self.rename_button = Gtk.Button(label=tr("Renommer…"), valign=Gtk.Align.CENTER)
+        self.rename_button.connect("clicked", lambda *_: self.ask_rename())
+        self.edit_room_row.add_suffix(self.rename_button)
+        self.edit_group.add(self.edit_room_row)
+        self.merge_row = Adw.ComboRow(title=tr("Fusionner avec"))
+        self.merge_button = Gtk.Button(label=tr("Fusionner…"), valign=Gtk.Align.CENTER)
+        self.merge_button.connect("clicked", lambda *_: self.ask_merge())
+        self.merge_row.add_suffix(self.merge_button)
+        self.merge_ids: list = []
+        self.edit_group.add(self.merge_row)
+        self.split_row = Adw.ActionRow(title=tr("Diviser"))
+        self.split_button = Gtk.Button(label=tr("Diviser…"), valign=Gtk.Align.CENTER)
+        self.split_button.connect("clicked", lambda *_: self.ask_split())
+        self.split_row.add_suffix(self.split_button)
+        self.edit_group.add(self.split_row)
+        self.append(self.edit_group)
+
+    def _busy_robot(self) -> bool:
+        """Robot en mouvement : la carte n'est pas modifiée (Xiaomi Home refuse aussi pendant un nettoyage)."""
+        return self.card.state.values.get("status") in self.LIVE
+
+    def _sync_edit(self):
+        if not hasattr(self, "edit_group"):
+            return
+        m = self.map
+        room = m.rooms.get(self.edit_room) if m is not None and self.edit_room is not None else None
+        usable = room is not None and self.card.state.online is True and not self._busy_robot()
+        if room is None:
+            self.edit_room_row.set_title(tr("Aucune pièce choisie"))
+            self.edit_room_row.set_subtitle(tr("Cliquez sur une pièce de la carte"))
+        else:
+            self.edit_room_row.set_title(room_label(room))
+            self.edit_room_row.set_subtitle(tr("Pendant un nettoyage, la carte ne se modifie pas")
+                                            if self._busy_robot() else "")
+        self.rename_button.set_sensitive(usable)
+        # voisines d'après la carte (« nei_id ») ; inconnues : toutes les autres pièces (le robot refusera)
+        others = []
+        if room is not None:
+            others = [r for r in (room.neighbors or sorted(m.rooms)) if r != room.id and r in m.rooms]
+        self.merge_ids = others
+        self.merge_row.set_model(Gtk.StringList.new([room_label(m.rooms[r]) for r in others]))
+        self.merge_row.set_sensitive(usable and bool(others))
+        self.merge_button.set_sensitive(usable and bool(others))
+        line = self.split_line is not None
+        self.split_row.set_subtitle(tr("Ligne tracée : elle coupera la pièce en deux") if line
+                                    else tr("Tracez une ligne qui traverse la pièce, en glissant sur la carte"))
+        self.split_button.set_sensitive(usable and line)
+        if self.mode == "edit":
+            self.view.set_selected({self.edit_room} if self.edit_room is not None else set())
+
+    def ask_rename(self):
+        from .common import alert
+        room = self.map.rooms.get(self.edit_room) if self.map else None
+        if room is None:
+            return
+        entry = Gtk.Entry(text=room_label(room), activates_default=True, max_length=24)
+        rid = room.id
+
+        def answer(r):
+            name = entry.get_text().strip()
+            if r == "rename" and name and name != room_label(room):
+                self.rename(rid, name)
+        alert(self, tr("Renommer « {name} »").format(name=room_label(room)), "",
+              responses=(("cancel", tr("Annuler")), ("rename", tr("Renommer"))), default="rename",
+              suggested="rename", callback=answer, extra=entry)
+        from .common import focus_later
+        focus_later(entry)
+
+    def rename(self, rid: int, name: str):
+        self._pending_rename = (rid, name)
+        self.page.command(self.card, "mapedit", ("rename", dm.rename_params(self.map, rid, name)))
+
+    def ask_merge(self):
+        from .common import alert
+        m = self.map
+        i = self.merge_row.get_selected()
+        if m is None or self.edit_room not in m.rooms or not 0 <= i < len(self.merge_ids):
+            return
+        a, b = self.edit_room, self.merge_ids[i]
+        alert(self, tr("Fusionner « {a} » et « {b} » ?").format(a=room_label(m.rooms[a]), b=room_label(m.rooms[b])),
+              tr("Les deux pièces n'en feront plus qu'une. Pour revenir en arrière, il faudra la diviser de nouveau."),
+              responses=(("cancel", tr("Annuler")), ("merge", tr("Fusionner"))), default="merge", suggested="merge",
+              callback=lambda r: r == "merge" and self.merge(a, b))
+
+    def merge(self, a: int, b: int):
+        self.page.command(self.card, "mapedit", ("merge", dm.merge_params(self.map, a, b)))
+
+    def ask_split(self):
+        from .common import alert
+        m = self.map
+        if m is None or self.edit_room not in m.rooms or self.split_line is None:
+            return
+        rid, line = self.edit_room, self.split_line
+        alert(self, tr("Diviser « {name} » ?").format(name=room_label(m.rooms[rid])),
+              tr("La pièce sera coupée en deux le long de la ligne tracée ; la nouvelle pièce recevra un nom par "
+                 "défaut."),
+              responses=(("cancel", tr("Annuler")), ("split", tr("Diviser"))), default="split", suggested="split",
+              callback=lambda r: r == "split" and self.split(rid, line))
+
+    def split(self, rid: int, line: tuple):
+        m = self.map
+        ax, ay = dm.image_to_mm(m, line[0], line[1])
+        bx, by = dm.image_to_mm(m, line[2], line[3])
+        self.page.command(self.card, "mapedit", ("split", dm.split_params(m, rid, (ax, ay, bx, by))))
+
+    # ------------------------------------------------ murs virtuels et zones interdites (« vw »)
+    def _build_restrict(self):
+        self.restrict_group = Adw.PreferencesGroup(
+            title=tr("Murs virtuels et zones interdites"), visible=False,
+            description=tr("Le robot ne franchit pas un mur virtuel et n'entre pas dans une zone interdite ; une zone "
+                           "sans lavage est seulement aspirée. Choisissez quoi tracer, puis glissez sur la carte."))
+        kinds = Gtk.Box(css_classes=["linked"], valign=Gtk.Align.CENTER)
+        self.kind_buttons = {}
+        first = None
+        for kind, label in (("wall", tr("Mur")), ("no_go", tr("Zone interdite")), ("no_mop", tr("Sans lavage"))):
+            b = Gtk.ToggleButton(label=label, group=first, active=first is None)
+            first = first or b
+            b.connect("toggled", lambda b, kind=kind: b.get_active() and setattr(self.view, "draw_kind", kind))
+            kinds.append(b)
+            self.kind_buttons[kind] = b
+        self.restrict_group.set_header_suffix(kinds)
+        self.restrict_rows: list = []
+        self.restrict_empty = Adw.ActionRow(title=tr("Aucun mur virtuel ni zone interdite"))
+        self.restrict_group.add(self.restrict_empty)
+        self.append(self.restrict_group)
+        self.restrict_actions = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, visible=False)
+        self.restrict_cancel = Gtk.Button(label=tr("Annuler les changements"), css_classes=["pill"])
+        self.restrict_cancel.connect("clicked", lambda *_: self.cancel_restricted())
+        self.restrict_save = Gtk.Button(label=tr("Enregistrer dans l'aspirateur"),
+                                        css_classes=["pill", "suggested-action"])
+        self.restrict_save.connect("clicked", lambda *_: self.save_restricted())
+        self.restrict_actions.append(self.restrict_cancel)
+        self.restrict_actions.append(self.restrict_save)
+        self.append(self.restrict_actions)
+
+    def add_shape(self, kind: str, cells: tuple):
+        from .common import toast
+        m = self.map
+        if m is None:
+            return
+        if kind == "split":
+            self.split_line = cells
+            self.view.set_split_line(cells)
+            crossed = dm.room_crossed(m, cells)
+            if crossed is not None:
+                self.edit_room = crossed
+            self._sync_edit()
+            return
+        if len(self.walls) + len(self.no_go) + len(self.no_mop) >= dm.MAX_WALLS:
+            toast(self, tr("{n} murs et zones au plus").format(n=dm.MAX_WALLS))
+            return
+        x1, y1, x2, y2 = cells
+        if kind == "wall":
+            ax, ay = dm.image_to_mm(m, x1, y1)
+            bx, by = dm.image_to_mm(m, x2, y2)
+            self.walls.append([int(round(ax)), int(round(ay)), int(round(bx)), int(round(by))])
+        else:
+            ax, ay = dm.image_to_mm(m, x1, y2)        # coin bas gauche (y du robot vers le haut)
+            bx, by = dm.image_to_mm(m, x2, y1)
+            (self.no_go if kind == "no_go" else self.no_mop).append(
+                [int(round(ax)), int(round(ay)), int(round(bx)), int(round(by))])
+        self.restrict_dirty = True
+        self._fill_restrict()
+
+    def remove_shape(self, kind: str, index: int):
+        items = {"wall": self.walls, "no_go": self.no_go, "no_mop": self.no_mop}[kind]
+        if 0 <= index < len(items):
+            del items[index]
+            self.restrict_dirty = True
+            self._fill_restrict()
+
+    def _fill_restrict(self):
+        if not hasattr(self, "restrict_group"):
+            return
+        for row in self.restrict_rows:
+            self.restrict_group.remove(row)
+        self.restrict_rows = []
+        for kind, items, title in (("wall", self.walls, tr("Mur virtuel {n}")),
+                                   ("no_go", self.no_go, tr("Zone interdite {n}")),
+                                   ("no_mop", self.no_mop, tr("Zone sans lavage {n}"))):
+            for i, it in enumerate(items):
+                if kind == "wall":
+                    sub = tr("{len} m").format(len=decimal(math.hypot(it[2] - it[0], it[3] - it[1]) / 1000, 1))
+                else:
+                    sub = tr("{w} × {h} m").format(w=decimal(abs(it[2] - it[0]) / 1000, 1),
+                                                    h=decimal(abs(it[3] - it[1]) / 1000, 1))
+                row = Adw.ActionRow(title=title.format(n=i + 1), subtitle=sub)
+                b = Gtk.Button(icon_name="user-trash-symbolic", css_classes=["flat"], valign=Gtk.Align.CENTER,
+                               tooltip_text=tr("Retirer"))
+                b.connect("clicked", lambda b, kind=kind, i=i: self.remove_shape(kind, i))
+                row.add_suffix(b)
+                self.restrict_group.add(row)
+                self.restrict_rows.append(row)
+        self.restrict_empty.set_visible(not self.restrict_rows)
+        self.view.set_restricted(self.walls, self.no_go, self.no_mop)
+        self.restrict_actions.set_visible(self.restrict_dirty and self.mode == "restrict")
+        self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot())
+
+    def cancel_restricted(self):
+        m = self.map
+        self.walls, self.no_go, self.no_mop = (list(m.walls), list(m.no_go), list(m.no_mop)) if m else ([], [], [])
+        self.restrict_dirty = False
+        self._fill_restrict()
+
+    def save_restricted(self):
+        self.page.command(self.card, "mapedit", ("restricted", dm.restricted_params(self.walls, self.no_go,
+                                                                                    self.no_mop)))
+
+    def edited(self, what: str):
+        """Modification acceptée par l'aspirateur : appliquée ici, puis la carte est redemandée (le robot la refait :
+        fusion / division changent les pièces)."""
+        from .common import toast
+        m = self.map
+        if what == "rename" and self._pending_rename and m is not None:
+            rid, name = self._pending_rename
+            self._pending_rename = None
+            if rid in m.rooms:
+                m.rooms[rid].name = name
+                self.set_map(m, self.map_path)
+            toast(self, tr("Pièce renommée"))
+        elif what == "restricted":
+            if m is not None:
+                m.walls, m.no_go, m.no_mop = list(self.walls), list(self.no_go), list(self.no_mop)
+            self.restrict_dirty = False
+            self._fill_restrict()
+            toast(self, tr("Murs virtuels et zones interdites enregistrés dans l'aspirateur"))
+        else:
+            self.split_line = None
+            self.view.set_split_line(None)
+            toast(self, tr("Carte modifiée : elle va être actualisée"))
+        if (self.page.cloud or xc.XiaomiCloud.from_saved()) is not None:
+            GLib.timeout_add_seconds(self.REFETCH_SECONDS, lambda: (self.refresh(), False)[1])
+
+    REFETCH_SECONDS = 5
 
     # ------------------------------------------------ compte Xiaomi
     def login(self, then_refresh: bool = True):

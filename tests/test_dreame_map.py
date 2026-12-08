@@ -30,8 +30,10 @@ def saved_map_raw():
         [0x80] * 6,                  # y = 3 (haut) : mur
     ]
     pixels = bytes(v for row in rows for v in row)
-    info = {"seg_inf": {"1": {"name": base64.b64encode("Séjour".encode()).decode(), "type": 1},
-                        "2": {"type": 4}}}
+    info = {"seg_inf": {"1": {"name": base64.b64encode("Séjour".encode()).decode(), "type": 1, "nei_id": [2],
+                              "roomID": 5},
+                        "2": {"type": 4, "nei_id": [1]}},
+            "vw": {"line": [[-150, 0, 100, 0]], "rect": [[-100, -100, 0, 50, 9]], "mop": [], "bad": 1}}
     head = struct.pack("<hhb", 7, 1, 73) + struct.pack("<11h", 100, 200, 90, 0, 0, 0, 50, w, h, -150, -100)
     return head + pixels + json.dumps(info).encode()
 
@@ -129,6 +131,26 @@ class MapTest(unittest.TestCase):
         self.assertEqual(m.cleanset[2], [1, 3, 1, 1, 2, 0])
         self.assertEqual(m.path, [("S", [(-100, 0), (100, 0)])])
         self.assertEqual(dm.room_at(m, 6, 2), 2)
+
+    def test_map_edits(self):
+        """Modifier la carte (demande de Tof) : formes de dreame-vacuum, action locale 6.2 (paramètre 4)."""
+        m = dm.decode(make_map(rism=True))
+        self.assertEqual((m.saved_id, m.rooms[1].neighbors, m.rooms[1].unique_id), (7, (2,), 5))
+        self.assertEqual((m.walls, m.no_go, m.no_mop), ([[-150, 0, 100, 0]], [[-100, -100, 0, 50, 9]], []))
+        p = dm.rename_params(m, 1, "Salon")
+        self.assertEqual(p[0]["piid"], 4)
+        self.assertEqual(json.loads(p[0]["value"]), {"nsr": {"1": {"name": base64.b64encode(b"Salon").decode(),
+                                                                   "type": 0, "index": 0, "roomID": 5}}, "mapid": 7})
+        self.assertEqual(json.loads(dm.merge_params(m, 1, 2)[0]["value"]), {"msr": [1, 2], "mapid": 7})
+        self.assertEqual(json.loads(dm.split_params(m, 2, (10.4, -90, 10.4, 90))[0]["value"]),
+                         {"dsrid": [10, -90, 10, 90, 2], "mapid": 7})
+        vw = json.loads(dm.restricted_params(m.walls, [[0, 50, -100, -100, 9]], [])[0]["value"])["vw"]
+        self.assertEqual(vw, {"line": [[-150, 0, 100, 0]], "rect": [[-100, -100, 0, 50, 9]], "mop": []},
+                         "coins triés, valeur en plus gardée")
+        self.assertEqual(dm.room_crossed(m, (4.5, 0.2, 4.5, 3.8)), 2)
+        # carte du moment pendant un nettoyage : mapid = celui de la carte ENREGISTRÉE, murs repris de « rism »
+        f = dm.decode(make_map(rism=True, frame=True))
+        self.assertEqual((f.saved, f.saved_id, f.walls), (False, 7, [[-150, 0, 100, 0]]))
 
     def test_backups(self):
         import tempfile

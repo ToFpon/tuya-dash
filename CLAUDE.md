@@ -248,6 +248,22 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   pixel >> 2, 63 mur, 62 / 61 sol ; sinon pixel & 0x3F, 2 mur, 1 / 3 sol) → c'est ELLE qui est rendue, noms et types
   repris de « rism » (mêmes numéros) ; « rism » seulement quand la carte du moment est vide (robot sur sa base). Testé :
   `test_frame_map_while_cleaning`. Capture `--vacuum --map --live` (`demo_map.live_trace`).
+  MODIFIER LA CARTE (demande de Tof, « Éditeur de zone » et « Mur virtuel & zone d'accès restreint » de Xiaomi Home) :
+  modes « Modifier » et « Interdits » à côté de Pièces / Zones ; tout passe par l'action LOCALE 6.2 (paramètre 4, comme
+  les réglages par pièce), formes de dreame-vacuum (device.py) — `dreame_map.rename_params` {"nsr": {pièce: {name
+  base64, type 0, index 0, roomID}}, "mapid"}, `merge_params` {"msr": [a, b], "mapid"}, `split_params` {"dsrid":
+  [x1, y1, x2, y2, pièce], "mapid"} (mm), `restricted_params` {"vw": {"line", "rect", "mop"}} (remplace TOUT
+  l'ensemble ; valeurs en plus d'une zone gardées). « mapid » = numéro de la carte ENREGISTRÉE (`MapData.saved_id`,
+  celui de « rism » ; carte du moment pendant un nettoyage : celui de rism quand même). Voisines (« nei_id ») =
+  choix de « Fusionner avec » (inconnues : toutes les autres). Mode Modifier : clic = pièce, glisser = ligne de
+  division (orange, pièce traversée choisie : `room_crossed`) ; confirmations avant fusion / division ; rien pendant
+  que le robot bouge (`_busy_robot`). Mode Interdits : Mur / Zone interdite / Sans lavage puis glisser (murs rouges,
+  zones rouges ou violettes, montrés dans TOUS les modes, lus dans « vw » de la carte), liste avec corbeille,
+  « Enregistrer dans l'aspirateur » / « Annuler les changements » (`restrict_dirty`), 20 au plus. Accepté →
+  `MapSection.edited` (nom changé tout de suite, carte redemandée 5 s après). Volume de la voix (7.1) : curseur des
+  Réglages, envoyé 400 ms après le dernier mouvement. PAS ESSAYÉ sur un vrai X20+ ici : essais chez Tof (sauvegarde
+  de la carte dans Xiaomi Home avant). Testé : `test_map_edits`, fin d'`aspirateur` d'ui_smoke ; captures
+  `--vacuum --map --edit` / `--restrict`.
   Tests : `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - Arrière-plan et commandes pour Mentor (étape 1 de l'assistant vocal de Tof ; Mentor = appli à part, dépôt

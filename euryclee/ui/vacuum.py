@@ -100,6 +100,18 @@ class VacuumCard(Gtk.Box):
         self.lock.connect("notify::active", lambda r, *_: None if self._quiet else self.page.command(
             self, "set", ("child_lock", 1 if r.get_active() else 0)))
         settings_g.add(self.lock)
+        # volume de la voix (7.1, 0-100 %) : envoyé 400 ms après le dernier mouvement, jamais bousculé pendant
+        # qu'on le tient (même règle que les curseurs des détails)
+        self.volume_row = Adw.ActionRow(title=tr("Volume de la voix"))
+        self.volume = Gtk.Scale(orientation=Gtk.Orientation.HORIZONTAL, hexpand=True, width_request=200,
+                                valign=Gtk.Align.CENTER, draw_value=False,
+                                adjustment=Gtk.Adjustment(lower=0, upper=100, step_increment=5, page_increment=10))
+        self.volume_lab = Gtk.Label(css_classes=["numeric", "dim-label"], width_chars=5, xalign=1)
+        self.volume.connect("value-changed", self._volume_moved)
+        self.volume_row.add_suffix(self.volume)
+        self.volume_row.add_suffix(self.volume_lab)
+        self._volume_timer = 0
+        settings_g.add(self.volume_row)
         self.append(settings_g)
 
         station = Adw.PreferencesGroup(title=tr("Station"))
@@ -144,6 +156,20 @@ class VacuumCard(Gtk.Box):
         self.append(logs)
         self.update(self.state)
 
+    def _volume_moved(self, scale):
+        val = int(round(scale.get_value()))
+        self.volume_lab.set_label(f"{val} %")
+        if self._quiet:
+            return
+        if self._volume_timer:
+            GLib.source_remove(self._volume_timer)
+        self._volume_timer = GLib.timeout_add(400, self._send_volume)
+
+    def _send_volume(self):
+        self._volume_timer = 0
+        self.page.command(self, "set", ("volume", int(round(self.volume.get_value()))))
+        return False
+
     def update(self, state: vb.VacuumState):
         self.state = state
         v = state.values
@@ -183,6 +209,11 @@ class VacuumCard(Gtk.Box):
             self.mop.set_visible(v.get("waterbox", 1) != 0 or "mop_mode" in v)
             self.lock.set_sensitive(online and "child_lock" in v)
             self.lock.set_active(v.get("child_lock") == 1)
+            self.volume_row.set_visible(isinstance(v.get("volume"), int))
+            self.volume_row.set_sensitive(online)
+            if isinstance(v.get("volume"), int) and not self._volume_timer:
+                self.volume.set_value(max(0, min(100, v["volume"])))
+                self.volume_lab.set_label(f"{max(0, min(100, v['volume']))} %")
             for key, (row, bar, lab) in self.levels.items():
                 val = v.get(key)
                 row.set_visible(isinstance(val, int))
@@ -262,6 +293,10 @@ class VacuumPage(Gtk.ScrolledWindow):
                 toast(card, tr("Nettoyage des zones lancé"))
             elif card is not None and name == "cleanset":
                 toast(card, tr("Réglages des pièces enregistrés dans l'aspirateur"))
+            elif card is not None and name in ("rename", "merge", "split", "restricted"):
+                section = getattr(card, "map_section", None)
+                if section is not None:
+                    section.edited(name)
             return False
         GLib.idle_add(show)
 
@@ -277,6 +312,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             link.clean_zones(arg)
         elif kind == "cleanset":
             link.save_cleanset(arg)
+        elif kind == "mapedit":
+            link.edit_map(*arg)
         else:
             link.set(*arg)
 

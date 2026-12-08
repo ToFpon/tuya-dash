@@ -4,7 +4,7 @@
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
         [--group [--group-detail]] (groupe de démonstration « Séjour » en tête des Lumières, sa fenêtre)
-        [--vacuum [--map [--live]] [--rooms=1,2 | --zones] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
+        [--vacuum [--map [--live]] [--rooms=1,2 | --zones | --edit | --restrict] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import json
@@ -125,6 +125,22 @@ def ready(win):
                     card.map_section.add_zone((66, 6, 92, 26))
             return False
         GLib.timeout_add(1500, zones)
+    if "edit" in opts or "restrict" in opts:     # mode Modifier (pièce choisie, ligne de division) / Interdits
+        def edit():
+            page = win.vacuum_page
+            if page is not None:
+                for card in page.cards.values():
+                    sec = card.map_section
+                    if "edit" in opts:
+                        sec.edit_mode.set_active(True)
+                        sec.add_shape("split", (80, 8, 80, 48))
+                    else:
+                        sec.restrict_mode.set_active(True)
+                        sec.add_shape("wall", (34, 30, 34, 56))
+                        sec.add_shape("no_go", (66, 56, 82, 72))
+                        sec.add_shape("no_mop", (40, 6, 58, 22))
+            return False
+        GLib.timeout_add(1500, edit)
     if "mapzoom" in opts:               # carte zoomée (×N autour du milieu)
         def mapzoom():
             page = win.vacuum_page

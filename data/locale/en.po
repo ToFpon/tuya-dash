@@ -330,7 +330,7 @@ msgid "Dans Euryclée"
 msgstr "In Euryclée"
 
 #: euryclee/ui/detail.py:539 euryclee/ui/groups.py:249
-#: euryclee/ui/vacuum.py:315
+#: euryclee/ui/vacuum.py:356
 msgid "Nom"
 msgstr "Name"
 
@@ -353,7 +353,7 @@ msgstr ""
 msgid "Informations"
 msgstr "Information"
 
-#: euryclee/ui/detail.py:557 euryclee/ui/vacuum.py:318
+#: euryclee/ui/detail.py:557 euryclee/ui/vacuum.py:359
 msgid "Modèle"
 msgstr "Model"
 
@@ -487,7 +487,7 @@ msgid "Touche"
 msgstr "Key"
 
 #: euryclee/ui/detail.py:480 euryclee/ui/scenes.py:223
-#: euryclee/ui/vacuum.py:110 euryclee/ui/vacuum.py:173
+#: euryclee/ui/vacuum.py:122 euryclee/ui/vacuum.py:199
 msgid "Lancer"
 msgstr "Run"
 
@@ -541,7 +541,7 @@ msgid "Supprimer le groupe"
 msgstr "Delete group"
 
 #: euryclee/ui/groups.py:236 euryclee/ui/preferences.py:248
-#: euryclee/ui/vacuum.py:294 euryclee/ui/vacuum_map.py:314
+#: euryclee/ui/vacuum.py:335 euryclee/ui/vacuum_map.py:459
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -773,7 +773,7 @@ msgstr "Hidden tiles"
 msgid "Afficher les tuiles masquées"
 msgstr "Show hidden tiles"
 
-#: euryclee/ui/preferences.py:160
+#: euryclee/ui/preferences.py:160 euryclee/ui/vacuum_map.py:1194
 msgid "Retirer"
 msgstr "Remove"
 
@@ -1172,7 +1172,7 @@ msgstr "Connected"
 msgid "Connexion…"
 msgstr "Connecting…"
 
-#: euryclee/ui/texts.py:215 euryclee/ui/vacuum.py:153
+#: euryclee/ui/texts.py:215 euryclee/ui/vacuum.py:179
 msgid "Injoignable"
 msgstr "Unreachable"
 
@@ -1226,7 +1226,7 @@ msgstr[1] "{n} of {total} on"
 msgid "Allumée · {w} W"
 msgstr "On · {w} W"
 
-#: euryclee/ui/texts.py:197 euryclee/ui/vacuum.py:166
+#: euryclee/ui/texts.py:197 euryclee/ui/vacuum.py:192
 msgid "Batterie {pct} %"
 msgstr "Battery {pct} %"
 
@@ -1279,8 +1279,8 @@ msgstr "High"
 msgid "{h} h {m:02d}"
 msgstr "{h} h {m:02d}"
 
-#: euryclee/ui/vacuum.py:90 euryclee/ui/vacuum_map.py:37
-#: euryclee/ui/vacuum_map.py:518 euryclee/ui/vacuum_map.py:578
+#: euryclee/ui/vacuum.py:90 euryclee/ui/vacuum_map.py:38
+#: euryclee/ui/vacuum_map.py:677 euryclee/ui/vacuum_map.py:748
 msgid "Aspiration"
 msgstr "Suction"
 
@@ -1385,66 +1385,70 @@ msgid "Les boutons de l'aspirateur ne répondent plus"
 msgstr "The vacuum's buttons no longer respond"
 
 #: euryclee/ui/vacuum.py:105
+msgid "Volume de la voix"
+msgstr "Voice volume"
+
+#: euryclee/ui/vacuum.py:117
 msgid "Station"
 msgstr "Dock"
 
-#: euryclee/ui/vacuum.py:107
+#: euryclee/ui/vacuum.py:119
 msgid "Vider le bac à poussière"
 msgstr "Empty the dust bin"
 
-#: euryclee/ui/vacuum.py:107
+#: euryclee/ui/vacuum.py:119
 msgid "Laver la serpillière"
 msgstr "Wash the mop"
 
-#: euryclee/ui/vacuum.py:108
+#: euryclee/ui/vacuum.py:120
 msgid "Sécher la serpillière"
 msgstr "Dry the mop"
 
-#: euryclee/ui/vacuum.py:120
+#: euryclee/ui/vacuum.py:132
 msgid "Entretien"
 msgstr "Maintenance"
 
-#: euryclee/ui/vacuum.py:120
+#: euryclee/ui/vacuum.py:132
 msgid "Durée de vie restante des pièces"
 msgstr "Remaining life of the parts"
 
-#: euryclee/ui/vacuum.py:122
+#: euryclee/ui/vacuum.py:134
 msgid "Brosse principale"
 msgstr "Main brush"
 
-#: euryclee/ui/vacuum.py:122
+#: euryclee/ui/vacuum.py:134
 msgid "Brosse latérale"
 msgstr "Side brush"
 
-#: euryclee/ui/vacuum.py:123
+#: euryclee/ui/vacuum.py:135
 msgid "Filtre"
 msgstr "Filter"
 
-#: euryclee/ui/vacuum.py:123
+#: euryclee/ui/vacuum.py:135
 msgid "Serpillière"
 msgstr "Mop"
 
-#: euryclee/ui/vacuum.py:135
+#: euryclee/ui/vacuum.py:147
 msgid "Nettoyages"
 msgstr "Cleanings"
 
-#: euryclee/ui/vacuum.py:136
+#: euryclee/ui/vacuum.py:148
 msgid "Dernier nettoyage"
 msgstr "Last cleaning"
 
-#: euryclee/ui/vacuum.py:140
+#: euryclee/ui/vacuum.py:152
 msgid "Depuis la mise en service"
 msgstr "Since first use"
 
-#: euryclee/ui/vacuum.py:290
+#: euryclee/ui/vacuum.py:331
 msgid "Ajouter un aspirateur Xiaomi"
 msgstr "Add a Xiaomi vacuum"
 
-#: euryclee/ui/vacuum.py:297
+#: euryclee/ui/vacuum.py:338
 msgid "Ajouter"
 msgstr "Add"
 
-#: euryclee/ui/vacuum.py:304
+#: euryclee/ui/vacuum.py:345
 msgid ""
 "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
 "Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
@@ -1454,27 +1458,27 @@ msgstr ""
 "Tokens Extractor”. After that, everything stays local. Give the vacuum a "
 "fixed IP address in your router."
 
-#: euryclee/ui/vacuum.py:307
+#: euryclee/ui/vacuum.py:348
 msgid "Coller la sortie de l'extracteur"
 msgstr "Paste the extractor's output"
 
-#: euryclee/ui/vacuum.py:308
+#: euryclee/ui/vacuum.py:349
 msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
 msgstr "The NAME, IP, TOKEN and MODEL lines fill in the fields"
 
-#: euryclee/ui/vacuum.py:310
+#: euryclee/ui/vacuum.py:351
 msgid "Coller"
 msgstr "Paste"
 
-#: euryclee/ui/vacuum.py:316
+#: euryclee/ui/vacuum.py:357
 msgid "Adresse IP"
 msgstr "IP address"
 
-#: euryclee/ui/vacuum.py:317
+#: euryclee/ui/vacuum.py:358
 msgid "Token (32 caractères)"
 msgstr "Token (32 characters)"
 
-#: euryclee/ui/vacuum.py:342
+#: euryclee/ui/vacuum.py:383
 msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
 msgstr "No NAME, IP, TOKEN or MODEL line in the clipboard"
 
@@ -1482,112 +1486,127 @@ msgstr "No NAME, IP, TOKEN or MODEL line in the clipboard"
 msgid "État {code}"
 msgstr "State {code}"
 
-#: euryclee/ui/vacuum.py:154
+#: euryclee/ui/vacuum.py:180
 msgid "Le token est refusé : récupérez-le de nouveau"
 msgstr "The token is refused: get it again"
 
-#: euryclee/ui/vacuum.py:256
+#: euryclee/ui/vacuum.py:291
 msgid "Nettoyage des pièces lancé"
 msgstr "Room cleaning started"
 
-#: euryclee/ui/vacuum.py:363
+#: euryclee/ui/vacuum.py:404
 msgid "Donnez-lui un nom"
 msgstr "Give it a name"
 
-#: euryclee/ui/vacuum.py:364
+#: euryclee/ui/vacuum.py:405
 msgid "Adresse IP invalide (par exemple 192.168.0.40)"
 msgstr "Invalid IP address (for example 192.168.0.40)"
 
-#: euryclee/ui/vacuum.py:365
+#: euryclee/ui/vacuum.py:406
 msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
 msgstr "The token is 32 characters long (digits and letters a to f)"
 
-#: euryclee/ui/vacuum.py:366
+#: euryclee/ui/vacuum.py:407
 msgid ""
 "Modèle pas encore pris en charge : seul le Xiaomi X20+ (xiaomi.vacuum."
 "c102gl) l'est"
 msgstr ""
 "Model not supported yet: only the Xiaomi X20+ (xiaomi.vacuum.c102gl) is"
 
-#: euryclee/ui/vacuum.py:163
+#: euryclee/ui/vacuum.py:189
 msgid "Erreur n° {n}"
 msgstr "Error no. {n}"
 
-#: euryclee/ui/vacuum.py:253
+#: euryclee/ui/vacuum.py:288
 msgid "« {name} » n'a pas répondu à la commande"
 msgstr "“{name}” did not respond to the command"
 
-#: euryclee/ui/vacuum.py:258
+#: euryclee/ui/vacuum.py:293
 msgid "Nettoyage des zones lancé"
 msgstr "Zone cleaning started"
 
-#: euryclee/ui/vacuum.py:155
+#: euryclee/ui/vacuum.py:181
 msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
 msgstr "Check that it is on and that its address ({ip}) has not changed"
 
-#: euryclee/ui/vacuum.py:173
+#: euryclee/ui/vacuum.py:199
 msgid "Arrêter"
 msgstr "Stop"
 
-#: euryclee/ui/vacuum.py:173
+#: euryclee/ui/vacuum.py:199
 msgid "Reprendre"
 msgstr "Resume"
 
-#: euryclee/ui/vacuum.py:260
+#: euryclee/ui/vacuum.py:295
 msgid "Réglages des pièces enregistrés dans l'aspirateur"
 msgstr "Room settings saved in the vacuum"
 
-#: euryclee/ui/vacuum.py:195
+#: euryclee/ui/vacuum.py:226
 msgid "{n} nettoyage"
 msgid_plural "{n} nettoyages"
 msgstr[0] "{n} cleaning"
 msgstr[1] "{n} cleanings"
 
-#: euryclee/ui/vacuum_map.py:37
+#: euryclee/ui/vacuum_map.py:38
 msgid "Lavage"
 msgstr "Mopping"
 
-#: euryclee/ui/vacuum_map.py:37
+#: euryclee/ui/vacuum_map.py:38
 msgid "Aspiration et lavage"
 msgstr "Vacuuming and mopping"
 
-#: euryclee/ui/vacuum_map.py:329
+#: euryclee/ui/vacuum_map.py:474
 msgid "Serveur"
 msgstr "Server"
 
-#: euryclee/ui/vacuum_map.py:424 euryclee/ui/vacuum_map.py:414
+#: euryclee/ui/vacuum_map.py:569 euryclee/ui/vacuum_map.py:559
 msgid "Valider"
 msgstr "Confirm"
 
-#: euryclee/ui/vacuum_map.py:521 euryclee/ui/vacuum_map.py:585
+#: euryclee/ui/vacuum_map.py:680 euryclee/ui/vacuum_map.py:755
 msgid "Passages"
 msgstr "Passes"
 
-#: euryclee/ui/vacuum_map.py:795
+#: euryclee/ui/vacuum_map.py:1086
+msgid ""
+"Les deux pièces n'en feront plus qu'une. Pour revenir en arrière, il faudra "
+"la diviser de nouveau."
+msgstr ""
+"The two rooms will become one. To undo it, you will have to split it again."
+
+#: euryclee/ui/vacuum_map.py:1100
+msgid ""
+"La pièce sera coupée en deux le long de la ligne tracée ; la nouvelle pièce "
+"recevra un nom par défaut."
+msgstr ""
+"The room will be cut in two along the drawn line; the new room gets a "
+"default name."
+
+#: euryclee/ui/vacuum_map.py:1282
 msgid "Carte à jour, sauvegardée"
 msgstr "Map updated and backed up"
 
-#: euryclee/ui/vacuum_map.py:801
+#: euryclee/ui/vacuum_map.py:1288
 msgid "Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"
 msgstr "Signed out of the Xiaomi account (backed-up maps stay)"
 
-#: euryclee/ui/vacuum_map.py:33 euryclee/ui/vacuum_map.py:30
+#: euryclee/ui/vacuum_map.py:34 euryclee/ui/vacuum_map.py:31
 msgid "Pièce {n}"
 msgstr "Room {n}"
 
-#: euryclee/ui/vacuum_map.py:41
+#: euryclee/ui/vacuum_map.py:42
 msgid "Niveau {n}"
 msgstr "Level {n}"
 
-#: euryclee/ui/vacuum_map.py:310
+#: euryclee/ui/vacuum_map.py:455
 msgid "Compte Xiaomi"
 msgstr "Xiaomi account"
 
-#: euryclee/ui/vacuum_map.py:317
+#: euryclee/ui/vacuum_map.py:462
 msgid "Se connecter"
 msgstr "Sign in"
 
-#: euryclee/ui/vacuum_map.py:324
+#: euryclee/ui/vacuum_map.py:469
 msgid ""
 "Seulement pour la carte : l'aspirateur ne la donne pas en local. Le mot de "
 "passe n'est jamais gardé ; Euryclée garde une clé de session dans un fichier "
@@ -1596,47 +1615,47 @@ msgstr ""
 "Only for the map: the vacuum does not give it locally. The password is never "
 "kept; Euryclée keeps a session key in a private file."
 
-#: euryclee/ui/vacuum_map.py:327
+#: euryclee/ui/vacuum_map.py:472
 msgid "Courriel, téléphone ou identifiant Xiaomi"
 msgstr "Xiaomi email, phone or ID"
 
-#: euryclee/ui/vacuum_map.py:328
+#: euryclee/ui/vacuum_map.py:473
 msgid "Mot de passe"
 msgstr "Password"
 
-#: euryclee/ui/vacuum_map.py:336
+#: euryclee/ui/vacuum_map.py:481
 msgid "Code"
 msgstr "Code"
 
-#: euryclee/ui/vacuum_map.py:363
+#: euryclee/ui/vacuum_map.py:508
 msgid "Compte ou mot de passe refusé"
 msgstr "Account or password refused"
 
-#: euryclee/ui/vacuum_map.py:447
+#: euryclee/ui/vacuum_map.py:601
 msgid "Carte et pièces"
 msgstr "Map and rooms"
 
-#: euryclee/ui/vacuum_map.py:452
+#: euryclee/ui/vacuum_map.py:606
 msgid "Actualiser la carte (compte Xiaomi)"
 msgstr "Refresh the map (Xiaomi account)"
 
-#: euryclee/ui/vacuum_map.py:455
+#: euryclee/ui/vacuum_map.py:609
 msgid "Plus"
 msgstr "More"
 
-#: euryclee/ui/vacuum_map.py:458
+#: euryclee/ui/vacuum_map.py:612
 msgid "Ouvrir le dossier des sauvegardes"
 msgstr "Open the backups folder"
 
-#: euryclee/ui/vacuum_map.py:459
+#: euryclee/ui/vacuum_map.py:613
 msgid "Se déconnecter du compte Xiaomi"
 msgstr "Sign out of the Xiaomi account"
 
-#: euryclee/ui/vacuum_map.py:468
+#: euryclee/ui/vacuum_map.py:622
 msgid "Afficher la carte et nettoyer pièce par pièce"
 msgstr "Show the map and clean room by room"
 
-#: euryclee/ui/vacuum_map.py:469
+#: euryclee/ui/vacuum_map.py:623
 msgid ""
 "L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le "
 "nettoyage des pièces passe en local"
@@ -1644,169 +1663,323 @@ msgstr ""
 "The vacuum only gives its map through your Xiaomi account; room cleaning "
 "then works locally"
 
-#: euryclee/ui/vacuum_map.py:471
+#: euryclee/ui/vacuum_map.py:625
 msgid "Se connecter…"
 msgstr "Sign in…"
 
-#: euryclee/ui/vacuum_map.py:482
+#: euryclee/ui/vacuum_map.py:637
 msgid "Zoomer (molette)"
 msgstr "Zoom in (mouse wheel)"
 
-#: euryclee/ui/vacuum_map.py:483
+#: euryclee/ui/vacuum_map.py:638
 msgid "Dézoomer"
 msgstr "Zoom out"
 
-#: euryclee/ui/vacuum_map.py:484
+#: euryclee/ui/vacuum_map.py:639
 msgid "Carte entière"
 msgstr "Whole map"
 
-#: euryclee/ui/vacuum_map.py:492 euryclee/ui/vacuum_map.py:505
+#: euryclee/ui/vacuum_map.py:647 euryclee/ui/vacuum_map.py:664
 msgid "Pièces"
 msgstr "Rooms"
 
-#: euryclee/ui/vacuum_map.py:493 euryclee/ui/vacuum_map.py:512
+#: euryclee/ui/vacuum_map.py:648 euryclee/ui/vacuum_map.py:671
 msgid "Zones"
 msgstr "Zones"
 
-#: euryclee/ui/vacuum_map.py:505
+#: euryclee/ui/vacuum_map.py:649
+msgid "Modifier"
+msgstr "Edit"
+
+#: euryclee/ui/vacuum_map.py:650
+msgid "Renommer, fusionner ou diviser les pièces"
+msgstr "Rename, merge or split rooms"
+
+#: euryclee/ui/vacuum_map.py:651
+msgid "Interdits"
+msgstr "No-go"
+
+#: euryclee/ui/vacuum_map.py:652 euryclee/ui/vacuum_map.py:1114
+msgid "Murs virtuels et zones interdites"
+msgstr "Virtual walls and no-go zones"
+
+#: euryclee/ui/vacuum_map.py:664
 msgid "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"
 msgstr "Tick the rooms to clean, or click them on the map"
 
-#: euryclee/ui/vacuum_map.py:514
+#: euryclee/ui/vacuum_map.py:673
 msgid "Tout effacer"
 msgstr "Clear all"
 
-#: euryclee/ui/vacuum_map.py:524 euryclee/ui/vacuum_map.py:645
+#: euryclee/ui/vacuum_map.py:685 euryclee/ui/vacuum_map.py:820
 msgid "Nettoyer les pièces choisies"
 msgstr "Clean the chosen rooms"
 
-#: euryclee/ui/vacuum_map.py:575
+#: euryclee/ui/vacuum_map.py:745
 msgid "Mode"
 msgstr "Mode"
 
-#: euryclee/ui/vacuum_map.py:581
+#: euryclee/ui/vacuum_map.py:751
 msgid "Sortie d'eau pour le lavage"
 msgstr "Water output for mopping"
 
-#: euryclee/ui/vacuum_map.py:641
+#: euryclee/ui/vacuum_map.py:816
 msgid "Nettoyer les zones"
 msgstr "Clean the zones"
 
-#: euryclee/ui/vacuum_map.py:366
+#: euryclee/ui/vacuum_map.py:1001
+msgid "Modifier la carte"
+msgstr "Edit the map"
+
+#: euryclee/ui/vacuum_map.py:1002
+msgid ""
+"Cliquez sur une pièce pour la choisir ; pour la diviser, tracez une ligne "
+"qui la traverse. Les changements sont enregistrés dans l'aspirateur : Xiaomi "
+"Home les voit aussi."
+msgstr ""
+"Click a room to choose it; to split it, draw a line across it. Changes are "
+"saved in the vacuum: Xiaomi Home sees them too."
+
+#: euryclee/ui/vacuum_map.py:1006
+msgid "Renommer…"
+msgstr "Rename…"
+
+#: euryclee/ui/vacuum_map.py:1010
+msgid "Fusionner avec"
+msgstr "Merge with"
+
+#: euryclee/ui/vacuum_map.py:1011
+msgid "Fusionner…"
+msgstr "Merge…"
+
+#: euryclee/ui/vacuum_map.py:1016 euryclee/ui/vacuum_map.py:1102
+msgid "Diviser"
+msgstr "Split"
+
+#: euryclee/ui/vacuum_map.py:1017
+msgid "Diviser…"
+msgstr "Split…"
+
+#: euryclee/ui/vacuum_map.py:1034
+msgid "Aucune pièce choisie"
+msgstr "No room chosen"
+
+#: euryclee/ui/vacuum_map.py:1035
+msgid "Cliquez sur une pièce de la carte"
+msgstr "Click a room on the map"
+
+#: euryclee/ui/vacuum_map.py:1050
+msgid "Ligne tracée : elle coupera la pièce en deux"
+msgstr "Line drawn: it will cut the room in two"
+
+#: euryclee/ui/vacuum_map.py:1051
+msgid "Tracez une ligne qui traverse la pièce, en glissant sur la carte"
+msgstr "Draw a line across the room by dragging on the map"
+
+#: euryclee/ui/vacuum_map.py:1115
+msgid ""
+"Le robot ne franchit pas un mur virtuel et n'entre pas dans une zone "
+"interdite ; une zone sans lavage est seulement aspirée. Choisissez quoi "
+"tracer, puis glissez sur la carte."
+msgstr ""
+"The robot never crosses a virtual wall or enters a no-go zone; a no-mop zone "
+"is only vacuumed. Choose what to draw, then drag on the map."
+
+#: euryclee/ui/vacuum_map.py:1120
+msgid "Mur"
+msgstr "Wall"
+
+#: euryclee/ui/vacuum_map.py:1120
+msgid "Zone interdite"
+msgstr "No-go zone"
+
+#: euryclee/ui/vacuum_map.py:1120
+msgid "Sans lavage"
+msgstr "No mop"
+
+#: euryclee/ui/vacuum_map.py:1128
+msgid "Aucun mur virtuel ni zone interdite"
+msgstr "No virtual wall or no-go zone"
+
+#: euryclee/ui/vacuum_map.py:1132
+msgid "Annuler les changements"
+msgstr "Discard changes"
+
+#: euryclee/ui/vacuum_map.py:1134
+msgid "Enregistrer dans l'aspirateur"
+msgstr "Save to the vacuum"
+
+#: euryclee/ui/vacuum_map.py:1183
+msgid "Mur virtuel {n}"
+msgstr "Virtual wall {n}"
+
+#: euryclee/ui/vacuum_map.py:1184
+msgid "Zone interdite {n}"
+msgstr "No-go zone {n}"
+
+#: euryclee/ui/vacuum_map.py:1185
+msgid "Zone sans lavage {n}"
+msgstr "No-mop zone {n}"
+
+#: euryclee/ui/vacuum_map.py:1225
+msgid "Pièce renommée"
+msgstr "Room renamed"
+
+#: euryclee/ui/vacuum_map.py:511
 msgid "Réponse inattendue de Xiaomi ({msg})"
 msgstr "Unexpected answer from Xiaomi ({msg})"
 
-#: euryclee/ui/vacuum_map.py:373
+#: euryclee/ui/vacuum_map.py:518
 msgid "Donnez le compte et le mot de passe"
 msgstr "Enter the account and the password"
 
-#: euryclee/ui/vacuum_map.py:406
+#: euryclee/ui/vacuum_map.py:551
 msgid "Recopiez les caractères de l'image"
 msgstr "Type the characters of the image"
 
-#: euryclee/ui/vacuum_map.py:428
+#: euryclee/ui/vacuum_map.py:573
 msgid "Xiaomi a envoyé un code à {dest}"
 msgstr "Xiaomi sent a code to {dest}"
 
-#: euryclee/ui/vacuum_map.py:618
+#: euryclee/ui/vacuum_map.py:788
 msgid "{n} passage"
 msgid_plural "{n} passages"
 msgstr[0] "{n} pass"
 msgstr[1] "{n} passes"
 
-#: euryclee/ui/vacuum_map.py:684
+#: euryclee/ui/vacuum_map.py:864
 msgid "Retirer cette zone"
 msgstr "Remove this zone"
 
-#: euryclee/ui/vacuum_map.py:786
+#: euryclee/ui/vacuum_map.py:1038
+msgid "Pendant un nettoyage, la carte ne se modifie pas"
+msgstr "The map cannot be edited during cleaning"
+
+#: euryclee/ui/vacuum_map.py:1068
+msgid "Renommer « {name} »"
+msgstr "Rename “{name}”"
+
+#: euryclee/ui/vacuum_map.py:1085
+msgid "Fusionner « {a} » et « {b} » ?"
+msgstr "Merge “{a}” and “{b}”?"
+
+#: euryclee/ui/vacuum_map.py:1099
+msgid "Diviser « {name} » ?"
+msgstr "Split “{name}”?"
+
+#: euryclee/ui/vacuum_map.py:1231
+msgid "Murs virtuels et zones interdites enregistrés dans l'aspirateur"
+msgstr "Virtual walls and no-go zones saved in the vacuum"
+
+#: euryclee/ui/vacuum_map.py:1235
+msgid "Carte modifiée : elle va être actualisée"
+msgstr "Map changed: it will be refreshed"
+
+#: euryclee/ui/vacuum_map.py:1273
 msgid "Session Xiaomi expirée : reconnectez-vous"
 msgstr "Xiaomi session expired: sign in again"
 
-#: euryclee/ui/vacuum_map.py:30
+#: euryclee/ui/vacuum_map.py:31
 msgid "Salon"
 msgstr "Living room"
 
-#: euryclee/ui/vacuum_map.py:30 euryclee/ui/vacuum_map.py:32
+#: euryclee/ui/vacuum_map.py:31 euryclee/ui/vacuum_map.py:33
 msgid "Chambre"
 msgstr "Bedroom"
 
-#: euryclee/ui/vacuum_map.py:30 euryclee/ui/vacuum_map.py:32
+#: euryclee/ui/vacuum_map.py:31 euryclee/ui/vacuum_map.py:33
 msgid "Bureau"
 msgstr "Study"
 
-#: euryclee/ui/vacuum_map.py:30
+#: euryclee/ui/vacuum_map.py:31
 msgid "Cuisine"
 msgstr "Kitchen"
 
-#: euryclee/ui/vacuum_map.py:31
+#: euryclee/ui/vacuum_map.py:32
 msgid "Salle à manger"
 msgstr "Dining room"
 
-#: euryclee/ui/vacuum_map.py:31
+#: euryclee/ui/vacuum_map.py:32
 msgid "Salle de bain"
 msgstr "Bathroom"
 
-#: euryclee/ui/vacuum_map.py:31
+#: euryclee/ui/vacuum_map.py:32
 msgid "Balcon"
 msgstr "Balcony"
 
-#: euryclee/ui/vacuum_map.py:31
+#: euryclee/ui/vacuum_map.py:32
 msgid "Couloir"
 msgstr "Corridor"
 
-#: euryclee/ui/vacuum_map.py:31
+#: euryclee/ui/vacuum_map.py:32
 msgid "Buanderie"
 msgstr "Utility room"
 
-#: euryclee/ui/vacuum_map.py:32
+#: euryclee/ui/vacuum_map.py:33
 msgid "Dressing"
 msgstr "Walk-in closet"
 
-#: euryclee/ui/vacuum_map.py:361
+#: euryclee/ui/vacuum_map.py:506
 msgid "Pas de connexion aux serveurs de Xiaomi ({msg})"
 msgstr "No connection to the Xiaomi servers ({msg})"
 
-#: euryclee/ui/vacuum_map.py:365
+#: euryclee/ui/vacuum_map.py:510
 msgid "Code refusé ou expiré ({msg})"
 msgstr "Code refused or expired ({msg})"
 
-#: euryclee/ui/vacuum_map.py:512
+#: euryclee/ui/vacuum_map.py:671
 msgid "Tracez des rectangles sur la carte en glissant ({n} au plus)"
 msgstr "Drag rectangles on the map ({n} at most)"
 
-#: euryclee/ui/vacuum_map.py:560
+#: euryclee/ui/vacuum_map.py:730
 msgid "Carte du {when}"
 msgstr "Map of {when}"
 
-#: euryclee/ui/vacuum_map.py:641
+#: euryclee/ui/vacuum_map.py:816
 msgid "Nettoyer {n} zone"
 msgid_plural "Nettoyer {n} zones"
 msgstr[0] "Clean {n} zone"
 msgstr[1] "Clean {n} zones"
 
-#: euryclee/ui/vacuum_map.py:644
+#: euryclee/ui/vacuum_map.py:819
 msgid "Nettoyer {n} pièce"
 msgid_plural "Nettoyer {n} pièces"
 msgstr[0] "Clean {n} room"
 msgstr[1] "Clean {n} rooms"
 
-#: euryclee/ui/vacuum_map.py:660
+#: euryclee/ui/vacuum_map.py:840
 msgid "{n} zones au plus"
 msgstr "{n} zones at most"
 
-#: euryclee/ui/vacuum_map.py:681
+#: euryclee/ui/vacuum_map.py:1069
+msgid "Renommer"
+msgstr "Rename"
+
+#: euryclee/ui/vacuum_map.py:1087
+msgid "Fusionner"
+msgstr "Merge"
+
+#: euryclee/ui/vacuum_map.py:1155
+msgid "{n} murs et zones au plus"
+msgstr "{n} walls and zones at most"
+
+#: euryclee/ui/vacuum_map.py:861
 msgid "Zone {n}"
 msgstr "Zone {n}"
 
-#: euryclee/ui/vacuum_map.py:682
+#: euryclee/ui/vacuum_map.py:862 euryclee/ui/vacuum_map.py:1190
 msgid "{w} × {h} m"
 msgstr "{w} × {h} m"
 
-#: euryclee/ui/vacuum_map.py:789
+#: euryclee/ui/vacuum_map.py:1188
+msgid "{len} m"
+msgstr "{len} m"
+
+#: euryclee/ui/vacuum_map.py:1276
 msgid "Carte pas reçue ({msg})"
 msgstr "Map not received ({msg})"
 
-#: euryclee/ui/vacuum_map.py:791
+#: euryclee/ui/vacuum_map.py:1278
 msgid "Carte illisible ({msg})"
 msgstr "Unreadable map ({msg})"
 
@@ -2120,10 +2293,3 @@ msgstr "{ok} of {n} connections"
 #: euryclee/ui/window.py:818
 msgid "{name} : {pct} %"
 msgstr "{name}: {pct} %"
-
-#~ msgid "API cloud (scènes)"
-#~ msgstr "Cloud API (scenes)"
-
-#~ msgid ""
-#~ "Seulement pour l'onglet Scènes, s'il est activé dans les Fonctionnalités"
-#~ msgstr "Only for the Scenes tab, if turned on in Features"
