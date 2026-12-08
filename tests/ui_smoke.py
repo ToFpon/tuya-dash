@@ -818,6 +818,41 @@ def aspirateur(win):
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
         check(not sec.selected and not sec.clean_button.get_sensitive(), "nettoyage fini : pièces décochées toutes seules")
+        # suivi en direct pendant un nettoyage (demande de Tof, comme Xiaomi Home) : position + tracé, sans
+        # sauvegarde, zoom et sélection gardés ; arrêté au retour sur la base
+        live_calls = []
+
+        def live_fetch(cloud, ip, token, model, wait=0, port=0, save=True):
+            live_calls.append(save)
+            n = len(live_calls)
+            text, key = dmap.split_key(make_map(rism=True, tr=f"S0,0L{50 * n},0L0,50W100,100L50,0",
+                                                robot=(50 * n, 50, 90)))
+            return dmap.decode(text, key, model), ""
+        old_fetch = vacuum_maps.fetch
+        vacuum_maps.fetch = live_fetch
+        backups_before = len(vacuum_maps.backups())
+        sec.LIVE_SECONDS = 1
+        try:
+            sec.view.zoom = 1.5
+            fake.props[(2, 1)] = 1                   # repart nettoyer
+            link.refresh()
+            yield Wait(8, until=lambda: len(live_calls) >= 2 and sec.view.map.path)
+            m = sec.view.map
+            check(m.path and m.path[0][0] == "S" and m.has_robot and m.robot[0] == 50 * len(live_calls) or
+                  m.robot[0] == 50 * (len(live_calls) - 1),
+                  f"suivi en direct : tracé et position ({len(live_calls)} cartes, robot {m.robot})")
+            check(sec.view.zoom == 1.5 and sec._live_id, "suivi : zoom gardé, minuteur actif")
+            check(not any(live_calls) and len(vacuum_maps.backups()) == backups_before,
+                  "suivi : aucune sauvegarde de carte")
+            fake.props[(2, 1)] = 6                   # revenu sur sa base
+            link.refresh()
+            yield Wait(8, until=lambda: not sec._live_id)
+            n = len(live_calls)
+            yield Wait(2.5)
+            check(not sec._live_id and len(live_calls) <= n + 1, "retour sur la base : suivi arrêté")
+            sec.view.zoom = 1.0
+        finally:
+            vacuum_maps.fetch = old_fetch
         # réglages par pièce : changés dans Euryclée → enregistrés dans l'aspirateur (action 6.2)
         widgets = sec.room_rows[1][2]
         check(widgets["mode"].get_selected() == 2 and widgets["water"].get_selected() == 2

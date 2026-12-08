@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import math
 import threading
 from typing import Callable, Optional
 
@@ -190,6 +191,13 @@ class MapView(Gtk.DrawingArea):
             self.set_content_height(max(240, min(520, int(560 * m.height / max(1, m.width)))))
         self.queue_draw()
 
+    def set_live(self, robot: tuple, path: list):
+        """Position et tracé du nettoyage en cours, sans toucher au zoom, à la sélection ni à l'image."""
+        if self.map is None:
+            return
+        self.map.robot, self.map.path = robot, path
+        self.queue_draw()
+
     def set_selected(self, selected: set):
         self.selected = set(selected)
         self._surface = None
@@ -232,16 +240,27 @@ class MapView(Gtk.DrawingArea):
         cr.get_source().set_filter(cairo.FILTER_NEAREST)
         cr.paint()
         cr.restore()
-        # base et robot
-        for (x_mm, y_mm, _a), rgb, radius in ((m.charger, (0.25, 0.7, 0.35), 5), (m.robot, (0.95, 0.95, 0.95), 6)):
+        self._draw_path(cr, m, scale, ox, oy)
+        # base et robot (le robot seulement si sa position est connue, orienté pendant un nettoyage)
+        marks = [(m.charger, (0.25, 0.7, 0.35), 5, False)]
+        if m.has_robot:
+            marks.append((m.robot, (0.95, 0.95, 0.95), 7 if m.path else 6, bool(m.path)))
+        for (x_mm, y_mm, angle), rgb, radius, heading in marks:
             x, y = m.to_image(x_mm, y_mm)
             if 0 <= x < m.width and 0 <= y < m.height:
-                cr.arc(ox + x * scale, oy + y * scale, radius, 0, 6.2832)
+                px, py = ox + x * scale, oy + y * scale
+                cr.arc(px, py, radius, 0, 6.2832)
                 cr.set_source_rgb(*rgb)
                 cr.fill_preserve()
                 cr.set_source_rgb(0.2, 0.2, 0.22)
                 cr.set_line_width(1.5)
                 cr.stroke()
+                if heading:                       # trait vers l'avant (angle en degrés, y du robot vers le haut)
+                    a = math.radians(angle)
+                    cr.move_to(px, py)
+                    cr.line_to(px + math.cos(a) * radius * 1.9, py - math.sin(a) * radius * 1.9)
+                    cr.set_line_width(2.5)
+                    cr.stroke()
         # zones tracées (et celle en cours)
         rects = [(z, str(i + 1)) for i, z in enumerate(self.zones)] if self.mode == "zones" else []
         if self._drag is not None:
@@ -283,6 +302,30 @@ class MapView(Gtk.DrawingArea):
             cr.set_source_rgb(0.12, 0.12, 0.14)
             cr.move_to(x, y)
             cr.show_text(text)
+
+    # trait du chemin : bleu = aspiration, turquoise = lavage (seul ou avec l'aspiration) ; la bande nettoyée est
+    # blanche translucide (les pièces ont déjà leurs couleurs : une bande colorée s'y perdait)
+    PATH_COLORS = {dm.SWEEP: (0.11, 0.44, 0.85), dm.SWEEP_MOP: (0.05, 0.55, 0.55), dm.MOP: (0.05, 0.55, 0.55)}
+    BAND_MM = 250                        # largeur de la bande nettoyée (à peu près celle du robot)
+
+    def _draw_path(self, cr, m: dm.MapData, scale: float, ox: float, oy: float):
+        """Tracé du nettoyage en cours, comme dans Xiaomi Home : bande blanche translucide de la largeur du robot
+        (ce qui est nettoyé), trait fin au milieu (son chemin, coloré selon le mode)."""
+        if not m.path:
+            return
+        band = max(3.0, self.BAND_MM / m.grid * scale)
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        cr.set_line_join(cairo.LINE_JOIN_ROUND)
+        for width, alpha, white in ((band, 0.45, True), (max(1.5, scale * 0.7), 0.95, False)):
+            for mode, pts in m.path:
+                rgb = (1, 1, 1) if white else self.PATH_COLORS.get(mode, self.PATH_COLORS[dm.SWEEP])
+                for i, (x_mm, y_mm) in enumerate(pts):
+                    x, y = m.to_image(x_mm, y_mm)
+                    (cr.move_to if i == 0 else cr.line_to)(ox + x * scale, oy + y * scale)
+                cr.set_source_rgba(*rgb, alpha)
+                cr.set_line_width(width)
+                cr.stroke()
+        cr.set_line_cap(cairo.LINE_CAP_BUTT)
 
     def _clicked(self, _gesture, _n, x, y):
         m = self.map
@@ -443,6 +486,8 @@ class MapSection(Gtk.Box):
         self.selected: set = set()
         self._save_id = 0
         self._quiet = False
+        self._live_id = 0
+        self._live_busy = False
 
         self.group = Adw.PreferencesGroup(title=tr("Carte et pièces"))
         tools = Gtk.Box(spacing=6)
@@ -733,9 +778,65 @@ class MapSection(Gtk.Box):
             self.seen_cleaning = False
             self.page.command(self.card, "rooms", selects)
 
+    # robot en mouvement (nettoyage, retour à la base, vers le lavage, cartographie, nettoyage à distance)
+    LIVE = {1, 5, 7, 10, 11, 12, 23}
+    LIVE_SECONDS = 8
+
+    def _sync_live(self, status):
+        """Suivi en direct (demande de Tof, comme Xiaomi Home) : pendant que le robot bouge, la carte du moment est
+        redemandée toutes les LIVE_SECONDS secondes (par le compte Xiaomi, sans sauvegarde) pour sa position et le
+        tracé ; seulement si la carte est affichée. Une dernière fois à l'arrêt (tracé final)."""
+        live = status in self.LIVE and self.map is not None and bool(self.map.rooms) and self._cloud() is not None
+        if live and not self._live_id:
+            self._live_id = GLib.timeout_add_seconds(self.LIVE_SECONDS, self._live_tick)
+            self._live_tick()
+        elif not live and self._live_id:
+            GLib.source_remove(self._live_id)
+            self._live_id = 0
+            self._live_tick(force=True)
+
+    def _cloud(self):
+        if self.page.cloud is None:
+            self.page.cloud = xc.XiaomiCloud.from_saved()
+        return self.page.cloud
+
+    def _live_tick(self, force: bool = False):
+        if self._live_busy or (not force and not self.get_mapped()):
+            return True
+        cloud = self._cloud()
+        if cloud is None:
+            return True
+        c = self.card.config
+        port = int(os.environ.get("EURYCLEE_MIIO_PORT") or 54321)
+        self._live_busy = True
+        run_bg(lambda: self.vm.fetch(cloud, c.ip, c.token, c.model, wait=self.LIVE_WAIT, port=port, save=False),
+               self._live_fetched)
+        return True
+
+    LIVE_WAIT = 2.0
+
+    def _live_fetched(self, res, err):
+        self._live_busy = False
+        if err is not None or res is None:
+            return                           # pas de message : le suivi réessaie au prochain tour
+        m = res[0]
+        cur = self.map
+        if cur is None:
+            return
+        if (m.left, m.top, m.width, m.height, m.grid) == (cur.left, cur.top, cur.width, cur.height, cur.grid):
+            self.view.set_live(m.robot, m.path)
+        elif not self.zones:
+            self.set_map(m, self.map_path)   # le robot a agrandi la carte : on la reprend entière
+
+    def stop_live(self):
+        if self._live_id:
+            GLib.source_remove(self._live_id)
+            self._live_id = 0
+
     def state_changed(self, status):
         """Pièces décochées toutes seules quand le nettoyage lancé d'ici est fini (demande de Tof) : le robot a
-        nettoyé puis est revenu (en charge, séchage, en attente)."""
+        nettoyé puis est revenu (en charge, séchage, en attente). Suivi en direct de la carte (`_sync_live`)."""
+        self._sync_live(status)
         launched = getattr(self, "launched", None)
         if not launched:
             return

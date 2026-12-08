@@ -4,7 +4,7 @@
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
         [--group [--group-detail]] (groupe de démonstration « Séjour » en tête des Lumières, sa fenêtre)
-        [--vacuum [--map] [--rooms=1,2 | --zones] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
+        [--vacuum [--map [--live]] [--rooms=1,2 | --zones] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import json
@@ -36,7 +36,8 @@ if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux
         import demo_map
         from euryclee.backend import vacuum_maps as _vm
         _vm.save_backup("xiaomi.vacuum.c102gl", "demo", "demo",
-                        demo_map.map_text(english=os.environ.get("LANGUAGE", "").startswith("en")))
+                        demo_map.map_text(english=os.environ.get("LANGUAGE", "").startswith("en"),
+                                          live="live" in opts))
     opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)

@@ -36,13 +36,15 @@ def saved_map_raw():
     return head + pixels + json.dumps(info).encode()
 
 
-def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False):
+def make_map(key="clefdetest", model="xiaomi.vacuum.c102gl", rism=False, tr=None, robot=(-625, -391, 0)):
     """Fichier de carte chiffré ; `rism` : comme chez Tof (robot sur sa base), image du moment VIDE et carte
     enregistrée dans « rism » (base64 + zlib, sans chiffrement), réglages par pièce dans « cleanset »."""
     if rism:
         saved = base64.b64encode(zlib.compress(saved_map_raw())).decode().replace("/", "_").replace("+", "-")
         info = {"rism": saved, "cleanset": json.dumps({"1": [2, 4, 2, 2, 2, 0], "2": [1, 3, 1, 1, 2, 0]})}
-        head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", -625, -391, 0, 0, 0, 0, 50, 3, 2, 0, 0)
+        if tr is not None:
+            info["tr"] = tr
+        head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", *robot, 0, 0, 0, 50, 3, 2, 0, 0)
         raw = zlib.compress(head + bytes(6) + json.dumps(info).encode())
     else:
         raw = zlib.compress(saved_map_raw())
@@ -74,6 +76,21 @@ class MapTest(unittest.TestCase):
         self.assertEqual(m.rooms[1].name, "Séjour")
         self.assertEqual(m.cleanset[2], [1, 3, 1, 1, 2, 0])
         self.assertEqual(m.robot, (-625, -391, 0))                  # position : image du moment
+
+    def test_path(self):
+        p = dm.parse_path("S100,200L50,0L0,-30W150,170L10,10M0,0l5,5L1,1Sx")
+        self.assertEqual(p, [("S", [(100, 200), (150, 200), (150, 170)]),
+                             ("W", [(150, 170), (160, 180)]),
+                             ("M", [(0, 0), (5, 5), (6, 6)])])
+        self.assertEqual(dm.parse_path(None), [])
+        self.assertEqual(dm.parse_path("S10,10"), [], "un point seul ne trace rien")
+
+    def test_path_with_saved_map(self):
+        m = dm.decode(make_map(rism=True, tr="S0,0L100,0L0,100", robot=(100, 100, 90)))
+        self.assertTrue(m.saved and m.has_robot)
+        self.assertEqual(m.path, [("S", [(0, 0), (100, 0), (100, 100)])], "tracé repris de la carte du moment")
+        m = dm.decode(make_map(rism=True, robot=(32767, 32767, 32767)))
+        self.assertFalse(m.has_robot)
 
     def test_backups(self):
         import tempfile

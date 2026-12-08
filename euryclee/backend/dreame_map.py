@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import struct
 import zlib
 from dataclasses import dataclass, field
@@ -56,6 +57,13 @@ class MapData:
     saved: bool = False              # carte ENREGISTRÉE (« rism »), pas l'image du moment
     cleanset: dict = field(default_factory=dict)     # réglages par pièce de l'appli : {id: [aspiration, eau,
     #                                                  passages, ordre, …]} (vu chez Tof : [2, 4, 2, 1, 2, 0])
+    path: list = field(default_factory=list)         # tracé du nettoyage en cours : [(mode, [(x, y) mm, …]), …]
+
+    @property
+    def has_robot(self) -> bool:
+        """Position connue (32767 = « pas de position » dans l'en-tête, robot sur sa base ou carte enregistrée)."""
+        x, y, a = self.robot
+        return not (x == 32767 and y == 32767) and a != 32767
 
     def to_image(self, x_mm: int, y_mm: int) -> tuple:
         x = (x_mm - self.left) / self.grid
@@ -130,10 +138,39 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         if saved is not None and (saved.rooms or not current.rooms):
             saved.saved = True
             saved.robot = current.robot
+            saved.path = current.path            # le tracé n'existe que dans la carte du moment
             saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
             saved.cleanset = current.cleanset
             return saved
     return current
+
+
+_PATH = re.compile(r"([MWSLl])(-?\d+),(-?\d+)")
+SWEEP, SWEEP_MOP, MOP = "S", "W", "M"
+
+
+def parse_path(text) -> list:
+    """Champ « tr » de la carte du moment (dreame-vacuum, map.py) : « S1200,-340L30,0L0,25W… » — une lettre de
+    mode (S aspiration, W aspiration + lavage, M lavage) ouvre un morceau en coordonnées absolues (mm), chaque
+    « L » le prolonge d'un déplacement RELATIF ; « l » (images partielles « P ») continue le morceau précédent en
+    absolu. → [(mode, [(x, y), …]), …]."""
+    if not isinstance(text, str):
+        return []
+    out: list = []
+    x = y = 0
+    for op, sx, sy in _PATH.findall(text):
+        dx, dy = int(sx), int(sy)
+        if op == "L":
+            x, y = x + dx, y + dy
+            if out:
+                out[-1][1].append((x, y))
+            continue
+        x, y = dx, dy
+        if op == "l" and out:
+            out[-1][1].append((x, y))
+            continue
+        out.append((op if op != "l" else SWEEP, [(x, y)]))
+    return [(mode, pts) for mode, pts in out if len(pts) > 1]
 
 
 def parse(raw: bytes) -> MapData:
@@ -193,7 +230,7 @@ def parse(raw: bytes) -> MapData:
     except ValueError:
         cleanset = {}
     return MapData(map_id, frame_type, width, height, grid, left, top, (rx, ry, ra), (cx, cy, ca), version,
-                   bytes(cells), rooms, info, cleanset=cleanset)
+                   bytes(cells), rooms, info, cleanset=cleanset, path=parse_path(info.get("tr")))
 
 
 # ------------------------------------------------ image

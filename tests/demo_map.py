@@ -39,12 +39,32 @@ def saved_raw(english: bool = False) -> bytes:
     return head + bytes(cells) + json.dumps(info).encode()
 
 
-def map_text(key: str = "demo", english: bool = False, iv: str = "OFULk9To37qRdXY3") -> str:
+def live_trace() -> tuple[str, tuple]:
+    """Nettoyage en cours dans le séjour : allers-retours (aspiration + lavage), puis un passage d'aspiration
+    seule ; (texte « tr », position du robot)."""
+    x, y = -600, 700
+    parts = [f"W{x},{y}"]
+    for i in range(7):
+        dx = 2500 if i % 2 == 0 else -2500
+        parts.append(f"L{dx},0")
+        x += dx
+        parts.append("L0,250")
+        y += 250
+    parts.append(f"S{x},{y}")
+    parts.append("L1200,0")
+    x += 1200
+    return "".join(parts), (x, y, 0)
+
+
+def map_text(key: str = "demo", english: bool = False, iv: str = "OFULk9To37qRdXY3", live: bool = False) -> str:
     rism = base64.b64encode(zlib.compress(saved_raw(english))).decode().replace("/", "_").replace("+", "-")
     cleanset = {str(rid): [2 if rid != 3 else 1, 4, 1 if rid != 2 else 2, i + 1, 2, 0]
                 for i, (rid, *_r) in enumerate(ROOMS)}
     info = {"rism": rism, "cleanset": json.dumps(cleanset)}
-    head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", 1200, 2400, 0, 3600, 1900, 0, 50, 2, 2, -1000, -1000)
+    robot = (1200, 2400, 0)
+    if live:
+        info["tr"], robot = live_trace()
+    head = struct.pack("<hhb", 1, 2, 73) + struct.pack("<11h", *robot, 3600, 1900, 0, 50, 2, 2, -1000, -1000)
     raw = zlib.compress(head + bytes(4) + json.dumps(info).encode())
     k = hashlib.sha256(key.encode()).hexdigest()[:32].encode()
     padder = padding.PKCS7(128).padder()

@@ -231,6 +231,17 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   CAPTURE : la page ne défile pas), glisser = déplacer (bouton gauche en mode Pièces, milieu / droit dans les deux
   modes ; un glisser n'est pas un clic sur une pièce : `_moved`), boutons +, −, carte entière en surimpression ;
   `MapView.zoom` / `pan`, `_layout(raw=)`, `zoom_at`, `reset_view` ; capture `--mapzoom=2`. Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof). Tests :
+  SUIVI EN DIRECT (demande de Tof, comme Xiaomi Home) : position du robot (en-tête ; 32767 = inconnue, `has_robot`)
+  et TRACÉ du nettoyage (champ « tr » de la carte du moment, format de dreame-vacuum : lettre de mode S aspiration /
+  W aspiration + lavage / M lavage = début d'un morceau en mm absolus, « L » = déplacement relatif, « l » = suite en
+  absolu ; `dreame_map.parse_path`, repris par `decode` quand la carte enregistrée « rism » est rendue). Dessin
+  (`MapView._draw_path`) : bande blanche translucide de 250 mm (zone nettoyée), trait au milieu bleu (aspiration)
+  ou turquoise (lavage), robot orienté. Pendant que le robot bouge (statuts `LIVE` 1 / 5 / 7 / 10 / 11 / 12 / 23) et
+  carte affichée : carte du moment redemandée toutes les 8 s (`MapSection._sync_live` / `_live_tick`, fetch avec
+  `save=False` : aucune sauvegarde, `wait` 2 s) → `set_live` (zoom, sélection, image gardés ; carte agrandie par le
+  robot → reprise entière si pas de zones tracées) ; une dernière fois à l'arrêt ; arrêté avec la page. Erreurs
+  muettes (réessai au tour suivant). PAS VÉRIFIÉ sur le vrai X20+ (aucune carte capturée PENDANT un nettoyage ici) :
+  premier essai chez Tof. Capture `--vacuum --map --live` (`demo_map.live_trace`).
   `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
   (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
 - Arrière-plan et commandes pour Mentor (étape 1 de l'assistant vocal de Tof ; Mentor = appli à part, dépôt

@@ -237,6 +237,10 @@ class VacuumPage(Gtk.ScrolledWindow):
         for link in self.links.values():
             link.stop()
         self.links = {}
+        for card in self.cards.values():
+            section = getattr(card, "map_section", None)
+            if section is not None:
+                section.stop_live()          # suivi en direct de la carte arrêté avec le reste
 
     def _post(self, vac_id: str, state: vb.VacuumState):
         GLib.idle_add(lambda: (self._apply(vac_id, state), False)[1])

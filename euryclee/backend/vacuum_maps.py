@@ -64,8 +64,9 @@ def ask_upload(ip: str, token: str, port: int = miio.PORT):
 
 
 def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 4.0,
-          port: int = miio.PORT) -> tuple[dreame_map.MapData, str]:
-    """Carte à jour : demandée à l'aspirateur, téléchargée, SAUVEGARDÉE, décodée → (carte, fichier)."""
+          port: int = miio.PORT, save: bool = True) -> tuple[dreame_map.MapData, str]:
+    """Carte à jour : demandée à l'aspirateur, téléchargée, SAUVEGARDÉE (sauf `save` faux : suivi en direct
+    pendant un nettoyage, une carte toutes les quelques secondes), décodée → (carte, fichier)."""
     dev = cloud.find_device(ip, model)
     if dev is None:
         raise xc.CloudError("api", "device not in account")
@@ -86,5 +87,5 @@ def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 
     if not url:
         raise xc.CloudError("api", "no map url")
     text = cloud.download(url).decode("utf-8", "replace")
-    path = save_backup(model, name, key, text)
+    path = save_backup(model, name, key, text) if save else ""
     return dreame_map.decode(text, key, model), path
