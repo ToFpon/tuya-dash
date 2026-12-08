@@ -67,6 +67,15 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.10.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>Robot vacuum map: rename, merge and split rooms</li>
+          <li>Robot vacuum map: virtual walls, no-go zones and no-mop zones, saved in the vacuum</li>
+          <li>Robot vacuum: voice volume</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-12-08">
       <description>
         <ul>
