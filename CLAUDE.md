@@ -235,8 +235,10 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   et TRACÉ du nettoyage (champ « tr » de la carte du moment, format de dreame-vacuum : lettre de mode S aspiration /
   W aspiration + lavage / M lavage = début d'un morceau en mm absolus, « L » = déplacement relatif, « l » = suite en
   absolu ; `dreame_map.parse_path`, repris par `decode` quand la carte enregistrée « rism » est rendue). Dessin
-  (`MapView._draw_path`) : bande blanche translucide de 350 mm = largeur du robot (le tracé est son CENTRE ; à 250 mm, « loin des bords » chez Tof), points décalés d'une demi-case comme dreame-vacuum (`MapView._point`, zones inchangées) ; essai chez Tof : « ça fonctionne » (zone nettoyée), trait au milieu bleu (aspiration)
-  ou turquoise (lavage), robot orienté. Pendant que le robot bouge (statuts `LIVE` 1 / 5 / 7 / 10 / 11 / 12 / 23) et
+  (`MapView._draw_path`) : trait FIN ROUGE seul (`PATH_RGB`, chemin du centre du robot ; la bande blanche de la largeur
+  du robot, essayée d'abord, brouillait la carte : Tof a préféré le trait seul), points décalés d'une demi-case comme
+  dreame-vacuum (`MapView._point`, zones inchangées), robot orienté. Zones tracées en vert fluo (`ZONE_RGB`, liseré
+  sombre ; demande de Tof). Pendant que le robot bouge (statuts `LIVE` 1 / 5 / 7 / 10 / 11 / 12 / 23) et
   carte affichée : carte du moment redemandée toutes les 8 s (`MapSection._sync_live` / `_live_tick`, fetch avec
   `save=False` : aucune sauvegarde, `wait` 2 s) → `set_live` (zoom, sélection, image gardés ; carte agrandie par le
   robot → reprise entière si pas de zones tracées) ; une dernière fois à l'arrêt ; arrêté avec la page. Erreurs

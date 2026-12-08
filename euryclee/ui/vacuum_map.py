@@ -314,12 +314,9 @@ class MapView(Gtk.DrawingArea):
             cr.move_to(x, y)
             cr.show_text(text)
 
-    # trait du chemin : bleu = aspiration, turquoise = lavage (seul ou avec l'aspiration) ; la bande nettoyée est
-    # blanche translucide (les pièces ont déjà leurs couleurs : une bande colorée s'y perdait)
-    PATH_COLORS = {dm.SWEEP: (0.11, 0.44, 0.85), dm.SWEEP_MOP: (0.05, 0.55, 0.55), dm.MOP: (0.05, 0.55, 0.55)}
-    # largeur de la bande nettoyée = celle du robot (X20+ : ~35 cm) : le tracé est le chemin de son CENTRE, qui
-    # reste à une demi-largeur des murs ; à 25 cm, la zone nettoyée s'arrêtait loin des bords (vu chez Tof)
-    BAND_MM = 350
+    # trait fin rouge, sans bande (demande de Tof : la bande blanche de la largeur du robot brouillait la carte ;
+    # le trait seul, comme sur le rendu de sa vraie carte, est plus lisible)
+    PATH_RGB = (0.92, 0.1, 0.1)
 
     @staticmethod
     def _point(m: dm.MapData, x_mm: float, y_mm: float) -> tuple:
@@ -329,22 +326,18 @@ class MapView(Gtk.DrawingArea):
         return x + 0.5, y + 0.5
 
     def _draw_path(self, cr, m: dm.MapData, scale: float, ox: float, oy: float):
-        """Tracé du nettoyage en cours, comme dans Xiaomi Home : bande blanche translucide de la largeur du robot
-        (ce qui est nettoyé), trait fin au milieu (son chemin, coloré selon le mode)."""
+        """Tracé du nettoyage en cours : le chemin du centre du robot, trait fin rouge."""
         if not m.path:
             return
-        band = max(3.0, self.BAND_MM / m.grid * scale)
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
-        for width, alpha, white in ((band, 0.45, True), (max(1.5, scale * 0.7), 0.95, False)):
-            for mode, pts in m.path:
-                rgb = (1, 1, 1) if white else self.PATH_COLORS.get(mode, self.PATH_COLORS[dm.SWEEP])
-                for i, (x_mm, y_mm) in enumerate(pts):
-                    x, y = self._point(m, x_mm, y_mm)
-                    (cr.move_to if i == 0 else cr.line_to)(ox + x * scale, oy + y * scale)
-                cr.set_source_rgba(*rgb, alpha)
-                cr.set_line_width(width)
-                cr.stroke()
+        for _mode, pts in m.path:
+            for i, (x_mm, y_mm) in enumerate(pts):
+                x, y = self._point(m, x_mm, y_mm)
+                (cr.move_to if i == 0 else cr.line_to)(ox + x * scale, oy + y * scale)
+            cr.set_source_rgb(*self.PATH_RGB)
+            cr.set_line_width(max(1.2, min(2.0, scale * 0.25)))
+            cr.stroke()
         cr.set_line_cap(cairo.LINE_CAP_BUTT)
 
     def _clicked(self, _gesture, _n, x, y):
