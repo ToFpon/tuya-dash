@@ -1,3 +1,13 @@
+euryclee (1.0.0~noble1) noble; urgency=medium
+
+  * Version 1.0.0 : l'aspirateur Xiaomi quitte Euryclée pour sa propre
+    application, Éole, qui reprend l'aspirateur, son token et ses cartes
+    à son premier lancement.
+  * Commandes D-Bus : Vacuum et VacuumRooms répondent que l'aspirateur
+    est maintenant dans Éole.
+
+ -- Tof <nourpon@gmail.com>  Wed, 09 Dec 2026 18:54:03 +0000
+
 euryclee (0.10.0~noble1) noble; urgency=medium
 
   * Carte de l'aspirateur : renommer, fusionner et diviser les pièces.

@@ -67,6 +67,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.0" date="2026-12-09">
+      <description>
+        <ul>
+          <li>Version 1.0.0: the Xiaomi robot vacuum moves to its own application, Éole, which takes over the vacuum, its token and its maps on first start</li>
+          <li>D-Bus commands: Vacuum and VacuumRooms now answer that the vacuum is in Éole</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-12-08">
       <description>
         <ul>
