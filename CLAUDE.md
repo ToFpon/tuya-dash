@@ -253,7 +253,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
    FAIT et publié en 0.9.0 (validé par Tof : « nickel ») : position du robot et tracé du nettoyage en direct sur la carte.
    FAIT et publié en 0.10.0 (validé par Tof : « ça marche du feu de dieu ») : modifier la carte (renommer, fusionner,
    diviser), murs virtuels et zones interdites, volume de la voix.
-   FAIT (0.11.0, à publier avec Éole 0.1.0) : l'aspirateur quitte Euryclée pour Éole.
+   FAIT (0.11.0, à publier avec Éole 1.0.0) : l'aspirateur quitte Euryclée pour Éole.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,
