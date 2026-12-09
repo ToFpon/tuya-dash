@@ -13,14 +13,6 @@ Comment: tinytuya 1.21.2 (https://github.com/jasonacox/tinytuya), shipped
  unchanged except for removed command-line tools; not packaged in Ubuntu 24.04.
 License: Expat
 
-Files: euryclee/backend/xiaomi_cloud.py
- euryclee/backend/dreame_map.py
-Copyright: 2022-2026 Tasshack
-Comment: Xiaomi account login, encrypted cloud calls, Dreame map format and the
- map key of the Xiaomi X20+ are adapted from dreame-vacuum
- (https://github.com/Tasshack/dreame-vacuum), rewritten for Euryclée.
-License: Expat
-
 Files: data/icons/hicolor/scalable/apps/euryclee-light.svg
  data/icons/hicolor/scalable/apps/euryclee-plug.svg
  data/icons/hicolor/scalable/apps/euryclee-gateway.svg

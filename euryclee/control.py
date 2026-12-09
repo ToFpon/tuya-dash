@@ -5,18 +5,18 @@ Nom sur le bus : celui de l'application (io.github.euryclee.Euryclee, tenu par G
 connexions aux appareils (beaucoup d'appareils Tuya en Wi-Fi n'acceptent qu'une connexion locale à la fois) :
 les autres programmes passent par elle.
 
-Appareils, aspirateurs et scènes se désignent par leur identifiant OU leur nom (casse et accents ignorés).
+Appareils et scènes se désignent par leur identifiant OU leur nom (casse et accents ignorés).
 Tout arrive dans la boucle GLib (connexion de l'application) ; une scène (cloud) répond une fois lancée.
 
-  Describe() → s                         JSON : devices, vacuums (avec pièces de la carte), scenes
+  Describe() → s                         JSON : devices, vacuums (toujours vide), scenes
   SetPower(s device, b on) → (b, s)      tout l'appareil (toutes les touches d'un interrupteur multiple)
   SetOutlet(s device, i index, b on) → (b, s)    une touche (0, 1…)
   SetBrightness(s device, i percent) → (b, s)    allume aussi la lampe
 Les groupes de lumières d'Euryclée (backend/groups.py) sont des « appareils » de Describe, d'identifiant
 « group:… » et de type « group » : SetPower et SetBrightness les acceptent (par identifiant ou nom).
   TabPower(s tab, b on) → (i)            lights, switches, plugs : nombre d'appareils visés
-  Vacuum(s vacuum, s action) → (b, s)    start, stop (pause), dock, locate ; « » = le premier aspirateur
-  VacuumRooms(s vacuum, as rooms) → (b, s)    nettoyer ces pièces (noms ou numéros de la carte)
+  Vacuum, VacuumRooms                    gardées pour les anciens Mentor : l'aspirateur est passé dans Éole
+                                         (io.github.eole.Eole, mêmes méthodes), elles répondent (False, message)
   RunScene(s scene) → (b, s)             scène Smart Life (onglet Scènes activé)
   ShowWindow()
 Le texte (s) est un message en clair pour l'utilisateur, dans la langue d'Euryclée.
@@ -52,7 +52,6 @@ XML = f"""<node><interface name="{IFACE}">
     <arg type="b" direction="out"/><arg type="s" direction="out"/></method>
   <method name="ShowWindow"/>
 </interface></node>"""
-VACUUM_ACTIONS = ("start", "stop", "dock", "locate")
 
 
 def folded(text: str) -> str:
@@ -122,16 +121,6 @@ class Control:
             return None
         return find(gs, key, lambda g: g.name, lambda g: g.key)
 
-    def _vacuum_cards(self) -> list:
-        page = self.win.vacuum_page
-        return list(page.cards.values()) if page is not None else []
-
-    def _vacuum(self, key: str):
-        cards = self._vacuum_cards()
-        if not key:
-            return cards[0] if cards else None
-        return find(cards, key, lambda c: c.config.name, lambda c: c.config.id)
-
     # ------------------------------------------------ méthodes
     def describe(self) -> dict:
         from .ui import texts
@@ -168,17 +157,9 @@ class Control:
             if home.group_dimmable(g):
                 entry["brightness"] = None if level is None else round(level * 100)
             devices.append(entry)
-        vacuums = []
-        for card in self._vacuum_cards():
-            from .ui.vacuum_map import room_label
-            ms = getattr(card, "map_section", None)
-            m = ms.map if ms is not None else None
-            rooms = [{"id": rid, "name": room_label(r)} for rid, r in sorted(m.rooms.items())] if m else []
-            vacuums.append({"id": card.config.id, "name": card.config.name,
-                            "status": card.state.values.get("status") if card.state else None, "rooms": rooms})
         sp = self.win.scenes_page
         scenes = [{"id": s.id, "name": s.name} for s in (sp.scenes if sp is not None else [])]
-        return {"devices": devices, "vacuums": vacuums, "scenes": scenes}
+        return {"devices": devices, "vacuums": [], "scenes": scenes}
 
     def set_power(self, key: str, on: bool, index: Optional[int] = None) -> tuple:
         from .ui import texts
@@ -237,39 +218,10 @@ class Control:
         return home.set_tab_power(tab, on, ids)
 
     def vacuum(self, key: str, action: str) -> tuple:
-        card = self._vacuum(key)
-        if card is None:
-            return False, tr("Aucun aspirateur") if not key else tr("Aspirateur inconnu : « {0} »").format(key)
-        if action not in VACUUM_ACTIONS:
-            return False, tr("Action inconnue : « {0} »").format(action)
-        card.page.command(card, "action", action)
-        return True, {"start": tr("« {0} » : nettoyage lancé"), "stop": tr("« {0} » : en pause"),
-                      "dock": tr("« {0} » : retour à la base"), "locate": tr("« {0} » : où es-tu ?")
-                      }[action].format(card.config.name)
+        return False, tr("L'aspirateur est maintenant dans Éole")
 
     def vacuum_rooms(self, key: str, rooms: list) -> tuple:
-        from .ui.vacuum_map import room_label
-        card = self._vacuum(key)
-        if card is None:
-            return False, tr("Aucun aspirateur") if not key else tr("Aspirateur inconnu : « {0} »").format(key)
-        ms = getattr(card, "map_section", None)
-        m = ms.map if ms is not None else None
-        if m is None or not m.rooms:
-            return False, tr("Pas encore de carte : ouvrez l'onglet Aspirateur et actualisez la carte")
-        ids, unknown = [], []
-        items = [(rid, room_label(r)) for rid, r in m.rooms.items()]
-        for want in rooms:
-            hit = find(items, want, lambda x: x[1], lambda x: str(x[0]))
-            (ids.append(hit[0]) if hit else unknown.append(want))
-        if unknown or not ids:
-            return False, tr("Pièce inconnue : {0}").format(", ".join(f"« {u} »" for u in unknown) or "—")
-        if ms.mode != "rooms":
-            ms.set_mode("rooms")
-        ms.selected = set(ids)
-        ms._sync()
-        ms.clean()
-        names = ", ".join(n for rid, n in items if rid in ids)
-        return True, tr("« {0} » : nettoyage de {1}").format(card.config.name, names)
+        return False, tr("L'aspirateur est maintenant dans Éole")
 
     def run_scene(self, key: str, inv) -> Optional[tuple]:
         """Lancée dans un fil : la réponse D-Bus part à la fin (None ici)."""

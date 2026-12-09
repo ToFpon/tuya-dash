@@ -131,8 +131,8 @@ def load() -> Optional[list[catalog.Device]]:
 
 
 def forget_devices():
-    for p in (devices_path(), addresses_path(), state_path(), cloud_path(),
-              os.path.join(config_dir(), "xiaomi.json"), os.path.join(config_dir(), "xiaomi-cloud.json")):
+    # xiaomi.json / xiaomi-cloud.json (l'aspirateur, avant Éole) : laissés, Éole les reprend à son premier lancement
+    for p in (devices_path(), addresses_path(), state_path(), cloud_path()):
         try:
             os.unlink(p)
         except OSError:

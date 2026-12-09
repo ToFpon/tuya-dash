@@ -4,7 +4,6 @@
         [--tab=lights|switches|plugs|sensors|security|buttons] [--detail=NOM] [--welcome] [--search=TEXTE]
         [--prefs=general|devices|features] [--links] [--delay=MS] [--scenes [--trial=AAAA-MM-JJ]]
         [--group [--group-detail]] (groupe de démonstration « Séjour » en tête des Lumières, sa fenêtre)
-        [--vacuum [--map [--live]] [--rooms=1,2 | --zones | --edit | --restrict] [--mapzoom=2] [--scroll=PX]] (faux X20+ en local, onglet Aspirateur, carte de démonstration)
 """
 
 import json
@@ -25,20 +24,6 @@ tmp, gw = demo.make()
 if "welcome" in opts:
     from euryclee.backend import store
     store.forget_devices()
-if "vacuum" in opts:                     # faux X20+ (vrai protocole miIO), faux token
-    from fake_miio import TOKEN, FakeVacuum
-    from euryclee.backend import vacuum as _vb
-    _fake_vac = FakeVacuum()
-    _fake_vac.props[(2, 1)] = 1
-    os.environ["EURYCLEE_MIIO_PORT"] = str(_fake_vac.port)
-    _vb.save_configs([_vb.VacuumConfig("Xiaomi X20+", "127.0.0.1", TOKEN, "xiaomi.vacuum.c102gl")])
-    if "map" in opts:                    # carte de démonstration (faux appartement) déjà sauvegardée
-        import demo_map
-        from euryclee.backend import vacuum_maps as _vm
-        _vm.save_backup("xiaomi.vacuum.c102gl", "demo", "demo",
-                        demo_map.map_text(english=os.environ.get("LANGUAGE", "").startswith("en"),
-                                          live="live" in opts))
-    opts.setdefault("tab", "vacuum")
 _size = opts.get("size", "1000x720").split("x")
 os.makedirs(os.path.join(os.environ["XDG_CONFIG_HOME"], "euryclee"), exist_ok=True)
 _settings = {"window_width": int(_size[0]), "window_height": int(_size[1]),
@@ -115,56 +100,6 @@ def ready(win):
         p.set_visible_page_name(opts["prefs"])
         p.present()
         app._shot_target = p
-    if "zones" in opts:                  # mode Zones avec deux rectangles (carte de démonstration)
-        def zones():
-            page = win.vacuum_page
-            if page is not None:
-                for card in page.cards.values():
-                    card.map_section.zones_mode.set_active(True)
-                    card.map_section.add_zone((8, 8, 40, 30))
-                    card.map_section.add_zone((66, 6, 92, 26))
-            return False
-        GLib.timeout_add(1500, zones)
-    if "edit" in opts or "restrict" in opts:     # mode Modifier (pièce choisie, ligne de division) / Interdits
-        def edit():
-            page = win.vacuum_page
-            if page is not None:
-                for card in page.cards.values():
-                    sec = card.map_section
-                    if "edit" in opts:
-                        sec.edit_mode.set_active(True)
-                        sec.add_shape("split", (80, 8, 80, 48))
-                    else:
-                        sec.restrict_mode.set_active(True)
-                        sec.add_shape("wall", (34, 30, 34, 56))
-                        sec.add_shape("no_go", (66, 56, 82, 72))
-                        sec.add_shape("no_mop", (40, 6, 58, 22))
-            return False
-        GLib.timeout_add(1500, edit)
-    if "mapzoom" in opts:               # carte zoomée (×N autour du milieu)
-        def mapzoom():
-            page = win.vacuum_page
-            if page is not None:
-                for card in page.cards.values():
-                    sec = card.map_section
-                    sec.view.zoom_at(sec._center(), float(opts["mapzoom"]))
-            return False
-        GLib.timeout_add(int(opts.get("delay", "1800")) - 500, mapzoom)
-    if "rooms" in opts:
-        def pick():
-            page = win.vacuum_page
-            if page is not None:
-                for card in page.cards.values():
-                    for rid in opts["rooms"].split(","):
-                        card.map_section.toggle(int(rid), True)
-            return False
-        GLib.timeout_add(1500, pick)
-    if "scroll" in opts:
-        def scroll():
-            if win.vacuum_page is not None:
-                win.vacuum_page.get_vadjustment().set_value(float(opts["scroll"]))
-            return False
-        GLib.timeout_add(int(opts.get("delay", "1800")) - 300, scroll)
     GLib.timeout_add(int(opts.get("delay", "1800")), shoot, win)
     return False
 

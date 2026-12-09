@@ -170,120 +170,30 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   (`cloud.parse_conditions` / `parse_actions` / `linked`). Texte en clair : `texts.cloud_link_text` (« Touche 1 ·
   Appui simple », « Ouverte », « Température > 26,0 °C », « Luminosité 50 % »). Boutons de scène associés depuis leur
   fiche Smart Life (SAM Double de Tof) : PAS dans les automatisations, aucune API connue — rien à montrer.
-- Aspirateur robot Xiaomi EN LOCAL (demande de Tof : son X20+, `xiaomi.vacuum.c102gl`, idée venue de
-  sergey-brutsky/mi-home, en C# : rien repris, protocole réécrit) : `backend/miio.py` = protocole miIO (UDP 54321,
-  hello 0x2131 + 0xFF, AES-128-CBC clé MD5(token) / IV MD5(clé + token), somme MD5 ; MIoT get_properties par
-  15 au plus, set_properties, action ; token faux = SILENCE, pas d'erreur → « Injoignable »). `backend/vacuum.py` :
-  spécification MIoT du X20+ (miot-spec.org, lue le 01/12/2026 : statut 2.1, défaut 2.2, aspiration 2.3, pile 3.1,
-  durée 4.2, serpillière 4.5, verrouillage 4.27, brosses 9.2 / 10.2, filtre 11.1, mop 18.1, totaux 12.2 / 12.3 ;
-  actions nettoyer 2.1 (reprend aussi), pause 2.2 (stop-sweeping = PAUSE, vu chez Tof), base 3.1, localiser 7.1, vider 2.4, laver 2.6, sécher 2.8).
-  Station (demande de Tof) : le bouton « Lancer » devient « Arrêter » pendant l'action (`X20["station"]`,
-  `station_button` / `station_action`, d'après le statut) — séchage (8) → stop-dry 2.9, seul arrêt propre de la
-  spécification ; lavage (9 / 10) et vidage (22) → stop-sweeping 2.2 (lavage : pause, statut 21 « WashingMopPause »,
-  bouton « Reprendre » = laver 2.6). Séchage VALIDÉ chez Tof ;
-  lavage / vidage pas encore essayés (Xiaomi Home a un bouton « Arrêter le lavage de la serpillière »).
-  Fichier `xiaomi.json` privé (0600, token = SECRET ; effacé par « Oublier les appareils »), `VacuumLink` (fil : relecture 5 s en
-  nettoyage, 20 s sinon, commandes une à une). `ui/vacuum.py` : onglet « Aspirateur » (après les onglets Tuya, avant
-  Scènes ; liens gardés entre deux reconstructions des onglets, `MainWindow._sync_vacuums`), Préférences →
-  Appareils → « Aspirateurs Xiaomi » (Ajouter… : sortie de « Xiaomi Cloud Tokens Extractor » collée, champs vérifiés ;
-  Retirer). Carte et pièces : voir plus bas. Tests : `tests/fake_miio.py` (vrai
-  protocole, faux token), `test_vacuum`, étape `aspirateur` d'ui_smoke ; capture `--vacuum` ; `EURYCLEE_MIIO_PORT`.
-  Pas d'aspirateur ici ; VALIDÉ chez Tof sur son vrai X20+ (0.3.0).
-- CARTE de l'aspirateur et nettoyage par pièce (demande de Tof, « le beurre et l'argent du beurre » ; X20+ = un
-  Dreame) : en local, `map-req` (6.1) renvoie des champs VIDES (vu chez Tof, `tools/vacuum_map.py`) — la carte passe
-  par le cloud de XIAOMI, deuxième exception au « tout en local », seulement à la demande (bouton « Actualiser » /
-  « Se connecter… »). Repris de dreame-vacuum (Tasshack, MIT : crédité À propos, README, debian/copyright), réécrit
-  sans requests / pycryptodome : `backend/xiaomi_cloud.py` (connexion account.xiaomi.com en 3 étapes, code de
-  vérification par SMS / courriel, captcha ; appels https://de.api.io.mi.com/app chiffrés en RC4 maison ; session
-  gardée dans xiaomi-cloud.json 0600, JAMAIS le mot de passe), `backend/vacuum_maps.py` (l'aspirateur dépose sa carte
-  sur demande locale, nom du fichier = propriété 6.3 lue au cloud, get_interim_file_url, téléchargement ; CHAQUE carte
-  sauvegardée dans ~/.local/share/euryclee/maps/carte-*.json, 0600 ; la dernière est relue au démarrage : le nettoyage
-  par pièce marche sans le cloud), `backend/dreame_map.py` (base64 « _ - », AES-256-CBC clé = sha256(clé du nom du
-  fichier)[:32], IV = clé du MODÈLE tirée de la table DEVICE_INFO de dreame-vacuum, zlib ; en-tête 27 octets, cases,
-  JSON). PIÈGE vu sur la vraie carte de Tof : robot sur sa base, image du moment TOUTE à 0 ; la carte enregistrée
-  est dans « rism » (base64 + zlib, sans chiffrement) avec « seg_inf » (noms en base64 : C, WC, Ch1, Entrée, SDB…) ;
-  réglages par pièce de l'appli dans « cleanset » ({id: [aspiration, eau, passages, ordre, mode, ?]}) — décodé
-  grâce à une capture de Xiaomi Home chez Tof (pièce C = [2, 4, 2, 1, 2, 0] : Fort, eau « Niveau 3 », 2 passages,
-  1re, « Aspiration et lavage ») : aspiration 0-3 = Silencieux / Standard / Fort / Turbo, eau 2-4 = Niveau 1-3 (à
-  confirmer), mode 2 = aspiration et lavage ; X20+ : 2 PASSAGES AU PLUS (Xiaomi Home n'en propose pas 3).
-  Réglages par pièce dans les DEUX SENS (demande de Tof) : dépliée, chaque pièce montre mode (Aspiration / Lavage /
-  Aspiration et lavage), aspiration, « Sortie d'eau pour le lavage » Niveau 1-3 (cachée en aspiration seule),
-  passages 1-2 ; un changement est ENREGISTRÉ dans l'aspirateur 1 s après le dernier (`MapSection._setting`), action
-  locale 6.2 « update-map » + {"customeClean": [[pièce, aspiration, eau, passages, mode, …]]} — la forme envoyée n'a
-  PAS l'ordre (dreame-vacuum MapEditor.cleanset), valeurs inconnues gardées (`dreame_map.room_settings` /
-  `set_room_setting` / `cleanset_params`). Avec « customeClean » actif, le robot suit SES réglages même si le
-  nettoyage par pièce en envoie d'autres : c'est pour ça qu'on les enregistre. La carte sauvegardée garde les anciens
-  jusqu'à la prochaine actualisation (↻). Cases v1 : id de
-  pièce = p & 0x3F, mur = p >> 7 ; retournées verticalement pour l'image (sens VALIDÉ chez Tof). Nettoyage par
-  pièce LOCAL : action 4.1, [{piid 1: 18}, {piid 10: {"selects": [[pièce, passages, aspiration, eau, ordre]]}}].
-  `ui/vacuum_map.py` : `MapView` (cairo, clic = pièce choisie), `MapSection` (pièces dans l'ordre de l'appli,
-  aspiration / passages par pièce pour ce lancement, « Nettoyer N pièces », sauvegardes, déconnexion ; VALIDÉ chez
-  Tof : le WC lancé comme depuis Xiaomi Home ; pièces lancées DÉCOCHÉES toutes seules quand le robot a nettoyé
-  (statut 1 / 7 / 12) puis est revenu (2 / 6 / 8 / 13), `state_changed` ; choisies = couleur saturée et assombrie
-  (`dreame_map.vivid`), les autres presque effacées (`faded`) — demande de Tof, l'écart doit sauter aux yeux),
-  `LoginDialog`. ZONES (demande de Tof) : bouton Pièces / Zones au-dessus de la carte ; en mode Zones, glisser =
-  rectangle (`MapView._drag_*`, 30 cm au moins : `dreame_map.MIN_ZONE_MM`, 10 au plus), liste « Zone N · l × h m » avec
-  corbeille, aspiration et passages communs, eau = la valeur la plus courante du cleanset ; action 4.1 statut 19 +
-  {"areas": [[x1, y1, x2, y2 en mm, passages, aspiration, eau]]} (`zone_clean_params`, `image_to_mm` = inverse de
-  `to_image`) ; zones effacées toutes seules à la fin comme les pièces ; zones oubliées si la carte change de cadre.
-  VALIDÉ chez Tof (« plus précis qu'avec les doigts »). Réglages par pièce dans les deux sens VALIDÉS chez Tof (pris en compte par
-  Xiaomi Home). ZOOM (demande de Tof) : molette sur la carte = zoom autour du pointeur (×1 à ×8, contrôleur en
-  CAPTURE : la page ne défile pas), glisser = déplacer (bouton gauche en mode Pièces, milieu / droit dans les deux
-  modes ; un glisser n'est pas un clic sur une pièce : `_moved`), boutons +, −, carte entière en surimpression ;
-  `MapView.zoom` / `pan`, `_layout(raw=)`, `zoom_at`, `reset_view` ; capture `--mapzoom=2`. Capture `--vacuum --map --zones`. Outil `tools/xiaomi_map.py` (même chaîne en ligne de commande, validée chez Tof).
-  SUIVI EN DIRECT (demande de Tof, comme Xiaomi Home) : position du robot (en-tête ; 32767 = inconnue, `has_robot`)
-  et TRACÉ du nettoyage (champ « tr » de la carte du moment, format de dreame-vacuum : lettre de mode S aspiration /
-  W aspiration + lavage / M lavage = début d'un morceau en mm absolus, « L » = déplacement relatif, « l » = suite en
-  absolu ; `dreame_map.parse_path`, repris par `decode` quand la carte enregistrée « rism » est rendue). Dessin
-  (`MapView._draw_path`) : trait FIN ROUGE seul (`PATH_RGB`, chemin du centre du robot ; la bande blanche de la largeur
-  du robot, essayée d'abord, brouillait la carte : Tof a préféré le trait seul), points décalés d'une demi-case comme
-  dreame-vacuum (`MapView._point`, zones inchangées), robot orienté. Zones tracées en vert fluo (`ZONE_RGB`, liseré
-  sombre ; demande de Tof). Pendant que le robot bouge (statuts `LIVE` 1 / 5 / 7 / 10 / 11 / 12 / 23) et
-  carte affichée : carte du moment redemandée toutes les 8 s (`MapSection._sync_live` / `_live_tick`, fetch avec
-  `save=False` : aucune sauvegarde, `wait` 2 s) → `set_live` (zoom, sélection, image gardés ; carte agrandie par le
-  robot → reprise entière si pas de zones tracées) ; une dernière fois à l'arrêt ; arrêté avec la page. Erreurs
-  muettes (réessai au tour suivant). PIÈGE vu chez Tof (sauvegarde prise pendant un nettoyage) : tracé décalé d'un
-  demi-mètre vers le bas, pièces aux formes différentes de Xiaomi Home — la carte « rism » datait d'un ANCIEN relevé ;
-  pendant un nettoyage la carte du moment a ses pièces À JOUR (« fsm » = 1, codage de dreame-vacuum frame_map : pièce =
-  pixel >> 2, 63 mur, 62 / 61 sol ; sinon pixel & 0x3F, 2 mur, 1 / 3 sol) → c'est ELLE qui est rendue, noms et types
-  repris de « rism » (mêmes numéros) ; « rism » seulement quand la carte du moment est vide (robot sur sa base). Testé :
-  `test_frame_map_while_cleaning`. Capture `--vacuum --map --live` (`demo_map.live_trace`).
-  MODIFIER LA CARTE (demande de Tof, « Éditeur de zone » et « Mur virtuel & zone d'accès restreint » de Xiaomi Home) :
-  modes « Modifier » et « Interdits » à côté de Pièces / Zones ; tout passe par l'action LOCALE 6.2 (paramètre 4, comme
-  les réglages par pièce), formes de dreame-vacuum (device.py) — `dreame_map.rename_params` {"nsr": {pièce: {name
-  base64, type 0, index 0, roomID}}, "mapid"}, `merge_params` {"msr": [a, b], "mapid"}, `split_params` {"dsrid":
-  [x1, y1, x2, y2, pièce], "mapid"} (mm), `restricted_params` {"vw": {"line", "rect", "mop"}} (remplace TOUT
-  l'ensemble ; valeurs en plus d'une zone gardées). « mapid » = numéro de la carte ENREGISTRÉE (`MapData.saved_id`,
-  celui de « rism » ; carte du moment pendant un nettoyage : celui de rism quand même). Voisines (« nei_id ») =
-  choix de « Fusionner avec » (inconnues : toutes les autres). Mode Modifier : clic = pièce, glisser = ligne de
-  division (orange, pièce traversée choisie : `room_crossed`) ; confirmations avant fusion / division ; rien pendant
-  que le robot bouge (`_busy_robot`). Mode Interdits : Mur / Zone interdite / Sans lavage puis glisser (murs rouges,
-  zones rouges ou violettes, montrés dans TOUS les modes, lus dans « vw » de la carte), liste avec corbeille,
-  « Enregistrer dans l'aspirateur » / « Annuler les changements » (`restrict_dirty`), 20 au plus. Accepté →
-  `MapSection.edited` (nom changé tout de suite, carte redemandée 5 s après). Volume de la voix (7.1) : curseur des
-  Réglages, envoyé 400 ms après le dernier mouvement. PAS ESSAYÉ sur un vrai X20+ ici : essais chez Tof (sauvegarde
-  de la carte dans Xiaomi Home avant). Testé : `test_map_edits`, fin d'`aspirateur` d'ui_smoke ; captures
-  `--vacuum --map --edit` / `--restrict`.
-  Tests : `test_dreame_map` (carte fabriquée au même format, RC4 contre un vecteur connu), étape `aspirateur` d'ui_smoke
-  (faux compte avec code), `tests/demo_map.py` (faux appartement, capture `--vacuum --map --rooms=1,3`).
+- Aspirateur Xiaomi : PARTI dans Éole (ToFpon/eole, demande de Tof, décembre 2026 ; ~/eole). Jusqu'à Euryclée 0.10,
+  onglet « Aspirateur » (miIO local, carte par le compte Xiaomi, éditeur) : tout le code, ses notes et ses tests sont
+  dans Éole. Ici il ne reste que : `store.forget_devices` ne touche plus à xiaomi.json / xiaomi-cloud.json (Éole les
+  COPIE à son premier lancement avec les cartes de ~/.local/share/euryclee/maps), et Vacuum / VacuumRooms du D-Bus,
+  gardées pour un ancien Mentor, qui répondent (False, « L'aspirateur est maintenant dans Éole ») ; Describe rend
+  `vacuums: []`. Mentor parle maintenant à Éole (io.github.eole.Eole, mêmes méthodes).
 - Arrière-plan et commandes pour Mentor (étape 1 de l'assistant vocal de Tof ; Mentor = appli à part, dépôt
   ToFpon/mentor) : fonctionnalité `background` (active par défaut) — icône de la barre (`euryclee/tray.py`, copie de
   celle de Sirène + `bar_present`), menu : état (`MainWindow.summary_text` : alerte, sinon lumières allumées),
   « Éteindre toutes les lumières », « Afficher Euryclée », « Quitter » ; fermer la fenêtre la CACHE (`app.window_closing`,
-  seulement s'il y a une barre AppIndicator ; `hold()`) : la fenêtre porte Home, l'aspirateur et les alertes, elle
+  seulement s'il y a une barre AppIndicator ; `hold()`) : la fenêtre porte Home et les alertes, elle
   n'est jamais détruite en arrière-plan (moins risqué que de sortir le moteur de la fenêtre). `--background`
   (HANDLES_COMMAND_LINE) : fenêtre créée cachée (`ensure_window`). Ctrl+Q / « Quitter » : `_quitting`. Lancement à
   l'ouverture de session : `euryclee/autostart.py` (copie de Sirène), Préférences → Général → Démarrage, PAS coché
   d'office. Commandes D-Bus (`euryclee/control.py`, objet `/io/github/euryclee/Euryclee/Control`, interface
   `io.github.euryclee.Control`, sur le nom de l'application) : Describe (JSON), SetPower, SetOutlet, SetBrightness,
-  TabPower, Vacuum (start / stop / dock / locate), VacuumRooms (noms de la carte), RunScene (réponse au retour du
-  cloud), ShowWindow ; appareils / pièces / scènes par identifiant OU nom (`folded` : casse, accents, espaces).
+  TabPower, RunScene (réponse au retour du
+  cloud), ShowWindow ; appareils / scènes par identifiant OU nom (`folded` : casse, accents, espaces).
   Raison d'être : beaucoup d'appareils Tuya en Wi-Fi n'acceptent qu'UNE connexion locale — Euryclée seule les tient.
   Describe : `impulse` (toutes les touches derrière un télérupteur) et `impulse_outlets` (indices, interrupteur
   multiple) → Mentor dit « J'ai actionné le télérupteur de la cuisine ».
   Réponse de SetOutlet / SetPower sur UNE touche : le nom de la touche (vu chez Tof : « allume la cuisine » →
   « « Inter E/C » allumé », le nom de l'interrupteur double) → `texts.outlet_name`.
-  Testé : `commandes_mentor` (vrais appels D-Bus sous dbus-run-session), `arriere_plan`, fin d'`aspirateur` d'ui_smoke.
+  Testé : `commandes_mentor` (vrais appels D-Bus sous dbus-run-session), `arriere_plan` d'ui_smoke.
 - PIÈGES vus ici : Adw.PreferencesGroup range ses LIGNES avant tout autre widget (boutons Blanc / Couleur =
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
@@ -343,6 +253,7 @@ lintian sans remarque, appstreamcli validate (note pédante), installé puis lan
    FAIT et publié en 0.9.0 (validé par Tof : « nickel ») : position du robot et tracé du nettoyage en direct sur la carte.
    FAIT et publié en 0.10.0 (validé par Tof : « ça marche du feu de dieu ») : modifier la carte (renommer, fusionner,
    diviser), murs virtuels et zones interdites, volume de la voix.
+   FAIT (0.11.0, à publier avec Éole 0.1.0) : l'aspirateur quitte Euryclée pour Éole.
    Idée de départ (Tof, par curiosité) : assistant vocal pour piloter la maison depuis le PC.
    Pistes : reconnaissance locale (Vosk ou whisper.cpp, PAS dans apt : moteur embarqué + modèle 50 Mo à 1,5 Go,
    comme yt-dlp dans Phémios ; PocketSphinx d'apt comprend mal le français), réponse espeak-ng (apt) ou Piper,

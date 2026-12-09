@@ -117,7 +117,6 @@ class PreferencesWindow(Adw.PreferencesWindow):
                     g.add(e)
                 page.add(g)
             page.add(self._cloud())
-            page.add(self._xiaomi())
             hid = Adw.PreferencesGroup(title=tr("Tuiles masquées"))
             show = Adw.SwitchRow(title=tr("Afficher les tuiles masquées"), active=settings["show_hidden"])
             show.connect("notify::active", lambda r, *_: settings.__setitem__("show_hidden", r.get_active()))
@@ -134,53 +133,6 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 hid.add(r)
             page.add(hid)
         return page
-
-    def _xiaomi(self) -> Adw.PreferencesGroup:
-        """Aspirateurs Xiaomi en local (miIO) : onglet « Aspirateur » dès qu'il y en a un."""
-        g = Adw.PreferencesGroup(title=tr("Aspirateurs Xiaomi"),
-                                 description=tr("En local, avec le token de l'aspirateur"))
-        add = Gtk.Button(label=tr("Ajouter…"), valign=Gtk.Align.CENTER, css_classes=["flat"])
-        add.connect("clicked", lambda *_: self._add_vacuum())
-        g.set_header_suffix(add)
-        self.xiaomi_group = g
-        self._xiaomi_rows: list = []
-        self._fill_xiaomi()
-        return g
-
-    def _fill_xiaomi(self):
-        from ..backend import vacuum as vb
-        for r in self._xiaomi_rows:
-            self.xiaomi_group.remove(r)
-        self._xiaomi_rows = []
-        configs = vb.load_configs()
-        for c in configs:
-            r = Adw.ActionRow(subtitle=f"{c.ip} · {c.model}")
-            r.set_use_markup(False)
-            r.set_title(c.name)
-            b = Gtk.Button(label=tr("Retirer"), valign=Gtk.Align.CENTER)
-            b.connect("clicked", lambda b, c=c: self._remove_vacuum(c))
-            r.add_suffix(b)
-            self.xiaomi_group.add(r)
-            self._xiaomi_rows.append(r)
-        if not configs:
-            r = Adw.ActionRow(title=tr("Aucun aspirateur"), subtitle=tr("Pris en charge : Xiaomi X20+"))
-            self.xiaomi_group.add(r)
-            self._xiaomi_rows.append(r)
-
-    def _add_vacuum(self):
-        from .vacuum import AddVacuumDialog
-        self.add_vacuum_dialog = AddVacuumDialog(self, self._vacuums_changed)
-        self.add_vacuum_dialog.present()
-
-    def _remove_vacuum(self, c):
-        from ..backend import vacuum as vb
-        vb.save_configs([x for x in vb.load_configs() if x.ip != c.ip])
-        self._vacuums_changed()
-
-    def _vacuums_changed(self):
-        self._fill_xiaomi()
-        if self.main is not None:
-            self.main.reload_vacuums()
 
     def _cloud(self) -> Adw.PreferencesGroup:
         """Clés de l'API cloud (onglet Scènes) et fin de l'essai gratuit, que Tuya ne donne pas par l'API : notée
