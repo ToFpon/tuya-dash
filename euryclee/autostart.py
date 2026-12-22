@@ -28,7 +28,19 @@ def command() -> str:
 
 
 def enabled() -> bool:
-    return os.path.exists(path())
+    """Présent ET pas coupé ailleurs : Éos ou les réglages de GNOME gardent le fichier, avec « Hidden=true »."""
+    kf = GLib.KeyFile()
+    try:
+        kf.load_from_file(path(), GLib.KeyFileFlags.NONE)
+    except GLib.Error:
+        return False
+
+    def flag(key, default):
+        try:
+            return kf.get_boolean("Desktop Entry", key)
+        except GLib.Error:
+            return default
+    return not flag("Hidden", False) and flag("X-GNOME-Autostart-enabled", True)
 
 
 def set_enabled(on: bool):

@@ -411,5 +411,47 @@ class AlertTest(unittest.TestCase):
         self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)
 
 
+
+class HuntTest(unittest.TestCase):
+    """Chasse de décembre 2026 : chaque cas échouait sur la 1.0.0."""
+
+    def home(self, category, codes, cached):
+        dps = {str(n): catalog.Dp(str(n), c, "Enum") for n, c in enumerate(codes, 1)}
+        d = catalog.Device("d1", "Capteur", "k" * 16, category, parent="gw", cid="c", dps=dps)
+        cache = store.StateCache(os.path.join(tempfile.mkdtemp(), "state.json"))
+        cache.update("d1", cached)
+        home = Home([d], cache=cache)
+        got = []
+        home.listeners.append(lambda *a: got.append(a[2]) if a[0] == "alert" else None)
+        return home, got
+
+    def test_smoke_after_a_missed_end_of_alarm(self):
+        """Fin d'alerte manquée (PC éteint) : le cache disait « fumée », l'alerte suivante n'était pas signalée."""
+        home, got = self.home("ywbj", ["smoke_sensor_status", "battery_percentage"], {"1": "1", "2": 90})
+        home.handle("state", "d1", {"2": 89}, True)
+        self.assertEqual(got, [])                       # une nouvelle de la pile n'est pas une alerte
+        home.handle("state", "d1", {"1": "1"}, True)
+        home.handle("state", "d1", {"1": "1"}, True)
+        self.assertEqual(got, ["smoke"])
+
+    def test_address_found_later_wins(self):
+        """Adresse tapée ou trouvée après l'import : perdue au démarrage suivant, celle du fichier revenait."""
+        old = os.environ.get("XDG_CONFIG_HOME")
+        os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp()
+        try:
+            src = os.path.join(os.environ["XDG_CONFIG_HOME"], "devices.json")
+            with open(src, "w", encoding="utf-8") as fh:
+                json.dump([{"id": "w1", "name": "Prise", "key": "k" * 16, "category": "cz", "ip": "10.0.0.5",
+                            "version": "3.3"}], fh)
+            store.import_devices(src)
+            self.assertEqual(store.load()[0].ip, "10.0.0.5")
+            store.remember_addresses({"w1": ("10.0.0.9", "3.4")})
+            self.assertEqual((store.load()[0].ip, store.load()[0].version), ("10.0.0.9", "3.3"))
+        finally:
+            os.environ["XDG_CONFIG_HOME"] = old or ""
+            if old is None:
+                del os.environ["XDG_CONFIG_HOME"]
+
+
 if __name__ == "__main__":
     unittest.main()

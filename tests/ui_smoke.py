@@ -744,8 +744,7 @@ def run_all(win):
         try:
             w = next(it)
         except StopIteration:
-            win.close()
-            app.quit()
+            app.quit()                      # comme une fin de session (SIGTERM) : fenêtre pas fermée d'abord
             return False
         except Exception:
             errors.append(traceback.format_exc())
@@ -775,8 +774,49 @@ def on_window(_a, w):
         GLib.timeout_add(300, run_all, w)
 
 
+@step
+def audit_decembre(win):
+    """Chasse de décembre 2026 : « & » dans un nom, membre masqué, lampe sans points de données, import, cache."""
+    from euryclee.backend import catalog as cat, groups as bg
+    from euryclee.ui import groups as ug
+    from euryclee.ui.detail import DetailWindow
+    L1, L2 = sample.dev_id_of("c-light-1"), sample.dev_id_of("c-light-2")
+    settings["names"] = {L1: "Tom & Léa"}
+    settings["hidden"] = [L2]
+    yield Wait(0.4)
+    ed = ug.GroupEditor(win, bg.Group("m", "Mixte", [L1, L2]), lambda g: None)
+    ed.present(win)
+    yield Wait(0.3)
+    labels = [w.get_text() for w in _walk(ed) if isinstance(w, Gtk.Label)]
+    check("Tom & Léa" in labels, "nom avec « & » affiché dans le groupe")
+    check(set(ed.members()) == {L1, L2}, "modifier un groupe : le membre masqué y reste")
+    ed.close()
+    settings["hidden"] = []
+    settings["names"] = {}
+    yield Wait(0.3)
+    try:
+        bare = DetailWindow(win, cat.Device("nu", "Lampe neuve", "k" * 16, "dj"))
+        bare.close()
+        check(True, "lampe sans points de données : la fenêtre s'ouvre")
+    except IndexError as e:
+        check(False, f"lampe sans points de données : {e}")
+    win.open_detail(win.home.by_id[L1])
+    yield Wait(0.3)
+    win.load()                                          # liste réimportée
+    yield Wait(0.5)
+    check(not win.details, "liste relue : les fenêtres de l'ancienne liste sont fermées")
+    win.home.handle("state", L1, {"cache-test": 1}, False)
+    win.home.cache.save(force=True)
+    win.home.handle("state", L1, {"cache-test": 2}, False)
+    kept.append(L1)
+
+
+kept = []
 app.connect("window-added", on_window)
 app.run([sys.argv[0]])
+from euryclee.backend import store as _store  # noqa: E402
+if not kept or _store.StateCache().dps(kept[0]).get("cache-test") != 2:
+    errors.append("ÉCHEC : fin de session : dernières valeurs des capteurs pas gardées")
 GW.close()
 GW.wifi.close()
 GW.cloud.close()

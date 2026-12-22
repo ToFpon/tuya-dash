@@ -19,7 +19,7 @@ from ..backend import catalog  # noqa: E402
 from ..i18n import tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from . import texts, tiles  # noqa: E402
-from .common import DialogWindow, combo_row, shown  # noqa: E402
+from .common import DialogWindow, combo_row, plain, shown  # noqa: E402
 
 SEND_DELAY_MS = 250
 PRESETS = [(0, 1000), (30, 1000), (55, 1000), (120, 1000), (200, 1000), (240, 1000), (290, 1000), (330, 900)]
@@ -175,7 +175,9 @@ class DetailWindow(DialogWindow):
     def _light(self) -> list[Adw.PreferencesGroup]:
         d = self.device
         g = Adw.PreferencesGroup(title=tr("Éclairage"))
-        power = d.power_dps()[0]
+        power = next(iter(d.power_dps()), None)
+        if power is None:               # lampe sans points de données (refusés par le cloud) : la fenêtre s'ouvre
+            return []
         row = Adw.SwitchRow(title=tr("Allumée"))
         row.connect("notify::active", lambda r, *_: None if self._quiet else self._set({power.id: r.get_active()}))
         g.add(row)
@@ -271,14 +273,14 @@ class DetailWindow(DialogWindow):
         self.switch_rows = {}
         self.pulse_rows = {}
         for dp in every:
-            row = Adw.SwitchRow()
+            row = Adw.SwitchRow(use_markup=False)
             row.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet
                         else self._set({dp.id: r.get_active()}))
             g.add(row)
             self.switch_rows[dp.id] = row
             self.updaters.append(lambda dps, row=row, dp=dp: row.set_active(dps.get(dp.id) is True))
             # derrière un télérupteur : un bouton à la place de l'interrupteur (l'état ne dit rien de la lampe)
-            pulse = Adw.ActionRow(subtitle=tiles.pulse_tip())
+            pulse = Adw.ActionRow(use_markup=False, subtitle=tiles.pulse_tip())
             btn = Gtk.Button(label=tr("Basculer"), valign=Gtk.Align.CENTER)
             btn.connect("clicked", lambda _b, dp=dp: self._set({dp.id: True}))
             pulse.add_suffix(btn)
@@ -313,7 +315,7 @@ class DetailWindow(DialogWindow):
                                   subtitle=tr("La touche n'envoie qu'une impulsion : « allumer » et « éteindre » "
                                               "font changer la lampe d'état ; exclue de « Tout allumer »"))
             for i, dp in enumerate(every):
-                r = Adw.SwitchRow()
+                r = Adw.SwitchRow(use_markup=False)
                 r.connect("notify::active", lambda r, *_, dp=dp: None if self._quiet else self._set_impulse(dp.id, r))
                 imp.add_row(r)
                 self.impulse_rows[dp.id] = r
@@ -560,7 +562,8 @@ class DetailWindow(DialogWindow):
             root = self.home.root_of(d.id)
             rows.append((tr("Passerelle"), texts.name_of(root) if root else d.parent))
         for title, value in rows:
-            r = Adw.ActionRow(title=title, subtitle=shown(value), subtitle_selectable=True)
+            r = plain(Adw.ActionRow(subtitle_selectable=True), title)
+            r.set_subtitle(shown(value))
             r.add_css_class("property")
             g.add(r)
         self.link_row = Adw.ActionRow(title=tr("Connexion"))

@@ -198,6 +198,18 @@ Nom (choix de Tof) : Euryclée, la nourrice d'Ulysse, gardienne de la maison, qu
   `set_header_suffix`) et ne met dans sa liste que des `Adw.PreferencesRow` (un Gtk.ListBoxRow sortait du cadre) ;
   une bulle Gtk.Box dont l'image est hexpand s'étire → `set_hexpand(False)` sur la bulle.
 
+## Chasse de décembre 2026 (tests `HuntTest` et `audit_decembre` d'ui_smoke, ils échouent sur la 1.0.0)
+
+- ALERTES : « avant » = valeurs reçues depuis la connexion (`Home._heard`), jamais le cache. Fin d'alerte manquée (PC
+  éteint), le cache disait encore « fumée » : la vraie alerte suivante n'était PAS signalée (idem sirène, porte).
+- Fin de session (SIGTERM) : `do_shutdown` arrête la maison et enregistre le cache ; la dernière valeur (« porte
+  fermée ») était perdue.
+- Adresse tapée ou trouvée après l'import : gagne sur celle du devices.json (elle était oubliée au démarrage suivant).
+- Liste relue (cloud, import) : fenêtres de détails ouvertes fermées (elles parlaient à l'ancienne maison).
+- Noms en texte brut dans les groupes, touches et Préférences (« Tom & Léa ») ; modifier un groupe garde ses membres
+  masqués ; lampe sans points de données : sa fenêtre s'ouvre.
+- `autostart.enabled()` lit « Hidden=true » (coupé par Éos ou GNOME) ; repris de Sirène.
+
 ## Tests
 
 ```sh

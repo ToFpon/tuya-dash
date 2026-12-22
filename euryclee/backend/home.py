@@ -26,6 +26,7 @@ class Home:
         self.online: dict[str, Optional[bool]] = {}
         self.links: dict[str, tuple[str, str]] = {}
         self.events: dict[str, tuple[str, str, float]] = {}       # id → (code, valeur, instant)
+        self._heard: set = set()                                  # (id, dp) reçus depuis la connexion
         self._low: set = set()                                    # piles déjà signalées faibles
         self.listeners: list[Callable] = []
         self.hub: Optional[Hub] = None
@@ -43,6 +44,7 @@ class Home:
         if self.hub is not None:
             self.hub.stop()
             self.hub = None
+        self.listeners.clear()                  # événements encore en route : pour personne
         self.cache.save(force=True)
 
     def refresh(self, dev_id: Optional[str] = None):
@@ -152,6 +154,8 @@ class Home:
             dev_id, value = args
             if self.online.get(dev_id) != value:
                 self.online[dev_id] = value
+                if value is False:
+                    self._heard = {k for k in self._heard if k[0] != dev_id}
                 self._notify("online", dev_id)
         elif kind == "link":
             root_id, status, detail = args
@@ -162,14 +166,20 @@ class Home:
             d = self.by_id.get(dev_id)
             if d is not None:
                 d.ip, d.version = ip, version or d.version
-                store.remember_addresses({dev_id: (ip, d.version)})
+                try:
+                    store.remember_addresses({dev_id: (ip, d.version)})
+                except OSError:                 # disque plein : elle sera redemandée au réseau
+                    pass
             self._notify("link", dev_id)
 
     def _state(self, dev_id: str, dps: dict, pushed: bool):
         d = self.by_id.get(dev_id)
         if d is None:
             return
-        before = dict(self.state.get(dev_id, {}))
+        # valeurs reçues depuis la connexion seulement : fumée relue du cache d'hier (fin d'alerte manquée, PC éteint),
+        # la vraie alerte suivante passait pour « déjà en alerte » et n'était pas signalée
+        before = {k: v for k, v in self.state.get(dev_id, {}).items() if (dev_id, k) in self._heard}
+        self._heard.update((dev_id, k) for k in dps)
         self.state.setdefault(dev_id, {}).update(dps)
         now = time.time()
         self.seen[dev_id] = now
@@ -182,7 +192,7 @@ class Home:
                 self._notify("event", dev_id)
                 if ev.code == "sos":
                     self._alert(dev_id, "sos", dps[ev.id])
-        self._alerts(d, before, after, pushed)
+        self._alerts(d, before, {**before, **dps}, pushed)
         self._notify("state", dev_id)
 
     def _alerts(self, d: catalog.Device, before: dict, after: dict, pushed: bool):

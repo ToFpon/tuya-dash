@@ -77,6 +77,7 @@ def import_devices(src: str) -> list[catalog.Device]:
         raise catalog.DevicesFileError(str(e)) from e
     devices = catalog.parse_devices(data)
     write_private(devices_path(), raw)
+    remember_addresses({d.id: (d.ip, d.version) for d in devices if d.ip and not d.is_sub})
     # clés de l'API cloud (scènes) : tinytuya.json écrit par le même wizard, s'il est à côté
     tt = os.path.join(os.path.dirname(os.path.abspath(src)), "tinytuya.json")
     if os.path.isfile(tt):
@@ -123,7 +124,7 @@ def load() -> Optional[list[catalog.Device]]:
             entry = known.get(d.id)
             if isinstance(entry, dict) and not d.is_sub:
                 ip, ver = entry.get("ip"), entry.get("version")
-                if isinstance(ip, str) and ip and not d.ip:
+                if isinstance(ip, str) and ip:         # trouvée ou tapée APRÈS l'import : plus récente que le fichier
                     d.ip = ip
                 if isinstance(ver, str) and ver and not d.version:
                     d.version = ver

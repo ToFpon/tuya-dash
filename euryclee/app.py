@@ -120,6 +120,8 @@ class EurycleeApp(Adw.Application):
         self.quit()
 
     def do_shutdown(self):
+        if self.window is not None and self.window.home is not None:        # fin de session (SIGTERM)
+            self.window.home.stop()
         if self.tray is not None:
             self.tray.hide()
         if self.control is not None:
