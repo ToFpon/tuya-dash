@@ -67,6 +67,16 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.1" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Alerts (smoke, siren, door): none is missed any more when the previous one ended while the PC was off</li>
+          <li>The latest values are saved when the session ends</li>
+          <li>An address typed or found after the import is remembered</li>
+          <li>Editing a group keeps its hidden devices; names with “&amp;” are shown</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-09">
       <description>
         <ul>
