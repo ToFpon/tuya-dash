@@ -15,7 +15,7 @@ from ..backend import store  # noqa: E402
 from ..i18n import LANGUAGE_NAMES, ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from . import texts  # noqa: E402
-from .common import alert, combo_row, shown  # noqa: E402
+from .common import alert, combo_row, plain, shown  # noqa: E402
 
 
 def apply_theme():
@@ -110,7 +110,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
                                          description=tr("Trouvées toutes seules sur le réseau ; à taper seulement si "
                                                         "votre box bloque les annonces"))
                 for d in wifi:
-                    e = Adw.EntryRow(title=shown(texts.name_of(d)))
+                    e = plain(Adw.EntryRow(), shown(texts.name_of(d)))
                     e.set_text(d.ip)
                     e.set_show_apply_button(True)
                     e.connect("apply", lambda e, d=d: self._address(d, e))
@@ -125,7 +125,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
                 d = home.by_id.get(dev_id)
                 if d is None:
                     continue
-                r = Adw.ActionRow(title=shown(texts.name_of(d)), subtitle=texts.tab_title(d.tab))
+                r = plain(Adw.ActionRow(), shown(texts.name_of(d)))
+                r.set_subtitle(texts.tab_title(d.tab))
                 r.set_use_markup(False)
                 b = Gtk.Button(label=tr("Réafficher"), valign=Gtk.Align.CENTER)
                 b.connect("clicked", lambda b, d=d, r=r: (self.main.set_hidden(d, False), hid.remove(r)))

@@ -17,7 +17,7 @@ from ..backend import groups  # noqa: E402
 from ..i18n import ntr, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from . import texts  # noqa: E402
-from .common import DialogWindow, shown, toast  # noqa: E402
+from .common import DialogWindow, plain, shown, toast  # noqa: E402
 from .tiles import MOODS, TILE_ICON  # noqa: E402
 
 GROUP_ICON = "euryclee-group"            # mélange (interrupteur, prise, ampoule) ; tools/group_icons.py
@@ -170,7 +170,7 @@ class GroupWindow(DialogWindow):
         self.members = Adw.PreferencesGroup(title=tr("Dans ce groupe"))
         self.rows: list[tuple] = []
         for d, dp in self.home.group_members(group):
-            row = Adw.SwitchRow(title=shown(member_label(d, dp)))
+            row = plain(Adw.SwitchRow(), shown(member_label(d, dp)))
             row.connect("notify::active", self._member, d, dp)
             self.members.add(row)
             self.rows.append((row, d, dp))
@@ -265,7 +265,7 @@ class GroupEditor(DialogWindow):
                 outs = d.power_dps()
                 keys = [(d.id, None)] if len(outs) == 1 else [(f"{d.id}:{x.id}", x.id) for x in outs]
                 for key, dp in keys:
-                    row = Adw.ActionRow(title=shown(member_label(d, dp)), activatable=True)
+                    row = plain(Adw.ActionRow(activatable=True), shown(member_label(d, dp)))
                     check = Gtk.CheckButton(active=key in chosen, valign=Gtk.Align.CENTER)
                     check.connect("toggled", lambda *_: self._sync())
                     row.add_prefix(check)
@@ -278,7 +278,11 @@ class GroupEditor(DialogWindow):
         self._sync()
 
     def members(self) -> list[str]:
-        return [key for c, key in self.checks if c.get_active()]
+        """Membres cochés, plus ceux dont la tuile est masquée : pas dans la liste, ils quittaient le groupe."""
+        listed = {groups.split_member(key)[0] for _c, key in self.checks}
+        old = self.group.members if self.group else []
+        return ([m for m in old if groups.split_member(m)[0] not in listed]
+                + [key for c, key in self.checks if c.get_active()])
 
     def _sync(self):
         self.save.set_sensitive(bool(self.name.get_text().strip()) and bool(self.members()))

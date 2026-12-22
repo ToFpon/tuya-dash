@@ -440,6 +440,8 @@ class MainWindow(Adw.ApplicationWindow):
 
     # ------------------------------------------------ chargement
     def load(self):
+        for w in list(self.details.values()):   # ouvertes sur l'ancienne liste : plus rien ne leur répondrait
+            w.close()
         if self.home is not None:
             self.home.stop()
             self.home = None

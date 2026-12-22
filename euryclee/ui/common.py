@@ -12,6 +12,14 @@ from gi.repository import Adw, Gdk, GLib, GObject, Gtk  # noqa: E402
 
 
 
+def plain(row, title: str):
+    """Titre en texte brut : posé APRÈS avoir coupé le balisage (au constructeur, « Tom & Léa » est lu comme du
+    balisage et s'affiche vide)."""
+    row.set_use_markup(False)
+    row.set_title(title)
+    return row
+
+
 def shown(text) -> str:
     """Texte affichable par GTK : un nom de fichier non UTF-8 arrive de Python avec des caractères
     de substitution (surrogateescape) que Gtk refuse (UnicodeEncodeError : ligne vide, titre figé).
